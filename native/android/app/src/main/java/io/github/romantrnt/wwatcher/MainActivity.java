@@ -17,6 +17,7 @@ import java.util.Arrays;
 public class MainActivity extends Activity {
  private static final String OFFICIAL = "https://170.168.16.240/";
  private WebView web;
+ private StudioChrome chrome;
  private AlertDialog settings;
  private long settingsShownAt;
  private boolean failed;
@@ -33,8 +34,11 @@ public class MainActivity extends Activity {
  @Override public void onCreate(Bundle state) {
   super.onCreate(state);
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-  web=new WebView(this); setContentView(web);
-  web.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;});
+  web=new WebView(this);
+  chrome=new StudioChrome(this,web,()->showSettings(null));
+  setContentView(chrome);
+  chrome.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;});
+  web.setBackgroundColor(chrome.base);
   WebSettings s=web.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); s.setMediaPlaybackRequiresUserGesture(true);
   CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
   web.setWebViewClient(new WebViewClient() {
@@ -65,7 +69,7 @@ public class MainActivity extends Activity {
     });
    }
    @Override public void onPermissionRequestCanceled(PermissionRequest r) { if(pendingMic==r) pendingMic=null; }
-   @Override public void onShowCustomView(View view,CustomViewCallback callback) { if(fullscreen!=null){callback.onCustomViewHidden();return;} fullscreen=view;fullscreenCallback=callback; ((android.widget.FrameLayout)getWindow().getDecorView()).addView(view,new android.widget.FrameLayout.LayoutParams(-1,-1)); web.setVisibility(View.GONE); }
+   @Override public void onShowCustomView(View view,CustomViewCallback callback) { if(fullscreen!=null){callback.onCustomViewHidden();return;} fullscreen=view;fullscreenCallback=callback; ((android.widget.FrameLayout)getWindow().getDecorView()).addView(view,new android.widget.FrameLayout.LayoutParams(-1,-1)); chrome.setVisibility(View.GONE); }
    @Override public void onHideCustomView() { closeFullscreen(); }
   });
   String saved=validate(getSharedPreferences(PREF,MODE_PRIVATE).getString("server",""));
@@ -73,7 +77,7 @@ public class MainActivity extends Activity {
  }
  private void finishMic(boolean allow) { if(pendingMic!=null) { if(allow && ownOrigin(pendingMic.getOrigin())) pendingMic.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else pendingMic.deny(); pendingMic=null; } }
  @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results) { super.onRequestPermissionsResult(code,permissions,results); if(code==7) finishMic(results.length>0 && results[0]==PackageManager.PERMISSION_GRANTED); }
- private void closeFullscreen() { if(fullscreen!=null){((android.widget.FrameLayout)getWindow().getDecorView()).removeView(fullscreen);fullscreen=null;web.setVisibility(View.VISIBLE); if(fullscreenCallback!=null)fullscreenCallback.onCustomViewHidden();fullscreenCallback=null;} }
+ private void closeFullscreen() { if(fullscreen!=null){((android.widget.FrameLayout)getWindow().getDecorView()).removeView(fullscreen);fullscreen=null;chrome.setVisibility(View.VISIBLE); if(fullscreenCallback!=null)fullscreenCallback.onCustomViewHidden();fullscreenCallback=null;} }
  private int dp(float value) { return Math.round(value*getResources().getDisplayMetrics().density); }
  private void connect(String url,boolean persist) {
   if (persist) getSharedPreferences(PREF,MODE_PRIVATE).edit().putString("server",url).apply();
