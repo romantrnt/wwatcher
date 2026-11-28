@@ -1,4 +1,4 @@
-const defaults = { language: 'ru', theme: 'system', volume: 100, voiceVolume:100, muted: false, nickname: '' };
+const defaults = { language: 'ru', theme: 'dark', volume: 100, voiceVolume:100, muted: false, nickname: '' };
 
 export function cleanSettings(raw) {
   const x = raw && typeof raw === 'object' ? raw : {};
@@ -19,6 +19,13 @@ const english = {
   'ссылка на видео или приглашение':'video or invitation link', 'создать пустую комнату':'create an empty room',
   'YouTube · Rutube · VK Видео · файлы':'YouTube · Rutube · VK Video · files',
   'вход по приглашению':'join by invitation',
+  'Создать комнату':'Create your room',
+  'Создаём комнату…':'Creating room…',
+  'Комната создана':'Room created',
+  'Копировать':'Copy link',
+  'Копируем…':'Copying…',
+  'Ссылка скопирована':'Link copied',
+  'Похоже, ссылка неполная. Попроси прислать её ещё раз.':'This link looks incomplete. Ask for it again.',
   'Не удалось проверить приглашение. Попробуй ещё раз.':'Could not check this invitation. Try again.',
   'Включи видео':'Start playback',
   'Браузеру нужно нажатие, чтобы начать воспроизведение.':'Your browser needs you to click before it can play.' ,

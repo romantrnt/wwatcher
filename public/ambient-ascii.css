@@ -1,0 +1,35 @@
+#ambientAscii {
+  position: absolute;
+  inset: 0;
+  display: block;
+  height: 100%;
+  width: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+#home:has(#ambientAscii) { isolation: isolate; position: relative; }
+/* UI colors feed Knowns UI's original Button tokens; interaction stays in the registry component. */
+.kit-action {
+  --primary: #ffc95e;
+  --primary-foreground: #1d170b;
+  --kn-accent: var(--primary);
+  --kn-accent-foreground: var(--primary-foreground);
+  --ring: #ffd98e;
+  min-height: 44px;
+}
+#createAction .kit-create {
+  min-height: 53px;
+  padding-inline: 23px;
+  min-width: 193px;
+  font-size: 15px;
+  color: var(--kn-accent-foreground);
+  background-color: var(--kn-accent);
+  border: 0;
+  box-shadow: inset 0 1px 0 #ffffff77, inset 0 -2px 0 #b37316, 0 5px 14px #1211116b;
+}
+#createAction .kit-create:hover { background-color: #ffd477; }
+#createAction .kit-create:active { scale: .97; }
+#copyAction .kit-copy { background: var(--kn-accent); color: var(--kn-accent-foreground); }
+@media (prefers-reduced-motion:reduce) { #createAction .kit-create:active { scale: 1; } }
+.kit-volume-slot { flex: 1; min-width: 4rem; }
+.kit-volume { --kn-accent: #e8a93c; --primary: #e8a93c; --background: var(--paper, #252b34); --border: #6e727a; --muted: #555d68; --ring: #d99a35; }

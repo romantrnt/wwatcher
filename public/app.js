@@ -4,9 +4,10 @@ import { resolveSource, createPlayer } from './sources.js';
 import { roomPosition, correction } from './sync.js';
 import { createVoice } from './voice.js?v=gate-1';
 import { initSettings } from './settings.js?v=gate-1';
-import { initSourcePicker, detectedProvider } from './source-picker.js?v=gate-1';
+import { initSourcePicker } from './source-picker.js?v=gate-1';
 const $ = id => document.getElementById(id);
-const roomId = location.pathname.match(/^\/(?:room|r)\/([A-Za-z0-9_-]+)\/?$/)?.[1];
+const inviteRoute = location.pathname.match(/^\/(?:room|r)\/([A-Za-z0-9_-]{0,80})\/?$/);
+const roomId = inviteRoute?.[1].length===24 ? inviteRoute[1] : null;
 const tokenKey = id => 'room-member:' + id;
 const get = key => { try { return sessionStorage.getItem(key); } catch { return null; } };
 const put = (key,value) => { try { value == null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key,value); } catch {} };
@@ -15,17 +16,10 @@ function label(id, str){localized.set(id,str); $(id).textContent=settings.t(str)
 const settings=initSettings(next=>{
   if(lastNickname!==next.nickname){lastNickname=next.nickname;send({type:'rename',name:lastNickname});}
   for(const [id,str] of localized) label(id,str);
-  controls(); applyMute();voice.setVolume(next.voiceVolume/100);renderQueue(true);renderPeople();renderFirstSource();renderRoomSource();
+  refreshKit(); controls(); applyMute();voice.setVolume(next.voiceVolume/100);renderQueue(true);renderPeople();renderRoomSource();
   for(const name of document.querySelectorAll('[data-name-label]')) name.textContent=settings.t(name.dataset.nameLabel);
 });
 const tr = value => settings.t(value);
-function renderFirstSource(){
-  const input=$('firstUrl').value;
-  const provider=detectedProvider(input);
-  const names={youtube:'YouTube',rutube:'Rutube',vk:'VK Видео',drive:'Google Drive',direct:'Прямая ссылка'};
-  $('home').dataset.source=provider||'idle';
-  label('launcherHint',names[provider]||'YouTube · Rutube · VK Видео · файлы');
-}
 const renderRoomSource=initSourcePicker($('sourceForm'),tr);
 const msg = (id, str = '') => { label(id,str); $(id).hidden = !str; };
 label('presence','подключение…');
@@ -45,15 +39,12 @@ function checkedSource(input) {
   if (!s.syncable) throw new Error(s.reason || 'Эту ссылку нельзя синхронизировать.');
   return {type:s.type,url:s.url,...(s.id ? {id:s.id} : {}), ...(s.title ? {title:s.title} : {})};
 }
-const launcher=$('start'), launchButton=$('launch'), emptyButton=$('emptyRoom');
 function entry(mode){
-  for(const [id,kind] of [['homeChoice','choice'],['hostEntry','host'],['guestEntry','guest']]) $(id).hidden=mode!==kind;
-  if(mode==='host')$('firstUrl').focus();
+  for(const [id,kind] of [['homeChoice','choice'],['guestEntry','guest']]) $(id).hidden=mode!==kind;
   if(mode==='guest')$('joinUrl').focus();
 }
-$('hostChoice').addEventListener('click',()=>entry('host'));
+$('hostChoice').addEventListener('click',()=>void createRoom());
 $('guestChoice').addEventListener('click',()=>entry('guest'));
-$('hostBack').addEventListener('click',()=>{if(!launching){entry('choice');$('hostChoice').focus();}});
 $('guestBack').addEventListener('click',()=>{entry('choice');$('guestChoice').focus();});
 $('joinUrl').addEventListener('input',()=>msg('joinError'));
 $('joinForm').addEventListener('submit',e=>{
@@ -62,40 +53,37 @@ $('joinForm').addEventListener('submit',e=>{
   if(path)location.assign(path);
   else {msg('joinError','Нужна ссылка на комнату этого сервера.');$('joinUrl').focus();}
 });
-let launching=false;
+let launching=false, openingCopy='idle', renderCreate,renderCopy;
+const volumeWidgets=new Map();
+function refreshKit(){
+  renderCreate?.({idle:tr('Создать комнату'),working:tr('Создаём комнату…'),done:tr('Комната создана')},launching?'working':'idle');
+  renderCopy?.({idle:tr('Копировать'),working:tr('Копируем…'),done:tr('Ссылка скопирована')},openingCopy);
+  for(const [key,render] of volumeWidgets)render(settings.value[key],tr(key==='volume'?'громкость видео':'громкость голоса'));
+}
 function setLaunchBusy(busy){
   launching=busy;
-  launcher.setAttribute('aria-busy',String(busy));
-  // Keep the focused primary action focused while denying repeated activation.
-  launchButton.setAttribute('aria-disabled',String(busy));
-  emptyButton.setAttribute('aria-disabled',String(busy));
   $('home').dataset.launch=busy?'working':'idle';
+  $('homeChoice').setAttribute('aria-busy',String(busy));
+  refreshKit();
 }
-$('firstUrl').addEventListener('input',()=>{msg('homeError');renderFirstSource();});
-renderFirstSource();
-$('start').addEventListener('submit',async e=>{
-  e.preventDefault();if(launching)return;msg('homeError');
-  const empty=e.submitter?.id==='emptyRoom';
-  const link=empty?'':$('firstUrl').value.trim();
-  if(!empty && !link){msg('homeError','Вставь ссылку на видео.');$('firstUrl').focus();return;}
-  const path=invitationPath(link,location.origin);
-  if(path){entry('guest');$('joinUrl').value=location.origin+path;msg('joinError');return;}
+async function createRoom(){
+  if(launching)return;
+  msg('homeError');
   setLaunchBusy(true);
   try{
-    const source=link?checkedSource(link):null;
     const res=await fetch('/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(10000)});
     if(!res.ok)throw new Error('Не удалось создать комнату. Попробуй ещё раз.');
     const created=await res.json();
     put(tokenKey(created.roomId),created.memberToken);
-    if(source)put('initial:'+created.roomId,JSON.stringify(source));
+    put('choose-initial:'+created.roomId,'yes');
     location.assign(created.roomUrl);
-    }catch(err){
+  }catch(err){
     msg('homeError',err.name==='TimeoutError'?'Не удалось создать комнату. Попробуй ещё раз.':err.message);
     setLaunchBusy(false);
   }
-});
+}
 window.addEventListener('pageshow',e=>{if(e.persisted)setLaunchBusy(false);});
-let lastTurnRefresh=0, playInitialUrl=null;
+let lastTurnRefresh=0, playInitialUrl=null, firstPick=false;
 let ws,state,player,playerReady=false,playerState='',localId,hostId,participants=[],clock=0,rtt=Infinity,retry=0,retryTimer,pingTimer,loadSeq=0,loadedVersion=-1,readyBlocked=false,lastApply=0,dragging=false, endedVersion=-1,endedTimer=0,roomGone=false;
 const clockNow=()=>Date.now()+clock;
 const send = data => { if(ws?.readyState!==WebSocket.OPEN)return false; ws.send(JSON.stringify(data)); return true; };
@@ -323,8 +311,9 @@ function connect() {
       voice.setConfig(m.turn);lastTurnRefresh=Date.now();
       update(m.state);setPresence(m.participants||[]);
       if(lastNickname)send({type:'rename',name:lastNickname});
-      const first=get('initial:'+roomId);
-      if(first){put('initial:'+roomId,null);try{if(!m.state.source){const source=JSON.parse(first);playInitialUrl=source.url;send({type:'set-source',source});}}catch{}}
+      if(localId===hostId && !m.state.source && get('choose-initial:'+roomId)){
+        firstPick=true;put('choose-initial:'+roomId,null);openSources();
+      }
       const ping=()=>{
         send({type:'ping',clientTime:Date.now()});
         if(Date.now()-lastTurnRefresh>60*60_000 && send({type:'voice-config'}))lastTurnRefresh=Date.now();
@@ -415,6 +404,11 @@ if(roomId){
     $('enterRoom').addEventListener('click',()=>inviteVerified?openRoom():void verifyInvite());
     void verifyInvite();
   }
+}else if(inviteRoute){
+  $('home').hidden=true;
+  $('joinGate').hidden=false;
+  $('enterRoom').hidden=true;
+  msg('gateError','Похоже, ссылка неполная. Попроси прислать её ещё раз.');
 }
 function openSources(){
   if(!canControl() || $('sourceDialog').open)return;
@@ -429,7 +423,9 @@ $('sourceForm').addEventListener('submit',e=>{
   e.preventDefault();msg('sourceError');msg('roomError');
   try {
     const type=e.submitter?.name==='queue'?'queue-add':'set-source';
-    if(!send({type,source:checkedSource($('sourceUrl').value)}))throw new Error('Связь с комнатой потеряна.');
+    const source=checkedSource($('sourceUrl').value);
+    if(!send({type,source}))throw new Error('Связь с комнатой потеряна.');
+    if(firstPick && type==='set-source'){playInitialUrl=source.url;firstPick=false;}
     $('sourceDialog').close();
     if(type==='queue-add')showRoomPanel('showQueue');
   }catch(err){msg('sourceError',err.message);}
@@ -483,12 +479,17 @@ $('nativeShare').addEventListener('click',async()=>{
   try{await navigator.share({title:'wwatcher 🍿',url:$('inviteLink').value});}
   catch(e){if(e.name!=='AbortError')msg('copyResult','скопируй выделенную ссылку');}
 });
-const copyButton=$('copy'), shareDialog=$('share');
+const shareDialog=$('share');
 let copyGeneration=0;
 function copyState(mode){
-  copyButton.dataset.copy=mode;
-  copyButton.setAttribute('aria-busy',String(mode==='working'));
-  copyButton.setAttribute('aria-disabled',String(mode==='working'));
+  openingCopy=mode;
+  const copyButton=$('copy');
+  if(copyButton){
+    copyButton.dataset.copy=mode;
+    copyButton.setAttribute('aria-busy',String(mode==='working'));
+    copyButton.setAttribute('aria-disabled',String(mode==='working'));
+  }
+  refreshKit();
 }
 $('invite').addEventListener('click',()=>{
   copyGeneration++;
@@ -497,21 +498,39 @@ $('invite').addEventListener('click',()=>{
   msg('copyResult');
   shareDialog.showModal();
 });
-copyButton.addEventListener('click',async()=>{
-  if(copyButton.dataset.copy==='working')return;
+$('copy').addEventListener('click',copyInvite);
+async function copyInvite(){
+  if(openingCopy==='working')return;
   const generation=++copyGeneration;
   copyState('working');
   try{
     await navigator.clipboard.writeText($('inviteLink').value);
     if(generation!==copyGeneration||!shareDialog.open)return;
     copyState('done');msg('copyResult','ссылка скопирована');
+    setTimeout(()=>{if(generation===copyGeneration&&shareDialog.open)copyState('idle');},1600);
   }catch{
     if(generation!==copyGeneration||!shareDialog.open)return;
     copyState('idle');
     $('inviteLink').focus();$('inviteLink').select();
     msg('copyResult','скопируй выделенную ссылку');
   }
-});
+}
+void import('./knowns-action.js?v=1').then(({mountAction,mountVolume})=>{
+  const create=$('createAction'), copy=$('copy');
+  const copyTarget=document.createElement('span');copyTarget.id='copyAction';copy.before(copyTarget);
+  const focused=document.activeElement?.id==='hostChoice';
+  renderCreate=mountAction(create,'create',()=>void createRoom());
+  renderCopy=mountAction(copyTarget,'copy',()=>void copyInvite());
+  copy.remove();
+  for(const key of ['volume','voiceVolume']){
+    const native=$(key), target=document.createElement('div');
+    native.before(target);target.className='kit-volume-slot';
+    native.hidden=true;
+    volumeWidgets.set(key,mountVolume(target,value=>settings.set({[key]:value})));
+  }
+  refreshKit();
+  if(focused)requestAnimationFrame(()=>$('hostChoice')?.focus());
+}).catch(console.error);
 $('chat').addEventListener('submit',e=>{
   e.preventDefault();const text=$('message').value.trim();
   if(text&&send({type:'chat',text}))$('message').value='';

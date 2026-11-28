@@ -148,7 +148,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); return res.end(); }
     try {
       let pathname = decodeURIComponent(url.pathname);
-      if (pathname === '/' || /^\/(?:r|room)\/[A-Za-z0-9_-]{24}\/?$/.test(pathname)) pathname = '/index.html';
+      if (pathname === '/' || /^\/(?:r|room)\/[A-Za-z0-9_-]{0,80}\/?$/.test(pathname)) pathname = '/index.html';
       const file = resolve(publicDir, '.' + pathname);
       if (file !== resolve(publicDir) && !file.startsWith(resolve(publicDir) + sep)) { res.writeHead(403); return res.end(); }
       const info = await stat(file);

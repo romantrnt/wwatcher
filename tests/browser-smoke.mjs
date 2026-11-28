@@ -42,14 +42,16 @@ try{
   const errors=[];
   for(const p of [a,b])p.on('pageerror',e=>errors.push(e.message));
   const origin='http://127.0.0.1:'+roomPort;
+  await b.goto(origin+'/r/cropped');
+  assert.match(await b.locator('#gateError').textContent(),/ссылка неполная/);
+  assert.equal(await b.locator('#enterRoom').isVisible(),false);
   const video='http://media.example:'+mediaPort+'/test.mp4';
   await a.goto(origin);
+  await a.waitForSelector('#hostChoice[data-state=idle]');
   await a.locator('#hostChoice').click();
-  await a.locator('#firstUrl').fill(video);
-  assert.equal(await a.locator('#home').getAttribute('data-source'),'direct');
-  assert.equal(await a.locator('#launcherHint').textContent(),'Прямая ссылка');
-  await a.locator('#firstUrl').press('Enter');
   await a.waitForURL(/\/r\//);
+  await a.locator('#sourceUrl').fill(video);
+  await a.locator('#sourceForm button[name=open]').click();
   try{await a.waitForFunction(()=>!document.querySelector('#toggle').disabled,null,{timeout:17000});}
   catch(e){console.error('Initial player failed:',errors,await a.locator('#stageTitle').textContent(),await a.locator('#stageHint').textContent());throw e;}
   await a.waitForFunction(()=>document.querySelector('video').currentTime>1);
@@ -176,7 +178,11 @@ try{
   await b.locator('#theme button[value=light]').click();
   assert.equal(await b.locator('html').getAttribute('data-theme'),'light');
   assert.equal(await b.getByRole('link',{name:'wwatcher',exact:true}).isVisible(),true);
-  await b.locator('#volume').evaluate(v=>{v.value=37;v.dispatchEvent(new Event('input',{bubbles:true}));});
+  const kitVolume=b.getByRole('slider',{name:'video volume'});
+  await kitVolume.focus();
+  await kitVolume.press('Home');
+  for(let i=0;i<3;i++)await kitVolume.press('PageUp');
+  for(let i=0;i<7;i++)await kitVolume.press('ArrowRight');
   assert.equal(await b.locator('#volumeValue').textContent(),'37%');
   assert.equal(await b.locator('video').evaluate(v=>Math.round(v.volume*100)),37);
   assert.equal(await a.locator('video').evaluate(v=>Math.round(v.volume*100)),100);
