@@ -15,6 +15,7 @@ export function cleanSettings(raw) {
 const english = {
   'смотрим вместе':'watch together',
   'что смотрим?':'what are we watching?', 'открыть ссылку':'open link',
+  'Открыть ссылку':'Open link','видео или приглашение':'video or invitation','вставь ссылку':'paste a link','пустая комната':'empty room','комната':'room',
   'ссылка на видео или приглашение':'video or invitation link', 'создать пустую комнату':'create an empty room',
   'YouTube · Rutube · VK Видео · файлы':'YouTube · Rutube · VK Video · files',
   'вход по приглашению':'join by invitation',
@@ -92,7 +93,7 @@ export function initSettings(onChange) {
   const $ = id => document.getElementById(id);
   const media = matchMedia('(prefers-color-scheme: light)');
   const staticNodes = [
-    ['.launcher h1 label'], ['#firstUrl','placeholder'], ['#emptyRoom'], ['#launch','aria-label'], ['#launch span'], ['#settingsButton'], ['#invite'],
+    ['.admission-field label'], ['#panelTitle'], ['#firstUrl','placeholder'], ['#emptyRoom'], ['#launch','aria-label'], ['#launch span'], ['#settingsButton'], ['#invite'],
     ['#unlock'], ['#pickSource'], ['#retryVideo'], ['#openOriginal'], ['#nativeShare'], ['#cinema','aria-label'], ['#cinema','title'], ['#resync','aria-label'], ['#resync','title'], ['#sourceForm label'], ['#chooseVideo'], ['#sourceTitle'], ['#queueAddVideo'], ['#sourceDialog button[aria-label]','aria-label'], ['#sourceForm button[name=open]'], ['#sourceForm button[name=queue]'], ['#queueTitle'], ['#queueNext'], ['#queueEmpty'], ['#autoplayLabel span'],
     ['#roomPeopleTitle'], ['#showChat'], ['#showPeople span:first-child'], ['#showQueue'], ['.room-tools','aria-label'], ['#hostModeLabel span'], ['label[for=nickname]'], ['#nickname','placeholder'], ['#chat label'], ['#chat button'],
     ['#share h2'], ['#copy'], ['#settingsTitle'], ['#languageLabel'], ['#themeLabel'],
@@ -107,7 +108,7 @@ export function initSettings(onChange) {
   function render() {
     document.documentElement.lang = value.language;
     document.documentElement.dataset.theme = value.theme === 'system' ? (media.matches ? 'light' : 'dark') : value.theme;
-    document.querySelector('meta[name=theme-color]').content = document.documentElement.dataset.theme === 'light' ? '#f6f5f1' : '#141414';
+    document.querySelector('meta[name=theme-color]').content = document.documentElement.dataset.theme === 'light' ? '#ebe8de' : '#080a0d';
     for (const [node, attr, original] of staticNodes) {
       const text = translate(original, value.language);
       if (attr) node.setAttribute(attr, text);

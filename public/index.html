@@ -3,22 +3,27 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141414"><meta name="description" content="Смотреть видео вместе по одной ссылке.">
-<title>wwatcher</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=cut-1">
-<script src="/vendor/hls.js" defer></script><script src="/app.js?v=cut-1" type="module"></script>
+<title>wwatcher</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=gate-1">
+<script src="/vendor/hls.js" defer></script><script src="/app.js?v=gate-1" type="module"></script>
 </head>
 <body>
 <main>
 <section id="home" data-source="idle">
- <div class="slate-mark"><img class="wordmark-on-dark" src="/wordmark-dark.svg" alt="wwatcher"><img class="wordmark-on-light" src="/wordmark-light.svg" alt=""></div>
- <div class="reel" aria-hidden="true"><svg viewBox="0 0 220 220"><defs><pattern id="holes" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.75" fill="white"/></pattern><mask id="raster"><rect width="220" height="220" fill="url(#holes)"/></mask></defs><g mask="url(#raster)" fill="none"><circle cx="107" cy="111" r="85" stroke="currentColor" stroke-width="25"/><circle cx="119" cy="100" r="81" stroke="currentColor" stroke-width="10" opacity=".32"/><path d="M91 71l62 39-62 39z" fill="currentColor"/></g><circle cx="107" cy="111" r="54" stroke="currentColor" opacity=".23" fill="none"/><path d="M107 7v18m0 171v17M7 111h18m171 0h17" stroke="currentColor" opacity=".4"/></svg></div>
- <div class="launcher">
-  <h1><label for="firstUrl">что смотрим?</label></h1>
-  <form id="start" novalidate>
-    <input id="firstUrl" type="text" inputmode="url" placeholder="ссылка на видео или приглашение" autocomplete="off" spellcheck="false" aria-describedby="launcherHint">
-    <div class="launcher-actions"><span id="launcherHint" aria-live="polite">YouTube · Rutube · VK Видео · файлы</span><button class="primary" type="submit" aria-label="Открыть ссылку" id="launch"><span>открыть</span> <kbd>↵</kbd></button></div>
-  </form>
-  <p id="homeError" class="error" role="alert" hidden></p>
-  <button id="emptyRoom" type="submit" form="start">создать пустую комнату</button>
+ <div class="film-frame" aria-hidden="true"><div class="film-image"></div><span class="frame-corner a"></span><span class="frame-corner b"></span></div>
+ <div class="admission">
+   <h1><img class="wordmark-on-dark" src="/wordmark-dark.svg" alt="wwatcher"><img class="wordmark-on-light" src="/wordmark-light.svg" alt=""></h1>
+   <form id="start" novalidate>
+     <div class="admission-field">
+       <label for="firstUrl">видео или приглашение</label>
+       <input id="firstUrl" type="text" inputmode="url" placeholder="вставь ссылку" autocomplete="off" spellcheck="false" aria-describedby="launcherHint">
+       <span id="launcherHint" aria-live="polite">YouTube · Rutube · VK Видео · файлы</span>
+     </div>
+     <div class="admission-actions">
+       <button class="primary" type="submit" aria-label="Открыть ссылку" id="launch"><span>открыть</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+       <button type="submit" form="start" id="emptyRoom">пустая комната</button>
+     </div>
+   </form>
+   <p id="homeError" class="error" role="alert" hidden></p>
  </div>
 </section>
 <section id="room" hidden>
@@ -26,7 +31,7 @@
  <div id="screen">
   <div id="player"></div>
   <div id="placeholder">
-    <div class="empty-reel" aria-hidden="true">▷</div>
+    <div class="gate-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <strong id="stageTitle">добавь видео</strong><span id="stageHint"></span>
     <button id="unlock" class="primary" type="button" hidden>включить видео</button><button id="pickSource" class="primary" type="button" hidden>выбрать источник</button>
     <div id="sourceRecovery" hidden><button id="retryVideo" type="button">повторить</button><a id="openOriginal" target="_blank" rel="noopener noreferrer">открыть оригинал</a></div>
@@ -42,13 +47,13 @@
  </div>
  </div>
  <p id="playbackNote" aria-live="polite" hidden></p><p id="roomError" class="error" role="alert" hidden></p>
- <nav class="room-tools" aria-label="Панель комнаты">
+ <nav class="room-tools" aria-label="Панель комнаты"><div class="panel-heading"><span id="panelTitle">комната</span><span id="roomOnline" role="status"></span></div><div class="panel-actions">
    <button id="chooseVideo" type="button" aria-haspopup="dialog">+ видео</button>
    <button id="showChat" type="button" aria-controls="roomDrawer" aria-expanded="false">чат</button>
    <button id="showPeople" type="button" aria-controls="roomDrawer" aria-expanded="false"><span>люди</span><span id="roomPeopleCount"></span></button>
    <button id="showQueue" type="button" aria-controls="roomDrawer" aria-expanded="false">очередь</button>
    <button id="voice" type="button" aria-pressed="false">микрофон выкл</button>
- </nav>
+ </div></nav>
  <p id="voiceStatus" aria-live="polite" hidden></p>
 </section>
 </main>

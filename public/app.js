@@ -2,9 +2,9 @@ import { invitationPath } from './invite.js';
 import { normalizePeerMix } from './voice-mix.js';
 import { resolveSource, createPlayer } from './sources.js';
 import { roomPosition, correction } from './sync.js';
-import { createVoice } from './voice.js?v=cut-1';
-import { initSettings } from './settings.js?v=cut-1';
-import { initSourcePicker, detectedProvider } from './source-picker.js?v=cut-1';
+import { createVoice } from './voice.js?v=gate-1';
+import { initSettings } from './settings.js?v=gate-1';
+import { initSourcePicker, detectedProvider } from './source-picker.js?v=gate-1';
 const $ = id => document.getElementById(id);
 const roomId = location.pathname.match(/^\/(?:room|r)\/([A-Za-z0-9_-]+)\/?$/)?.[1];
 const tokenKey = id => 'room-member:' + id;
@@ -24,7 +24,7 @@ function renderFirstSource(){
   const invite=invitationPath(input,location.origin);
   const provider=detectedProvider(input);
   const names={youtube:'YouTube',rutube:'Rutube',vk:'VK Видео',drive:'Google Drive',direct:'Прямая ссылка'};
-  $('home').dataset.source=provider||'idle';
+  $('home').dataset.source=invite?'invite':(provider||'idle');
   label('launcherHint',invite?'вход по приглашению':(names[provider]||'YouTube · Rutube · VK Видео · файлы'));
 }
 const renderRoomSource=initSourcePicker($('sourceForm'),tr);
@@ -101,7 +101,7 @@ function chat(m){
   $('messages').scrollTop=$('messages').scrollHeight;
 }
 function setPresence(p){
-  participants=p; label('presence',p.length+' в комнате');
+  participants=p; label('presence',p.length+' в комнате');label('roomOnline',p.length+' в комнате');
   voice.setPeers(localId,p.map(x=>x.id));renderPeople();
 }
 const dockViews={showChat:'chatView',showPeople:'roomPeople',showQueue:'queuePanel'};
@@ -324,7 +324,7 @@ function connect() {
     if(e.code===4404 || roomGone){
       roomGone=true; label('presence','комната закрыта'); msg('roomError','Комната уже закрыта. Создай новую на главной.');return;
     }
-    label('presence','переподключение…');
+    label('presence','переподключение…');label('roomOnline','переподключение…');
     retryTimer=setTimeout(connect, Math.min(7500,400*2**Math.min(retry++,5)));
   });
 }

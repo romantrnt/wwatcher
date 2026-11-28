@@ -49,7 +49,8 @@ try{
   assert.equal(await a.locator('#launcherHint').textContent(),'Прямая ссылка');
   await a.locator('#firstUrl').press('Enter');
   await a.waitForURL(/\/r\//);
-  await a.waitForFunction(()=>!document.querySelector('#toggle').disabled);
+  try{await a.waitForFunction(()=>!document.querySelector('#toggle').disabled,null,{timeout:17000});}
+  catch(e){console.error('Initial player failed:',errors,await a.locator('#stageTitle').textContent(),await a.locator('#stageHint').textContent());throw e;}
   await a.locator('#toggle').click();
   await a.waitForFunction(()=>document.querySelector('video').currentTime>1);
   await b.goto(origin);
