@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
 import { resolveSource } from '../public/sources.js';
 import { createDriveRelay } from './drive.mjs';
+import { openStateFile } from './state.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../public');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
@@ -45,8 +46,32 @@ export function validateSource(value) {
 }
 
 /** One authoritative room clock. Only public Drive has a restricted media relay. */
-export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, maxRooms = 1000, maxParticipants = 12, now = Date.now, allowedOrigins = [], driveFetch = globalThis.fetch } = {}) {
+export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, maxRooms = 1000, maxParticipants = 12, now = Date.now, allowedOrigins = [], driveFetch = globalThis.fetch, storage = null } = {}) {
   const rooms = new Map();
+  for(const r of storage?.rooms||[]){
+    if(now()-r.lastActivity>=roomTtlMs||rooms.size>=maxRooms)continue;
+    const state=r.state.playing
+      ? {...r.state,position:r.state.position+Math.max(0,(r.savedAt-r.state.updatedAt)/1000),updatedAt:now(),playing:false,version:r.state.version+1}
+      : r.state;
+    rooms.set(r.id,{...r,state,members:new Map(r.members.map(m=>[m.token,{...m,ws:null}])),driveTickets:new Map(),driveRate:{start:now(),count:0}});
+  }
+  let dirty=false, persistTimer, saving=Promise.resolve(), persistFault=false;
+  function persist(){
+    if(!storage||!dirty)return saving;
+    dirty=false;
+    const snapshot=[...rooms.values()].map(({id,lastActivity,state,chat,members})=>({
+      id,lastActivity,state,chat:[...chat],savedAt:now(),members:[...members.values()].map(({id,name,token})=>({id,name,token})),
+    }));
+    saving=saving.then(()=>storage.write(snapshot)).then(()=>{persistFault=false;},e=>{
+      persistFault=true; if(!dirty)dirty=true; console.error('wwatcher: room storage write failed',e.code||e.name);
+    });
+    return saving;
+  }
+  function changed(){
+    if(!storage)return;
+    dirty=true;
+    if(!persistTimer)persistTimer=setTimeout(()=>{persistTimer=null;void persist();},150);
+  }
   const creationLimits = new Map();
   const wss = new WebSocketServer({ noServer: true, maxPayload: 16384 });
   let closing = false;
@@ -59,11 +84,13 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
   function json(res, status, data) { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(data)); }
   const server = http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Permissions-Policy', 'microphone=(self), camera=(), geolocation=()');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     let url;
     try { url = new URL(req.url, 'http://localhost'); }
     catch { return json(res, 400, { error: 'bad_url' }); }
-    if (url.pathname === '/api/health' && req.method === 'GET') return json(res, 200, { ok: true });
+    if (url.pathname === '/api/health' && req.method === 'GET') return json(res, persistFault ? 503 : 200, { ok: !persistFault });
     if (url.pathname === '/api/rooms' && req.method === 'POST') {
       const origin = req.headers.origin;
       if (origin && !originAllowed(origin, req.headers.host)) return json(res, 403, { error: 'origin_not_allowed' });
@@ -76,7 +103,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
       const roomId = id(), memberToken = id();
       const room = { id: roomId, members: new Map(), lastActivity: now(), chat: [], driveTickets: new Map(), driveRate:{start:now(),count:0}, state: { source: null, sourceVersion: 0, playing: false, position: 0, updatedAt: now(), version: 0 } };
       room.members.set(memberToken, { id: id(), token: memberToken, name: 'зритель', ws: null });
-      rooms.set(roomId, room);
+      rooms.set(roomId, room); changed();
       req.resume();
       return json(res, 201, { roomId, memberToken, roomUrl: `/r/${roomId}` });
     }
@@ -145,6 +172,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
     wss.handleUpgrade(req, socket, head, ws => {
       let member = token ? room.members.get(token) : null;
       if (!member) { member = { id: id(), token: id(), name: 'зритель', ws: null }; room.members.set(member.token, member); }
+      changed();
       if (member.ws) member.ws.close(4001, 'reconnected');
       member.ws = ws;
       ws.isAlive = true;
@@ -163,11 +191,11 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
         room.lastActivity = now();
         if (msg.type === 'ping') { send(ws, { type: 'pong', clientTime: msg.clientTime, serverTime: now() }); return; }
         if (msg.type === 'request-state') { send(ws, stateMessage(room, 'requested', member.id)); return; }
-        if (msg.type === 'rename') { member.name = safeName(msg.name) || 'зритель'; presence(room); return; }
+        if (msg.type === 'rename') { member.name = safeName(msg.name) || 'зритель'; changed(); presence(room); return; }
         if (msg.type === 'chat') {
           if (typeof msg.text !== 'string' || !msg.text.trim() || msg.text.length > 1000) { error('bad_chat', 'Сообщение должно быть от 1 до 1000 символов'); return; }
           const item = { id: id(), senderId: member.id, name: member.name, text: msg.text.trim(), at: now() };
-          room.chat.push(item); if (room.chat.length > 80) room.chat.shift();
+          room.chat.push(item); if (room.chat.length > 80) room.chat.shift(); changed();
           broadcast(room, { type: 'chat', ...item }); return;
         }
         if (msg.type === 'rtc') {
@@ -184,32 +212,34 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
           let source; try { source = validateSource(msg.source); } catch (e) { error('bad_source', e.message); return; }
           room.driveTickets.clear();
           room.state = { source, sourceVersion: room.state.sourceVersion + 1, playing: false, position: 0, updatedAt: now(), version: room.state.version + 1 };
-          broadcast(room, stateMessage(room, 'set-source', member.id)); return;
+          changed(); broadcast(room, stateMessage(room, 'set-source', member.id)); return;
         }
         if (['play', 'pause', 'seek'].includes(msg.type)) {
           if (!room.state.source) { error('no_source', 'Сначала выберите видео'); return; }
           if (msg.sourceVersion !== room.state.sourceVersion) { send(ws, stateMessage(room, 'stale-source', member.id)); return; }
           if (!Number.isFinite(msg.position) || msg.position < 0 || msg.position > 31_536_000) { error('bad_position', 'Некорректная позиция видео'); return; }
           room.state = { ...room.state, playing: msg.type === 'play' ? true : msg.type === 'pause' ? false : room.state.playing, position: msg.position, updatedAt: now(), version: room.state.version + 1 };
-          broadcast(room, stateMessage(room, msg.type, member.id)); return;
+          changed(); broadcast(room, stateMessage(room, msg.type, member.id)); return;
         }
         error('unknown_command', 'Неизвестная команда');
       });
-      ws.on('close', () => { if (member.ws === ws) { member.ws = null; for(const [key,ticket] of room.driveTickets)if(ticket.member===member)room.driveTickets.delete(key); room.lastActivity = now(); presence(room); } });
+      ws.on('close', () => { if (member.ws === ws) { member.ws = null; for(const [key,ticket] of room.driveTickets)if(ticket.member===member)room.driveTickets.delete(key); room.lastActivity = now(); changed(); presence(room); } });
       ws.on('error', () => {});
     });
   });
   const timer = setInterval(() => {
     for (const ws of wss.clients) { if (!ws.isAlive) ws.terminate(); else { ws.isAlive = false; ws.ping(); } }
-    for (const [key, room] of rooms) if (participants(room).length === 0 && now() - room.lastActivity >= roomTtlMs) rooms.delete(key);
+    for (const [key, room] of rooms) if (participants(room).length === 0 && now() - room.lastActivity >= roomTtlMs) {rooms.delete(key);changed();}
+    if(dirty&&!persistTimer)changed();
     for (const [ip, limit] of creationLimits) if (now() - limit.start > 60_000) creationLimits.delete(ip);
   }, 30_000);
   timer.unref();
-  return { server, rooms, async close() { closing = true; clearInterval(timer); for (const ws of wss.clients) ws.terminate(); await new Promise(r => wss.close(r)); await new Promise(r => server.close(r)); } };
+  return { server, rooms, async close() { closing = true; clearInterval(timer); for (const ws of wss.clients) ws.terminate(); await new Promise(r => wss.close(r)); await new Promise(r => server.close(r)); clearTimeout(persistTimer); if(storage)dirty=true; await persist(); } };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const app = createRoomServer({ allowedOrigins: (process.env.ALLOWED_ORIGINS || '').split(',').filter(Boolean) });
+  const storage = process.env.WWATCHER_STATE_FILE ? await openStateFile(process.env.WWATCHER_STATE_FILE) : null;
+  const app = createRoomServer({ storage, allowedOrigins: (process.env.ALLOWED_ORIGINS || '').split(',').filter(Boolean) });
   const port = Number(process.env.PORT || 8787);
   app.server.listen(port, process.env.HOST || '127.0.0.1', () => console.log(`wwatcher http://${process.env.HOST || '127.0.0.1'}:${port}`));
   for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => app.close().then(() => process.exit(0)));

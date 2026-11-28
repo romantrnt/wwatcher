@@ -38,7 +38,7 @@ Client messages:
 
 - 12 concurrent participants, 100 identities per room, 1000 rooms, 20 new rooms/minute/IP.
 - 16 KiB socket payload, 40 messages/second/socket, 30-second heartbeat.
-- Idle empty rooms expire after 24h. State/chat are **memory-only**: restarting this service expires all rooms. No media or user accounts stored.
+- Idle empty rooms expire after 24h. State/chat are memory-only unless WWATCHER_STATE_FILE is set. With storage enabled (as in Compose), reconnect tokens, invite IDs, playback position and chat survive a restart; active playback restores paused. Drive tickets are never persisted. Use one process per state file. No media or user accounts stored.
 - HTTP(S) URLs only; credential-bearing URLs and local/private IP literals rejected. This is input hygiene, not a proxy SSRF claim: the service never fetches source URLs. It does not guarantee that every accepted URL is playable.
 - Same-origin browser HTTP/WS only. `ALLOWED_ORIGINS` is an exact comma-separated allowlist for additional frontend/native wrapper origins; do not set wildcards. Non-browser clients with no Origin can connect with an invite.
 - IP limits use the TCP peer (not untrusted forwarded headers). Behind one reverse proxy, all users share that quota until an explicit trusted-proxy policy is added.
