@@ -14,7 +14,8 @@ export function cleanSettings(raw) {
 
 const english = {
   'смотрим\nвместе.': 'watch\ntogether.',
-  'вставь ссылку на видео и отправь другу ссылку на комнату.': 'paste a video link and share the room with a friend.',
+  'выбери видео. скинь ссылку. смотри вместе.': 'pick a video, share a link and watch together.',
+  'смотрим':'now watching',
   'источник':'source', 'VK Видео':'VK Video', 'Прямая ссылка':'Direct link',
   'нужен открытый доступ к файлу':'the file must be publicly accessible',
   'вставь ссылку на ролик':'paste a video link', 'MP4, WebM или HLS':'MP4, WebM or HLS',
@@ -36,7 +37,7 @@ const english = {
   'играть':'play', 'пауза':'pause', 'Пауза':'Pause', 'Воспроизвести':'Play', 'Пробел':'Space',
   'Закрыть':'Close', 'Во весь экран':'Full screen', 'Позиция видео':'Video position',
   'Выключить звук видео':'Mute video', 'Включить звук видео':'Unmute video', 'Звук видео':'Video sound',
-  'добавь видео':'add a video', 'вставь ссылку под плеером':'paste a link below the player',
+  'выбрать источник':'choose a source', 'добавь видео':'add a video', 'вставь ссылку под плеером':'paste a link below the player',
   'включить видео':'play video', 'видео на паузе':'video paused', 'браузер ждёт первого нажатия':'click to allow playback',
   'загружаем видео':'loading video', 'видео подгружается…':'buffering…', 'видео не открылось':'could not open video',
   'Эту ссылку нельзя синхронизировать.':'This link cannot be synced.',
@@ -79,7 +80,7 @@ export function initSettings(onChange) {
   const media = matchMedia('(prefers-color-scheme: light)');
   const staticNodes = [
     ['.intro h1'], ['.intro > p'], ['#start label'], ['#start button'], ['#settingsButton'], ['#invite'],
-    ['#unlock'], ['#sourceForm label'], ['#sourceForm button[name=open]'], ['#sourceForm button[name=queue]'], ['#queueTitle'], ['#queueNext'], ['#queueEmpty'],
+    ['#unlock'], ['#pickSource'], ['#sourceForm label'], ['#sourceForm button[name=open]'], ['#sourceForm button[name=queue]'], ['#queueTitle'], ['#watchTitle'], ['#queueNext'], ['#queueEmpty'],
     ['#roomPeopleTitle'], ['#hostModeLabel span'], ['label[for=nickname]'], ['#nickname','placeholder'], ['aside h2'], ['#chat label'], ['#chat button'],
     ['#share h2'], ['#copy'], ['#settingsTitle'], ['label[for=language]'], ['label[for=theme]'],
     ['label[for=volume]'], ['label[for=voiceVolume]'], ['#theme option[value=system]'], ['#theme option[value=dark]'], ['#theme option[value=light]'],
@@ -97,7 +98,7 @@ export function initSettings(onChange) {
     for (const [node, attr, original] of staticNodes) {
       const text = translate(original, value.language);
       if (attr) node.setAttribute(attr, text);
-      else if (node.tagName === 'H1') {
+      else if (original.includes('\n')) {
         const [one, two] = text.split('\n'); node.replaceChildren(one, document.createElement('br'), two);
       } else node.textContent = text;
     }

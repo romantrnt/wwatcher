@@ -1,7 +1,7 @@
 import { resolveSource, createPlayer } from './sources.js';
 import { roomPosition, correction } from './sync.js';
 import { createVoice } from './voice.js?v=room-4';
-import { initSettings } from './settings.js?v=room-4';
+import { initSettings } from './settings.js?v=theater-1';
 import { initSourcePicker } from './source-picker.js?v=pixel-1';
 const $ = id => document.getElementById(id);
 const roomId = location.pathname.match(/^\/(?:room|r)\/([A-Za-z0-9_-]+)\/?$/)?.[1];
@@ -25,6 +25,7 @@ label('voice','микрофон выкл');
 function stage(title,hint='', unlock=false, overlay=false) {
   msg('stageTitle',title); msg('stageHint',hint);
   $('unlock').hidden=!unlock;
+  $('pickSource').hidden=title!=='добавь видео';
   $('placeholder').hidden=!title;
   $('placeholder').classList.toggle('overlay',overlay);
 }
@@ -130,7 +131,9 @@ async function load(source, version) {
   loadedVersion=version; const seq=++loadSeq;
   player?.destroy(); player=null; playerReady=false; readyBlocked=false; playerState=''; endedVersion=-1;
   $('player').replaceChildren(); controls();
-  if(!source){ stage('добавь видео','вставь ссылку под плеером'); return;}
+  if(!source){ msg('nowSource'); stage('добавь видео','вставь ссылку под плеером'); return;}
+  const providerLabel={youtube:'YouTube',rutube:'Rutube',vk:'VK Видео',drive:'Google Drive',hls:'HLS'};
+  msg('nowSource',providerLabel[source.type]||source.title||'Прямая ссылка');
   $('sourceUrl').value=source.url;renderRoomSource();
   stage('загружаем видео',''); msg('roomError');
   const host=document.createElement('div'); $('player').append(host);
@@ -262,6 +265,11 @@ if(roomId){
     apply();
   },400);
 }
+$('pickSource').addEventListener('click',()=>{
+  const source=$('sourceUrl');
+  source.scrollIntoView({block:'center'});
+  source.focus({preventScroll:true});
+});
 $('sourceForm').addEventListener('submit',e=>{
   e.preventDefault();msg('roomError');
   try{const type=e.submitter?.name==='queue'?'queue-add':'set-source';if(!send({type,source:checkedSource($('sourceUrl').value)}))throw new Error('Связь с комнатой потеряна.');}
