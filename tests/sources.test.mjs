@@ -4,8 +4,8 @@ import {resolveSource, SourceError} from '../public/sources.js';
 test('canonical YouTube URL forms',()=>{for(const url of ['https://youtu.be/dQw4w9WgXcQ?t=2','https://www.youtube.com/watch?v=dQw4w9WgXcQ','https://www.youtube.com/shorts/dQw4w9WgXcQ','https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'])assert.equal(resolveSource(url).id,'dQw4w9WgXcQ');});
 test('Rutube normal and embed retain unlisted key',()=>{const a=resolveSource('https://rutube.ru/video/7716bd3e665725c3c008ae7ab4ff02e2/?p=abc');assert.equal(a.type,'rutube');assert.match(a.url,/p=abc/);assert.deepEqual(resolveSource(a),a);});
 test('VK links and embeds normalize to official API-enabled iframe',()=>{for(const url of ['https://vk.com/video-123_456','https://vkvideo.ru/video-123_456','https://m.vk.com/video?z=video-123_456%2Fabc','https://vk.com/video_ext.php?oid=-123&id=456&hash=secret']){const s=resolveSource(url);assert.equal(s.type,'vk');assert.equal(s.id,'-123_456');assert.match(s.url,/js_api=1/);}});
-test('direct media, HLS, and authorized Drive download URLs',()=>{assert.equal(resolveSource('https://example.org/film.mp4?token=a').type,'direct');assert.equal(resolveSource('https://example.org/master.m3u8').type,'hls');assert.equal(resolveSource('https://drive.google.com/uc?export=download&id=abc').type,'direct');});
-test('Drive preview is not falsely presented as synchronized playable stream',()=>{assert.throws(()=>resolveSource('https://drive.google.com/file/d/abc/view'),e=>e instanceof SourceError&&e.code==='drive_access');});
+test('direct media, HLS, and authorized Drive download URLs',()=>{assert.equal(resolveSource('https://example.org/film.mp4?token=a').type,'direct');assert.equal(resolveSource('https://example.org/master.m3u8').type,'hls');assert.equal(resolveSource('https://drive.google.com/uc?export=download&id=1v7T9tGRQznTzXe2TMceW2TA3lni8JZTe').type,'drive');});
+test('Drive ordinary public links resolve to a canonical file, not a preview iframe',()=>{const s=resolveSource('https://drive.google.com/file/d/1v7T9tGRQznTzXe2TMceW2TA3lni8JZTe/view?usp=sharing');assert.equal(s.type,'drive');assert.equal(s.id,'1v7T9tGRQznTzXe2TMceW2TA3lni8JZTe');assert.deepEqual(resolveSource(s),s);});
 test('malformed URLs and deceptive hostnames rejected',()=>{for(const url of ['javascript:alert(1)','file:///tmp/file.mp4','https://youtube.com.evil.test/watch?v=dQw4w9WgXcQ','https://u:p@example.com/file.mp4','https://youtube.com/watch?v=bad','https://rutube.ru/video/nothing/'])assert.throws(()=>resolveSource(url),SourceError);});
 test('Rutube messages are source/origin checked and controls use official wire shape',async()=>{
   const {createPlayer}=await import('../public/sources.js');
@@ -43,7 +43,7 @@ test('VK modern domains preserve embed permissions and canonical round trip',()=
 });
 test('Drive accepts download endpoints with a file ID, rejects preview and incomplete downloads',()=>{
   const id='1v7T9tGRQznTzXe2TMceW2TA3lni8JZTe';
-  for(const url of [`https://drive.google.com/uc?export=download&id=${id}`,`https://drive.usercontent.google.com/download?export=download&id=${id}`]) assert.equal(resolveSource(url).type,'direct');
+  for(const url of [`https://drive.google.com/uc?export=download&id=${id}`,`https://drive.usercontent.google.com/download?export=download&id=${id}`]) assert.equal(resolveSource(url).type,'drive');
   for(const url of ['https://drive.google.com/uc?export=download','https://drive.usercontent.google.com/download?id=abc','https://drive.usercontent.google.com/preview.mp4','https://drive.google.com/file/d/abc/preview']) assert.throws(()=>resolveSource(url),e=>e.code==='drive_access');
 });
 test('VK seeked preserves playback state and mute uses the official API',async()=>{
@@ -66,16 +66,16 @@ test('VK seeked preserves playback state and mute uses the official API',async()
     p.setMuted(true);p.setMuted(false);assert.deepEqual(calls,['mute','unmute']);
   } finally {p?.destroy();globalThis.window=oldWindow;globalThis.document=oldDocument;}
 });
-test('native errors distinguish network, decoding, and Drive access without marking ready',async()=>{
+test('native errors distinguish network and decoding without marking ready',async()=>{
   const {createPlayer}=await import('../public/sources.js');
   const oldDocument=globalThis.document;
   try {
-    for(const [url,code,reason] of [['https://example.org/a.mp4',2,'media_network'],['https://example.org/a.mp4',3,'media_decode'],['https://drive.google.com/uc?export=download&id=abc',4,'drive_access'],['https://drive.google.com/uc?export=download&id=abc',2,'media_network'],['https://drive.google.com/uc?export=download&id=abc',3,'media_decode']]) {
+    for(const [url,code,reason] of [['https://example.org/a.mp4',2,'media_network'],['https://example.org/a.mp4',3,'media_decode']]) {
       const events=new Map();let error,ready=false;
       const video={style:{},error:{code},addEventListener:(n,fn)=>events.set(n,fn),removeEventListener(){},pause(){},removeAttribute(){},load(){},remove(){}};
       globalThis.document={createElement:()=>video};
       const p=await createPlayer({replaceChildren(){}},url,{onError:e=>error=e,onReady:()=>ready=true});
-      try{assert.equal(video.crossOrigin,url.includes('drive.google.com')?'anonymous':undefined);events.get('error')();await assert.rejects(p.ready,e=>e.code===reason);assert.equal(error.code,reason);assert.equal(ready,false);}finally{p.destroy();}
+      try{assert.equal(video.crossOrigin,undefined);events.get('error')();await assert.rejects(p.ready,e=>e.code===reason);assert.equal(error.code,reason);assert.equal(ready,false);}finally{p.destroy();}
     }
   }finally{globalThis.document=oldDocument;}
 });
@@ -95,4 +95,28 @@ test('YouTube 153 identifies missing Referer and autoplay block retains local re
     p.seek(12);p.play();assert.equal(seek,12);assert.equal(plays,1);
     config.events.onError({data:153});assert.match(error.message,/Referer/);assert.doesNotMatch(error.message,/автор/);
   }finally{p?.destroy();globalThis.window=oldWindow;globalThis.document=oldDocument;globalThis.location=oldLocation;}
+});
+test('Drive uses a room member ticket and same-origin media; failure stays honest',async()=>{
+  const {createPlayer}=await import('../public/sources.js');
+  const old={document:globalThis.document,fetch:globalThis.fetch,location:globalThis.location,sessionStorage:globalThis.sessionStorage};
+  const room='R'.repeat(24),id='1v7T9tGRQznTzXe2TMceW2TA3lni8JZTe';
+  const url=`https://drive.google.com/file/d/${id}/view`;
+  globalThis.location={pathname:'/r/'+room,origin:'https://watch.example.org'};
+  globalThis.sessionStorage={getItem:key=>key==='room-member:'+room?'member':null};
+  try {
+    for(const [code,reason] of [[2,'media_network'],[3,'media_decode'],[4,'drive_access']]) {
+      const listeners=new Map();const video={style:{},error:{code},addEventListener:(name,fn)=>listeners.set(name,fn),removeEventListener(){},pause(){},removeAttribute(){},load(){},remove(){}};
+      globalThis.document={createElement:()=>video};
+      globalThis.fetch=async(path,options)=>{assert.equal(path,`/api/rooms/${room}/drive`);assert.equal(options.method,'POST');assert.equal(options.headers.Authorization,'Bearer member');return {ok:true,json:async()=>({url:`/api/rooms/${room}/drive/${id}?ticket=short`})};};
+      const p=await createPlayer({replaceChildren(){}},url);
+      assert.equal(video.src,`https://watch.example.org/api/rooms/${room}/drive/${id}?ticket=short`);
+      try{listeners.get('error')();await assert.rejects(p.ready,e=>e.code===reason);}finally{p.destroy();}
+    }
+    globalThis.fetch=async()=>({ok:false});
+    await assert.rejects(createPlayer({replaceChildren(){}},url),e=>e.code==='drive_access');
+    globalThis.fetch=async()=>({ok:true,json:async()=>({url:'https://evil.test/a.mp4'})});
+    await assert.rejects(createPlayer({replaceChildren(){}},url),e=>e.code==='drive_access');
+    globalThis.sessionStorage={getItem:()=>null};
+    await assert.rejects(createPlayer({replaceChildren(){}},url),e=>e.code==='drive_room');
+  }finally{Object.assign(globalThis,old);}
 });

@@ -4,6 +4,8 @@ import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
+import { resolveSource } from '../public/sources.js';
+import { createDriveRelay } from './drive.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../public');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
@@ -35,18 +37,20 @@ export function validateSource(value) {
   if (isPrivateHost(host)) throw new Error('Локальные и служебные адреса нельзя отправлять в комнату');
   const hosts = { youtube: ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtube-nocookie.com'], rutube: ['rutube.ru', 'www.rutube.ru'], vk: ['vk.com', 'www.vk.com', 'vkvideo.ru', 'www.vkvideo.ru', 'm.vk.com', 'm.vkvideo.ru'], drive: ['drive.google.com', 'docs.google.com', 'drive.usercontent.google.com'] };
   if (hosts[value.type] && !hosts[value.type].includes(host)) throw new Error('Ссылка не соответствует источнику');
+  if(value.type==='drive'){const drive=resolveSource(url.href);if(drive.type!=='drive')throw new Error('Нужна ссылка Google Drive');return {type:'drive',url:drive.url,id:drive.id,title:'Google Drive'};}
   const source = { type: value.type, url: url.href };
   if (typeof value.id === 'string' && value.id.length <= 200) source.id = value.id;
   if (typeof value.title === 'string') source.title = value.title.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 200);
   return source;
 }
 
-/** One authoritative clock per room. Media is fetched by each client, never proxied. */
-export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, maxRooms = 1000, maxParticipants = 12, now = Date.now, allowedOrigins = [] } = {}) {
+/** One authoritative room clock. Only public Drive has a restricted media relay. */
+export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, maxRooms = 1000, maxParticipants = 12, now = Date.now, allowedOrigins = [], driveFetch = globalThis.fetch } = {}) {
   const rooms = new Map();
   const creationLimits = new Map();
   const wss = new WebSocketServer({ noServer: true, maxPayload: 16384 });
   let closing = false;
+  const driveRelay=createDriveRelay({fetchUpstream:driveFetch});
   const send = (ws, data) => { if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount < 256 * 1024) ws.send(JSON.stringify(data)); };
   const broadcast = (room, data) => { for (const member of room.members.values()) if (member.ws) send(member.ws, data); };
   const participants = (room) => [...room.members.values()].filter(m => m.ws?.readyState === WebSocket.OPEN).map(m => ({ id: m.id, name: m.name }));
@@ -70,11 +74,45 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
       else creationLimits.set(ip, { start: now(), count: 1 });
       if (rooms.size >= maxRooms) return json(res, 503, { error: 'Сейчас нет свободных комнат. Попробуйте позже.' });
       const roomId = id(), memberToken = id();
-      const room = { id: roomId, members: new Map(), lastActivity: now(), chat: [], state: { source: null, sourceVersion: 0, playing: false, position: 0, updatedAt: now(), version: 0 } };
+      const room = { id: roomId, members: new Map(), lastActivity: now(), chat: [], driveTickets: new Map(), driveRate:{start:now(),count:0}, state: { source: null, sourceVersion: 0, playing: false, position: 0, updatedAt: now(), version: 0 } };
       room.members.set(memberToken, { id: id(), token: memberToken, name: 'зритель', ws: null });
       rooms.set(roomId, room);
       req.resume();
       return json(res, 201, { roomId, memberToken, roomUrl: `/r/${roomId}` });
+    }
+    const drivePath=/^\/api\/rooms\/([A-Za-z0-9_-]{24})\/drive(?:\/([A-Za-z0-9_-]{20,128}))?$/.exec(url.pathname);
+    if(drivePath){
+      if(req.headers.origin&&!originAllowed(req.headers.origin,req.headers.host)||req.headers['sec-fetch-site']==='cross-site')return json(res,403,{error:'origin_not_allowed'});
+      const room=rooms.get(drivePath[1]);
+      if(!room)return json(res,404,{error:'room_not_found'});
+      const fileId=room.state.source?.type==='drive'?room.state.source.id:null;
+      if(!fileId)return json(res,403,{error:'drive_source'});
+      const rateAllowed=()=>{if(now()-room.driveRate.start>=60_000)room.driveRate={start:now(),count:0};return ++room.driveRate.count<=120;};
+      if(!drivePath[2]){
+        if(req.method!=='POST')return json(res,405,{error:'method_not_allowed'});
+        if(url.search)return json(res,400,{error:'drive_parameters'});
+        const token=/^Bearer ([A-Za-z0-9_-]{24})$/.exec(req.headers.authorization||'')?.[1];
+        const member=room.members.get(token);
+        if(!member||member.ws?.readyState!==WebSocket.OPEN)return json(res,403,{error:'drive_member'});
+        if(!rateAllowed())return json(res,429,{error:'drive_rate'});
+        // Reuse a member's ticket without extending its expiry. Source changes invalidate all tickets.
+        for(const [key,ticket] of room.driveTickets){
+          if(ticket.expires<=now())room.driveTickets.delete(key);
+          else if(ticket.member===member)return json(res,200,{url:`/api/rooms/${room.id}/drive/${fileId}?ticket=${key}`,expires:ticket.expires});
+        }
+        const key=id(),expires=now()+5*60_000;
+        room.driveTickets.set(key,{member,fileId,version:room.state.sourceVersion,expires});
+        return json(res,200,{url:`/api/rooms/${room.id}/drive/${fileId}?ticket=${key}`,expires});
+      }
+      if(req.method!=='GET')return json(res,405,{error:'method_not_allowed'});
+      if(url.searchParams.size!==1||!url.searchParams.has('ticket'))return json(res,403,{error:'drive_ticket'});
+      const ticket=room.driveTickets.get(url.searchParams.get('ticket'));
+      const authorized=()=>ticket&&room.driveTickets.get(url.searchParams.get('ticket'))===ticket&&rooms.get(room.id)===room&&ticket.expires>now()&&ticket.member.ws?.readyState===WebSocket.OPEN&&room.state.source?.type==='drive'&&room.state.source.id===ticket.fileId&&room.state.sourceVersion===ticket.version&&drivePath[2]===ticket.fileId;
+      if(!authorized())return json(res,403,{error:'drive_expired'});
+      if(!rateAllowed())return json(res,429,{error:'drive_rate'});
+      try{await driveRelay(req,res,{roomId:room.id,fileId,authorized});}
+      catch(e){if(!res.headersSent&&!res.destroyed)json(res,e.status||502,{error:e.code||'drive_upstream'});else res.destroy();}
+      return;
     }
     const lookup = /^\/api\/rooms\/([A-Za-z0-9_-]{24})$/.exec(url.pathname);
     if (lookup && req.method === 'GET') return json(res, rooms.has(lookup[1]) ? 200 : 404, { exists: rooms.has(lookup[1]) });
@@ -144,6 +182,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
         }
         if (msg.type === 'set-source') {
           let source; try { source = validateSource(msg.source); } catch (e) { error('bad_source', e.message); return; }
+          room.driveTickets.clear();
           room.state = { source, sourceVersion: room.state.sourceVersion + 1, playing: false, position: 0, updatedAt: now(), version: room.state.version + 1 };
           broadcast(room, stateMessage(room, 'set-source', member.id)); return;
         }
@@ -156,7 +195,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
         }
         error('unknown_command', 'Неизвестная команда');
       });
-      ws.on('close', () => { if (member.ws === ws) { member.ws = null; room.lastActivity = now(); presence(room); } });
+      ws.on('close', () => { if (member.ws === ws) { member.ws = null; for(const [key,ticket] of room.driveTickets)if(ticket.member===member)room.driveTickets.delete(key); room.lastActivity = now(); presence(room); } });
       ws.on('error', () => {});
     });
   });

@@ -7,7 +7,7 @@ const examples={
   rutube:'https://rutube.ru/video/62e86d1b2150c29bc46d8115604633ef/', // Public Big Buck Bunny.
   vk:'https://vkvideo.ru/video-233135040_456239150', // Linked by vk.company.ru/ru/press/releases/12491/.
   hls:'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', // hls.js README example.
-  drive:'https://drive.usercontent.google.com/download?export=download&id=1v7T9tGRQznTzXe2TMceW2TA3lni8JZTe', // Public small.mp4: sites.google.com/view/call2027ry/resources/using-google-drive
+  drive:'https://drive.google.com/file/d/1v7T9tGRQznTzXe2TMceW2TA3lni8JZTe/view?usp=sharing', // Public small.mp4: sites.google.com/view/call2027ry/resources/using-google-drive
 };
 const selected=process.env.WWATCHER_LIVE_SOURCES?.split(',')||[];
 for(const [name,url] of Object.entries(examples))test(`live ${name}: two browsers play, pause, seek and resume through room UI`,{skip:!selected.includes(name)&&!selected.includes('all'),timeout:100000},async t=>{
@@ -18,7 +18,7 @@ for(const [name,url] of Object.entries(examples))test(`live ${name}: two browser
     host=await browser.newPage();guest=await browser.newPage();
     for(const page of [host,guest]) {
       page.on('requestfailed',r=>network.push({url:new URL(r.url()).origin+new URL(r.url()).pathname,error:r.failure()?.errorText}));
-      page.on('response',r=>{if(r.status()>=400)network.push({url:new URL(r.url()).origin+new URL(r.url()).pathname,status:r.status()})});
+      page.on('response',async r=>{if(r.status()>=400){const item={url:new URL(r.url()).origin+new URL(r.url()).pathname,status:r.status()};network.push(item);if(new URL(r.url()).pathname.includes('/drive/'))try{item.reason=(await r.json()).error;}catch{}}});
     }
     const ready=async page=>{
       await page.waitForFunction(()=>!document.querySelector('#toggle').disabled||document.querySelector('#stageTitle').textContent==='видео не открылось',null,{timeout:35000});
@@ -33,18 +33,22 @@ for(const [name,url] of Object.entries(examples))test(`live ${name}: two browser
     await host.goto(process.env.WWATCHER_BASE_URL||'http://127.0.0.1:8787');
     await host.locator('#firstUrl').fill(url);await host.locator('#start button').click();await host.waitForURL(/\/r\//);
     await guest.goto(host.url());await Promise.all([ready(host),ready(guest)]);
-    await host.locator('#toggle').click();
-    // Each independent browser grants its own user gesture for audio playback.
+    // The public Drive fixture is only 5.568 seconds long: let both copies buffer before play.
+    if(name==='drive')await Promise.all([host,guest].map(page=>page.waitForFunction(()=>{const v=document.querySelector('video');return v&&v.readyState>=3&&v.buffered.length===1&&v.buffered.start(0)<.1&&v.buffered.end(0)>=v.duration-.1;},null,{timeout:30000})));
+    // Muting grants the guest a local gesture before remote playback begins.
     await guest.locator('#mute').click();
+    await host.locator('#toggle').click();
+    await guest.waitForFunction(()=>!document.querySelector('#unlock').hidden||Number(document.querySelector('#seek').value)>.2,null,{timeout:8000});
     const unlock=guest.locator('#unlock');
-    try{await unlock.waitFor({state:'visible',timeout:4000});await unlock.click();}catch{}
-    await host.waitForTimeout(5000);
+    if(await unlock.isVisible())await unlock.click();
+    const duration=Number(await host.locator('#seek').getAttribute('max'));
+    await host.waitForTimeout(Math.min(2000,duration*1000/4));
     const before=await Promise.all([position(host),position(guest)]),media=await Promise.all([frames(host),frames(guest)]);
     t.diagnostic(JSON.stringify({phase:'playing',positions:before,media}));
     assert(before.every(p=>p>1),'both room timelines must advance');
     assert(media.every(vs=>vs.some(v=>!v.paused&&v.frames>10)),'both browsers must decode frames');
     await host.locator('#toggle').click();
-    const target=Math.min(10,Number(await host.locator('#seek').getAttribute('max'))/2);
+    const target=Math.min(10,duration/2);
     await host.locator('#seek').evaluate((el,value)=>{el.value=String(value);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));},target);
     await host.waitForTimeout(2200);
     const paused=await Promise.all([position(host),position(guest)]);
@@ -53,12 +57,13 @@ for(const [name,url] of Object.entries(examples))test(`live ${name}: two browser
     t.diagnostic(JSON.stringify({phase:'paused-seek',target,positions:paused,stable}));
     assert(paused.every(p=>Math.abs(p-target)<1),'seek must reach both participants');
     assert(stable.every((p,i)=>Math.abs(p-paused[i])<.5),'pause must hold both timelines');
-    await host.locator('#toggle').click();await host.waitForTimeout(2500);
+    await host.locator('#toggle').click();
+    await Promise.all([host,guest].map((page,i)=>page.waitForFunction(anchor=>Number(document.querySelector('#seek').value)>anchor+1,stable[i],{timeout:8000})));
     const resumed=await Promise.all([position(host),position(guest)]);
     assert(resumed.every((p,i)=>p>stable[i]+1),'both participants must resume');
     t.diagnostic(JSON.stringify({phase:'resumed',positions:resumed}));
   }finally{
-    for(const page of [host,guest])if(page&&!page.isClosed())t.diagnostic(JSON.stringify(await page.evaluate(()=>({stage:document.querySelector('#stageTitle')?.textContent,hint:document.querySelector('#stageHint')?.textContent,note:document.querySelector('#playbackNote')?.textContent})).catch(()=>({closed:true}))));
+    for(const page of [host,guest])if(page&&!page.isClosed())t.diagnostic(JSON.stringify(await page.evaluate(()=>({stage:document.querySelector('#stageTitle')?.textContent,hint:document.querySelector('#stageHint')?.textContent,note:document.querySelector('#playbackNote')?.textContent,video:(()=>{const v=document.querySelector('video');return v?{time:v.currentTime,duration:v.duration,paused:v.paused,ended:v.ended,ready:v.readyState,frames:v.getVideoPlaybackQuality().totalVideoFrames,buffered:Array.from({length:v.buffered.length},(_,i)=>[v.buffered.start(i),v.buffered.end(i)])}:null;})()})).catch(()=>({closed:true}))));
     t.diagnostic(JSON.stringify({network}));await browser.close();
   }
 });

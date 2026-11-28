@@ -31,12 +31,15 @@ export function resolveSource(input) {
     if (u.searchParams.get('hash')) embed.searchParams.set('hash', u.searchParams.get('hash'));
     return { ...base, type: 'vk', id: `${oid}_${id}`, url: embed.href, title: 'VK Видео' };
   }
-  const driveDownload = (h === 'drive.google.com' && u.pathname === '/uc' || h === 'drive.usercontent.google.com' && u.pathname === '/download') && u.searchParams.get('export') === 'download' && /^[\w-]+$/.test(u.searchParams.get('id') || '');
-  if ((HOST(h, 'drive.google.com') || h === 'drive.usercontent.google.com') && !driveDownload) {
-    throw new SourceError('Это страница Google Drive, а не видеопоток. Пока нужна доступная обоим прямая ссылка на файл. Приватный Drive и его превью не выдаём за работающий синхрон.', 'drive_access');
+  if (h === 'drive.google.com' || h === 'drive.usercontent.google.com') {
+    const file = h === 'drive.google.com' && u.pathname.match(/^\/file\/d\/([A-Za-z0-9_-]+)(?:\/view)?\/?$/);
+    const download = h === 'drive.google.com' && ['/uc','/open'].includes(u.pathname) || h === 'drive.usercontent.google.com' && u.pathname === '/download';
+    const id = file?.[1] || (download ? u.searchParams.get('id') : null);
+    if (u.protocol !== 'https:' || u.port || !/^[A-Za-z0-9_-]{20,128}$/.test(id || '') || u.searchParams.getAll('id').length > 1) throw new SourceError('Нужна HTTPS-ссылка на публичный видеофайл Google Drive. Превью, папки и приватные файлы не поддерживаются.', 'drive_access');
+    return {...base,type:'drive',id,url:`https://drive.google.com/file/d/${id}/view`,title:'Google Drive'};
   }
   if (/\.m3u8$/i.test(u.pathname)) return { ...base, type: 'hls', title: u.pathname.split('/').pop() || 'HLS' };
-  if (/\.(mp4|webm|ogg|ogv|m4v|mov)$/i.test(u.pathname) || HOST(h, 'googleusercontent.com') || driveDownload) return { ...base, type: 'direct', title: u.pathname.split('/').pop() || 'видео' };
+  if (/\.(mp4|webm|ogg|ogv|m4v|mov)$/i.test(u.pathname) || HOST(h, 'googleusercontent.com')) return { ...base, type: 'direct', title: u.pathname.split('/').pop() || 'видео' };
   throw new SourceError('Этот сайт пока не подключён. Подойдут YouTube, Rutube, VK Видео или прямая ссылка MP4, WebM, HLS.', 'unsupported');
 }
 
@@ -65,7 +68,19 @@ export async function createPlayer(container, source, options = {}) {
   if (canonical.type === 'youtube') return createYouTube(container, canonical, options);
   if (canonical.type === 'rutube') return createRutube(container, canonical, options);
   if (canonical.type === 'vk') return createVK(container, canonical, options);
+  if (canonical.type === 'drive') return createDrive(container, canonical, options);
   return createNative(container, canonical, options);
+}
+async function createDrive(container,source,options) {
+  const room=location.pathname.match(/^\/(?:r|room)\/([A-Za-z0-9_-]{24})\/?$/)?.[1];
+  let token;try{token=sessionStorage.getItem('room-member:'+room);}catch{}
+  if(!room||!token)throw new SourceError('Google Drive открывается только из подключённой комнаты.', 'drive_room');
+  const response=await fetch(`/api/rooms/${room}/drive`,{method:'POST',headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(10000)});
+  if(!response.ok)throw new SourceError('Не удалось получить доступ к публичному файлу Drive в этой комнате. Открой видео заново.', 'drive_access');
+  const access=await response.json();
+  const media=new URL(access.url,location.origin);
+  if(media.origin!==location.origin||media.pathname!==`/api/rooms/${room}/drive/${source.id}`)throw new SourceError('Сервер вернул некорректный доступ Drive.', 'drive_access');
+  return createNative(container,{...source,mediaUrl:media.href},options);
 }
 function reporter(options, get) { return state => options.onState?.({ state, ...get() }); }
 function readiness(options) {
@@ -79,11 +94,9 @@ function readiness(options) {
   return { ready, done, fail, cancel };
 }
 async function createNative(container, source, options) {
-  const drive=['drive.google.com','drive.usercontent.google.com'].includes(new URL(source.url).hostname);
+  const drive=source.type==='drive';
   const video = document.createElement('video');
-  // Public Drive downloads explicitly permit anonymous CORS, but disallow no-CORS cross-site embedding.
-  if(drive)video.crossOrigin='anonymous';
-  video.playsInline = true; video.controls = false; video.preload = 'metadata';
+  video.playsInline = true; video.controls = false; video.preload = drive ? 'auto' : 'metadata';
   video.style.cssText = 'width:100%;height:100%;object-fit:contain'; container.replaceChildren(video);
   const r = readiness(options), get = () => ({position: boundedTime(video.currentTime),duration: boundedTime(video.duration)});
   const emit = reporter(options,get), cleanup=[];
@@ -94,7 +107,7 @@ async function createNative(container, source, options) {
     const code=video.error?.code;
     const [message,reason]=code===2 ? ['Сеть прервала загрузку видео. Проверь доступность ссылки.','media_network']
       : code===3 ? ['Браузер не смог декодировать видео. Проверь кодек и целостность файла.','media_decode']
-      : drive ? ['Google Drive не отдал воспроизводимый файл. Проверь доступ на скачивание для обоих участников, квоту и срок ссылки. Превью и страницу входа плеер не воспроизводит.','drive_access']
+      : drive ? ['Google Drive не отдал воспроизводимый файл. Проверь публичный доступ на скачивание, квоту и размер до 64 МиБ; открой видео заново. Превью и страницу входа плеер не воспроизводит.','drive_access']
       : ['Не удалось открыть файл. Проверь доступ, формат и срок действия ссылки.','media_error'];
     r.fail(new SourceError(message,reason));
   });
@@ -102,7 +115,7 @@ async function createNative(container, source, options) {
   if(source.type==='hls' && !video.canPlayType('application/vnd.apple.mpegurl')) {
     try { await loadScript('/vendor/hls.js',()=>!!window.Hls); if(!window.Hls.isSupported()) throw new SourceError('Этот браузер не поддерживает HLS.', 'unsupported'); hls=new window.Hls(); hls.on(window.Hls.Events.ERROR,(_,data)=>{if(data.fatal) r.fail(new SourceError('Ошибка загрузки HLS-потока.', 'hls_error'));}); hls.loadSource(source.url); hls.attachMedia(video); }
     catch(e){r.fail(e); throw e;}
-  } else video.src=source.url;
+  } else video.src=source.mediaUrl||source.url;
   return {ready:r.ready,element:video,source,play:async()=>{try{await video.play();}catch(e){options.onBlocked?.(e);throw e;}},pause:()=>video.pause(),seek:t=>{video.currentTime=boundedTime(t);},getCurrentTime:()=>get().position,getDuration:()=>get().duration,isPlaying:()=>!video.paused&&!video.ended,setMuted:value=>{video.muted=!!value;},setVolume:v=>{video.volume=Math.min(1,Math.max(0,v));},destroy:()=>{r.cancel();cleanup.forEach(f=>f());hls?.destroy();video.pause();video.removeAttribute('src');video.load();video.remove();}};
 }
 async function createYouTube(container,source,options) {
