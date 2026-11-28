@@ -29,24 +29,26 @@ export function initSourcePicker(form, translate) {
   input.setAttribute('aria-describedby',hint.id);
   form.prepend(group);
   form.append(hint);
-  let selection=null;
+  let selection=null, preferSelection=false;
+  const home=form.id==='start' ? form.closest('#home') : null;
   const buttons=sources.map(source=>{
     const b=document.createElement('button');
     b.type='button';
     b.dataset.source=source.id;
-    const icon=document.createElement('span');
-    icon.className='source-glyph glyph-'+source.icon;
-    icon.setAttribute('aria-hidden','true');
+    const icon=document.createElement('img');
+    icon.className='source-glyph'; icon.src='/icons/'+source.icon+'-pixel.svg'; icon.alt='';
+    icon.width=32; icon.height=32; icon.setAttribute('aria-hidden','true');
     const name=document.createElement('span');
     b.append(icon,name);list.append(b);
-    b.addEventListener('click',()=>{selection=source.id;render();input.focus();});
+    b.addEventListener('click',()=>{selection=source.id;preferSelection=true;render();input.focus();input.select();});
     return {b,name,source};
   });
   function render() {
     label.textContent=translate('источник');
     group.setAttribute('aria-label',label.textContent);
     const detected=detectedProvider(input.value);
-    const current=sources.find(item=>item.id===(detected||selection));
+    const current=sources.find(item=>item.id===(preferSelection ? selection : detected||selection));
+    if(home) home.dataset.source = current?.id || 'idle';
     for(const {b,name,source} of buttons){
       name.textContent=translate(source.name);
       b.setAttribute('aria-pressed',String(source.id===current?.id));
@@ -57,7 +59,7 @@ export function initSourcePicker(form, translate) {
     hint.textContent=current?.id==='drive' ? translate('нужен открытый доступ к файлу') :
       current?.id==='direct' ? translate('MP4, WebM или HLS') : current ? translate('вставь ссылку на ролик') : '';
   }
-  input.addEventListener('input',render);
+  input.addEventListener('input',()=>{preferSelection=false;render();});
   render();
   return render;
 }

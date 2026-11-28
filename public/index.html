@@ -3,18 +3,30 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141414"><meta name="description" content="Смотреть видео вместе по одной ссылке.">
-<title>wwatcher</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=room-4">
-<script src="/vendor/hls.js" defer></script><script src="/app.js?v=room-4.1" type="module"></script>
+<title>wwatcher</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=pixel-1">
+<script src="/vendor/hls.js" defer></script><script src="/app.js?v=pixel-1" type="module"></script>
 </head>
 <body>
 <header><a class="brand" href="/"><img class="wordmark-on-dark" src="/wordmark-dark.svg" alt="wwatcher"><img class="wordmark-on-light" src="/wordmark-light.svg" alt="wwatcher"></a><div class="header-tools"><div id="headerActions" hidden><span id="presence">подключение…</span><button id="invite" type="button">пригласить</button></div><button id="settingsButton" type="button" aria-haspopup="dialog">настройки</button></div></header>
 <main>
-<section id="home">
+<section id="home" data-source="idle">
 <div class="intro">
 <h1>смотрим<br>вместе.</h1>
 <p>вставь ссылку на видео и отправь другу ссылку на комнату.</p>
 <form id="start"><label for="firstUrl">ссылка на видео</label><div class="input-action"><input id="firstUrl" type="url" inputmode="url" placeholder="https://…" autocomplete="off"><button class="primary" type="submit">создать комнату</button></div></form>
 <p id="homeError" class="error" role="alert" hidden></p>
+</div>
+<div class="projection" aria-hidden="true">
+  <svg viewBox="0 0 360 250" shape-rendering="crispEdges">
+    <path class="projection-back" d="M40 26h221v9h12v151h-12v9H40v-9H28V35h12z"/>
+    <path class="projection-front" d="M94 51h214v11h12v144h-12v11H94v-11H82V62h12z"/>
+    <path class="projection-screen" d="M106 74h190v112H106z"/>
+    <path class="projection-play" d="M177 102h12v8h12v8h12v8h12v8h-12v8h-12v8h-12v8h-12z"/>
+    <path class="projection-floor" d="M113 194h40v5h-40zm47 0h11v5h-11zm106 0h22v5h-22z"/>
+    <path class="projection-pixel p1" d="M25 204h7v7h-7zM45 218h11v11H45zM50 190h4v4h-4z"/>
+    <path class="projection-pixel p2" d="M302 23h7v7h-7zM321 36h12v12h-12zM340 18h4v4h-4z"/>
+    <path class="projection-pixel p3" d="M302 226h7v7h-7zM330 200h9v9h-9z"/>
+  </svg>
 </div>
 </section>
 <section id="room" hidden>
