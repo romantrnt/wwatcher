@@ -160,3 +160,31 @@ test('shared queue, host permissions and one-time advance over stale controls', 
   assert.equal(rejoin.welcome.state.queue.length,0);
   assert.equal(rejoin.welcome.state.hostOnly,true);
 });
+
+test('host can stop autoplay without losing the next queued item', async t => {
+  const {connect,room}=await setup(t);
+  const host=await connect(room.memberToken), guest=await connect();
+  const direct=name=>({type:'direct',url:'https://video.example/'+name+'.mp4'});
+  const both=async()=> (await Promise.all([host.next('state'),guest.next('state')]))[0].state;
+  guest.send({type:'room-controls',autoplay:false});
+  assert.equal((await guest.next('error')).code,'host_only');
+  host.send({type:'room-controls',hostOnly:true,autoplay:'no'});
+  assert.equal((await host.next('error')).code,'bad_mode');
+  host.send({type:'room-controls',autoplay:false});
+  assert.equal((await both()).autoplay,false);
+  host.send({type:'set-source',source:direct('first')});
+  const first=await both();
+  assert.equal(first.hostOnly,false);
+  host.send({type:'queue-add',source:direct('second')});await both();
+  host.send({type:'play',sourceVersion:first.sourceVersion,position:0});await both();
+  host.send({type:'source-ended',sourceVersion:first.sourceVersion,position:.1});
+  const ended=await both();
+  assert.equal(ended.playing,false);
+  assert.equal(ended.sourceVersion,first.sourceVersion);
+  assert.equal(ended.queue.length,1);
+  host.send({type:'queue-next',sourceVersion:first.sourceVersion});
+  const next=await both();
+  assert.equal(next.source.url,'https://video.example/second.mp4');
+  assert.equal(next.playing,true);
+  assert.equal(next.autoplay,false);
+});

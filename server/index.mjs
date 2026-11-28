@@ -54,7 +54,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
     const state=r.state.playing
       ? {...r.state,position:r.state.position+Math.max(0,(r.savedAt-r.state.updatedAt)/1000),updatedAt:now(),playing:false,version:r.state.version+1}
       : r.state;
-    rooms.set(r.id,{...r,hostId:r.hostId??r.members[0]?.id,state:{...state,queue:Array.isArray(state.queue)?state.queue.slice(0,20):[],hostOnly:state.hostOnly===true},members:new Map(r.members.map(m=>[m.token,{...m,ws:null}])),driveTickets:new Map(),driveRate:{start:now(),count:0}});
+    rooms.set(r.id,{...r,hostId:r.hostId??r.members[0]?.id,state:{...state,queue:Array.isArray(state.queue)?state.queue.slice(0,20):[],hostOnly:state.hostOnly===true, autoplay:state.autoplay!==false},members:new Map(r.members.map(m=>[m.token,{...m,ws:null}])),driveTickets:new Map(),driveRate:{start:now(),count:0}});
   }
   let dirty=false, persistTimer, saving=Promise.resolve(), persistFault=false;
   function persist(){
@@ -102,7 +102,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
       else creationLimits.set(ip, { start: now(), count: 1 });
       if (rooms.size >= maxRooms) return json(res, 503, { error: 'Сейчас нет свободных комнат. Попробуйте позже.' });
       const roomId = id(), memberToken = id(), hostId = id();
-      const room = { id: roomId, hostId, members: new Map(), lastActivity: now(), chat: [], driveTickets: new Map(), driveRate:{start:now(),count:0}, state: { queue: [], hostOnly: false, source: null, sourceVersion: 0, playing: false, position: 0, updatedAt: now(), version: 0 } };
+      const room = { id: roomId, hostId, members: new Map(), lastActivity: now(), chat: [], driveTickets: new Map(), driveRate:{start:now(),count:0}, state: { queue: [], hostOnly: false, autoplay: true, source: null, sourceVersion: 0, playing: false, position: 0, updatedAt: now(), version: 0 } };
       room.members.set(memberToken, { id: hostId, token: memberToken, name: 'зритель', ws: null });
       rooms.set(roomId, room); changed();
       req.resume();
@@ -225,8 +225,14 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
         };
         if (msg.type === 'room-controls') {
           if (!isHost) return denied();
-          if (typeof msg.hostOnly !== 'boolean') return error('bad_mode', 'Неизвестный режим управления.');
-          saveState({hostOnly:msg.hostOnly}); return;
+          const patch = {};
+          for (const field of ['hostOnly','autoplay']) {
+            if (!Object.hasOwn(msg,field)) continue;
+            if (typeof msg[field] !== 'boolean') return error('bad_mode', 'Неизвестный режим управления.');
+            patch[field] = msg[field];
+          }
+          if (!Object.keys(patch).length) return error('bad_mode', 'Неизвестный режим управления.');
+          saveState(patch); return;
         }
         if (msg.type === 'set-source' || msg.type === 'queue-add') {
           if (!canControl) return denied();
@@ -247,7 +253,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
             if (!Number.isFinite(msg.position) || msg.position < 0 || msg.position > 31_536_000) return;
             const current=room.state.position+Math.max(0,(now()-room.state.updatedAt)/1000);
             if (Math.abs(current-msg.position)>3) return;
-            if (queue.length) runSource(queue[0].source,queue.slice(1),true);
+            if (queue.length && room.state.autoplay!==false) runSource(queue[0].source,queue.slice(1),true);
             else saveState({playing:false,position:msg.position,updatedAt:now()});
             return;
           }

@@ -1,7 +1,7 @@
 import { resolveSource, createPlayer } from './sources.js';
 import { roomPosition, correction } from './sync.js';
-import { createVoice } from './voice.js?v=room-4';
-import { initSettings } from './settings.js?v=theater-1';
+import { createVoice } from './voice.js?v=cinema-2';
+import { initSettings } from './settings.js?v=cinema-2';
 import { initSourcePicker } from './source-picker.js?v=pixel-1';
 const $ = id => document.getElementById(id);
 const roomId = location.pathname.match(/^\/(?:room|r)\/([A-Za-z0-9_-]+)\/?$/)?.[1];
@@ -26,6 +26,8 @@ function stage(title,hint='', unlock=false, overlay=false) {
   msg('stageTitle',title); msg('stageHint',hint);
   $('unlock').hidden=!unlock;
   $('pickSource').hidden=title!=='добавь видео';
+  $('sourceRecovery').hidden=title!=='видео не открылось' || !state?.source;
+  if(!$('sourceRecovery').hidden) $('openOriginal').href=state.source.url;
   $('placeholder').hidden=!title;
   $('placeholder').classList.toggle('overlay',overlay);
 }
@@ -68,6 +70,7 @@ function controls(){
   $('sourceForm').querySelectorAll('button').forEach(b=>{b.disabled=!canControl();});
   const field=$('sourceUrl');
   if(field.disabled===canControl()){field.disabled=!canControl();renderRoomSource();}
+  $('resync').disabled=!playerReady || !state?.source || ws?.readyState!==WebSocket.OPEN;
   $('toggle').disabled=!enabled; $('seek').disabled=!enabled || !Number($('seek').max);
   label('toggle',state?.playing?'пауза':'играть');
   $('toggle').setAttribute('aria-label',tr(state?.playing?'Пауза':'Воспроизвести'));
@@ -97,6 +100,9 @@ function renderPeople(){
 function renderQueue(force=false){
   const queue=state?.queue||[];
   const online=ws?.readyState===WebSocket.OPEN;
+  $('autoplayLabel').hidden=!hostId || localId!==hostId;
+  $('autoplayNext').disabled=!online;
+  $('autoplayNext').checked=state?.autoplay!==false;
   $('queueNext').disabled=!online||!canControl()||!queue.length;
   $('queueEmpty').hidden=queue.length>0;
   const key=JSON.stringify([queue.map(x=>x.id),online,canControl(),hostId,localId]);
@@ -117,6 +123,9 @@ function renderQueue(force=false){
   });
   $('queueList').replaceChildren(...rows);
 }
+$('autoplayNext').addEventListener('change',e=>{
+  if(!send({type:'room-controls',autoplay:e.target.checked})) e.target.checked=state?.autoplay!==false;
+});
 $('queueNext').addEventListener('click',()=>send({type:'queue-next',sourceVersion:state?.sourceVersion}));
 $('hostOnly').addEventListener('change',e=>{
   if(!send({type:'room-controls',hostOnly:e.target.checked})) e.target.checked=Boolean(state?.hostOnly);
@@ -129,6 +138,7 @@ function update(next) {
 }
 async function load(source, version) {
   loadedVersion=version; const seq=++loadSeq;
+  clearTimeout(endedTimer);
   player?.destroy(); player=null; playerReady=false; readyBlocked=false; playerState=''; endedVersion=-1;
   $('player').replaceChildren(); controls();
   if(!source){ msg('nowSource'); stage('добавь видео','вставь ссылку под плеером'); return;}
@@ -223,7 +233,7 @@ function connect() {
   socket.addEventListener('open',controls);
   socket.addEventListener('close',async e=>{
     if(ws!==socket)return;
-    clearInterval(pingTimer); controls();renderQueue();
+    clearInterval(pingTimer); voice.setPeers(localId,[]); controls();renderQueue();
     if(e.code===4001){label('presence','комната открыта в другой вкладке');return;}
     if(e.code===1006 && retry>=1){
       try {
@@ -292,15 +302,37 @@ $('unlock').addEventListener('click',()=>{
   if(p.seek)void safeAction(()=>player.seek(p.target));
   void safeAction(()=>player.play());
 });
+$('retryVideo').addEventListener('click',()=>{
+  if(state?.source) void load(state.source,state.sourceVersion);
+});
+$('resync').addEventListener('click',()=>{
+  if(!playerReady) return;
+  if(!send({type:'request-state'})) return;
+  apply(true);
+  msg('playbackNote','сверяем время с комнатой…');
+  const version=loadedVersion;
+  setTimeout(()=>{if(loadedVersion===version && localized.get('playbackNote')==='сверяем время с комнатой…') msg('playbackNote');},1600);
+});
 $('seek').addEventListener('input',()=>{dragging=true;});
 $('seek').addEventListener('change',()=>{dragging=false; control('seek',Number($('seek').value));});
 $('seek').addEventListener('blur',()=>{dragging=false;});
 $('mute').addEventListener('click',()=>{settings.set({muted:!settings.value.muted});});
 applyMute();
+function setCinema(on){
+  $('room').classList.toggle('cinema',on);
+  $('cinema').setAttribute('aria-pressed',String(on));
+}
+$('cinema').addEventListener('click',()=>setCinema(!$('room').classList.contains('cinema')));
 $('fullscreen').addEventListener('click',()=>{
   if(document.fullscreenElement)void document.exitFullscreen?.();
-  else if($('screen').requestFullscreen)void $('screen').requestFullscreen().catch(()=>{});
-  else $('player').querySelector('video')?.webkitEnterFullscreen?.();
+  else if($('viewingSurface').requestFullscreen)void $('viewingSurface').requestFullscreen().catch(()=>setCinema(true));
+  else if($('player').querySelector('video')?.webkitEnterFullscreen) $('player').querySelector('video').webkitEnterFullscreen();
+  else setCinema(true);
+});
+$('nativeShare').hidden=typeof navigator.share!=='function';
+$('nativeShare').addEventListener('click',async()=>{
+  try{await navigator.share({title:'wwatcher 🍿',url:$('inviteLink').value});}
+  catch(e){if(e.name!=='AbortError')msg('copyResult','скопируй выделенную ссылку');}
 });
 $('invite').addEventListener('click',()=>{$('inviteLink').value=location.origin+location.pathname;msg('copyResult');$('share').showModal();});
 $('copy').addEventListener('click',async()=>{
@@ -314,6 +346,10 @@ $('chat').addEventListener('submit',e=>{
 });
 $('voice').addEventListener('click',()=>void voice.toggle());
 document.addEventListener('keydown',e=>{
+  if(e.code==='Escape' && $('room').classList.contains('cinema') && !document.querySelector('dialog[open]') && !document.fullscreenElement) setCinema(false);
+  if(roomId && e.code==='KeyF' && !e.repeat && !e.altKey && !e.metaKey && !e.ctrlKey && !e.target.closest?.('input,button,textarea,select,[contenteditable],dialog')){
+    e.preventDefault();$('fullscreen').click();
+  }
   if(e.code==='Space' && !e.repeat && !e.target.closest?.('input,button,textarea,select,[contenteditable],dialog') && !$('toggle').disabled){
     e.preventDefault();$('toggle').click();
   }

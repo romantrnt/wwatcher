@@ -114,3 +114,26 @@ dialog{width:min(440px,calc(100% - 32px));padding:16px;border:1px solid var(--li
 @media(prefers-reduced-motion:reduce){.projection-film{transition:none}}
 #pickSource{min-height:40px;margin-top:4px;background:#202020;border-color:#626262;color:#f4f2ed}
 #pickSource:hover:not(:disabled){background:#343434}
+
+/* Screening room: stay in sync without stepping out of the picture. */
+#viewingSurface:fullscreen{display:flex;flex-direction:column;justify-content:center;background:#0b0b0b;--panel:#151515;--line:#383838;--ink:#f5f2eb;--muted:#b8b5af}
+#viewingSurface:fullscreen #screen{aspect-ratio:auto;flex:1;min-height:0;border:0}
+#viewingSurface:fullscreen .transport{padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border-inline:0}
+#room.cinema{grid-template-columns:minmax(0,1fr);grid-template-areas:"player" "sidebar" "sources"}
+#room.cinema .watch{width:min(100%,calc((100svh - 190px) * 16 / 9));min-width:min(100%,640px);margin-inline:auto}
+#room.cinema .room-sidebar,#room.cinema .source-workbench{width:min(100%,960px);margin-inline:auto}
+#room.cinema #messages{height:125px}
+#cinema[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+#cinema,#resync,#fullscreen,#mute{font-size:1.1rem;min-width:40px;padding-inline:6px}
+.stage-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;pointer-events:auto}
+.stage-actions button{background:#242424;color:#f4f2ed;border-color:#51514f}
+.stage-actions a{color:#eee;font-size:.875rem;text-underline-offset:3px}
+#nativeShare{margin-top:10px}
+@media(max-width:520px){
+ #room .transport{padding:5px;gap:4px}
+ #room .transport button{min-width:33px;padding-inline:5px}
+ #room .transport span{font-size:.72rem;min-width:2.2em}
+}
+
+#autoplayLabel{display:flex;align-items:center;gap:7px;margin:8px 0;font-size:.83rem}
+#autoplayNext{accent-color:var(--ink)}
