@@ -1,6 +1,9 @@
 export function createVoice(send,status){
   let stream=null, localId=null, online=new Set(), asking=false, pending=new Set();
   const peers=new Map();
+  const stun={urls:'stun:stun.l.google.com:19302'};
+  let turn, volume = 1;
+  const configuration=()=>({iceServers:turn?[stun,turn]:[stun]});
   const emit=()=>{
     const connected=[...peers.values()].some(x=>x.pc.connectionState==='connected');
     const reason=connected?'голос подключён':!stream?'':online.size<2?'ждём второго участника':'соединяем голос…';
@@ -12,9 +15,9 @@ export function createVoice(send,status){
   }
   function ensure(id){
     if(peers.has(id))return peers.get(id);
-    const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+    const pc=new RTCPeerConnection(configuration());
     const audio=document.createElement('audio');
-    audio.autoplay=true; audio.playsInline=true; audio.hidden=true; document.body.append(audio);
+    audio.volume=volume; audio.autoplay=true; audio.playsInline=true; audio.hidden=true; document.body.append(audio);
     const tx=pc.addTransceiver('audio',{direction:'sendrecv'});
     const p={pc,audio,tx,making:false,ignore:false,queue:[],polite:String(localId)>String(id)};
     peers.set(id,p);
@@ -43,6 +46,14 @@ export function createVoice(send,status){
     finally {pending.delete(id);}
   }
   return {
+    setConfig(relay){
+      turn=relay?.urls && relay.username && relay.credential ? relay : undefined;
+      for(const {pc} of peers.values())try{pc.setConfiguration(configuration());}catch{}
+    },
+    setVolume(level){
+      volume=Math.max(0,Math.min(1,level));
+      for(const {audio} of peers.values())audio.volume=volume;
+    },
     setPeers(id,ids){
       localId=id; online=new Set(ids);
       for(const pid of peers.keys())if(pid===id||!online.has(pid))drop(pid);
@@ -82,7 +93,7 @@ export function createVoice(send,status){
       }
       asking=true;
       try{
-        stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+        stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
         for(const p of peers.values())void p.tx.sender.replaceTrack(stream.getAudioTracks()[0]).catch(()=>{});
         for(const id of online)if(id!==localId)void offer(id);
         emit();

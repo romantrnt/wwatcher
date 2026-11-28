@@ -4,6 +4,8 @@ services:
     restart: unless-stopped
     environment:
       WWATCHER_STATE_FILE: /app/data/rooms.json
+      WWATCHER_TURN_URLS: ${WWATCHER_TURN_URLS:-}
+      WWATCHER_TURN_SECRET: ${WWATCHER_TURN_SECRET:-}
     volumes:
       - rooms_data:/app/data
     healthcheck:

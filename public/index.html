@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141414"><meta name="description" content="Смотреть видео вместе по одной ссылке.">
-<title>wwatcher</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=room-3">
-<script src="/vendor/hls.js" defer></script><script src="/app.js?v=room-3" type="module"></script>
+<title>wwatcher</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=room-4">
+<script src="/vendor/hls.js" defer></script><script src="/app.js?v=room-4" type="module"></script>
 </head>
 <body>
 <header><a class="brand" href="/"><img class="wordmark-on-dark" src="/wordmark-dark.svg" alt="wwatcher"><img class="wordmark-on-light" src="/wordmark-light.svg" alt="wwatcher"></a><div class="header-tools"><div id="headerActions" hidden><span id="presence">подключение…</span><button id="invite" type="button">пригласить</button></div><button id="settingsButton" type="button" aria-haspopup="dialog">настройки</button></div></header>
@@ -51,6 +51,7 @@
 <div class="settings-row"><label for="language">язык</label><select id="language"><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select></div>
 <div class="settings-row"><label for="theme">тема</label><select id="theme"><option value="system">системная</option><option value="dark">тёмная</option><option value="light">светлая</option></select></div>
 <div class="settings-row"><label for="volume">громкость видео</label><div class="volume-field"><input id="volume" type="range" min="0" max="100" value="100"><output for="volume" id="volumeValue">100%</output></div></div>
+<div class="settings-row"><label for="voiceVolume">громкость голоса</label><div class="volume-field"><input id="voiceVolume" type="range" min="0" max="100" value="100"><output for="voiceVolume" id="voiceVolumeValue">100%</output></div></div>
 <div class="settings-row"><label for="nickname">имя в комнате</label><input id="nickname" maxlength="32" autocomplete="off" placeholder="зритель"></div>
 <div class="settings-foot"><a id="releaseLink" href="https://github.com/romantrnt/wwatcher/releases" target="_blank" rel="noopener noreferrer">сборки и обновления</a></div>
 </dialog>

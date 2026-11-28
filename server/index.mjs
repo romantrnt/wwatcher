@@ -7,6 +7,7 @@ import { WebSocket, WebSocketServer } from 'ws';
 import { resolveSource } from '../public/sources.js';
 import { createDriveRelay } from './drive.mjs';
 import { openStateFile } from './state.mjs';
+import { configureTurn, turnTicket } from './turn.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../public');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
@@ -46,7 +47,7 @@ export function validateSource(value) {
 }
 
 /** One authoritative room clock. Only public Drive has a restricted media relay. */
-export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, maxRooms = 1000, maxParticipants = 12, now = Date.now, allowedOrigins = [], driveFetch = globalThis.fetch, storage = null } = {}) {
+export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, maxRooms = 1000, maxParticipants = 12, now = Date.now, allowedOrigins = [], driveFetch = globalThis.fetch, storage = null, turn = null } = {}) {
   const rooms = new Map();
   for(const r of storage?.rooms||[]){
     if(now()-r.lastActivity>=roomTtlMs||rooms.size>=maxRooms)continue;
@@ -178,7 +179,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
       ws.isAlive = true;
       ws.on('pong', () => { ws.isAlive = true; });
       room.lastActivity = now();
-      send(ws, { type: 'welcome', clientId: member.id, memberToken: member.token, roomId: room.id, hostId: room.hostId, state: room.state, participants: participants(room), chat: room.chat, serverTime: now() });
+      send(ws, { type: 'welcome', clientId: member.id, memberToken: member.token, roomId: room.id, hostId: room.hostId, state: room.state, participants: participants(room), chat: room.chat, serverTime: now(), turn: turnTicket(turn,member.id,now()) });
       presence(room);
       let messageCount = 0, windowStart = now();
       ws.on('message', (raw, binary) => {
@@ -190,6 +191,9 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
         try { if (binary) throw new Error(); msg = JSON.parse(raw); if (!msg || typeof msg !== 'object' || Array.isArray(msg)) throw new Error(); } catch { error('bad_message', 'Не удалось прочитать команду'); return; }
         room.lastActivity = now();
         if (msg.type === 'ping') { send(ws, { type: 'pong', clientTime: msg.clientTime, serverTime: now() }); return; }
+        if (msg.type === 'voice-config') {
+          send(ws,{type:'voice-config',turn:turnTicket(turn,member.id,now())}); return;
+        }
         if (msg.type === 'request-state') { send(ws, stateMessage(room, 'requested', member.id)); return; }
         if (msg.type === 'rename') { member.name = safeName(msg.name) || 'зритель'; changed(); presence(room); return; }
         if (msg.type === 'chat') {
@@ -286,7 +290,8 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const storage = process.env.WWATCHER_STATE_FILE ? await openStateFile(process.env.WWATCHER_STATE_FILE) : null;
-  const app = createRoomServer({ storage, allowedOrigins: (process.env.ALLOWED_ORIGINS || '').split(',').filter(Boolean) });
+  const turn = configureTurn({urls:process.env.WWATCHER_TURN_URLS,secret:process.env.WWATCHER_TURN_SECRET});
+  const app = createRoomServer({ storage, turn, allowedOrigins: (process.env.ALLOWED_ORIGINS || '').split(',').filter(Boolean) });
   const port = Number(process.env.PORT || 8787);
   app.server.listen(port, process.env.HOST || '127.0.0.1', () => console.log(`wwatcher http://${process.env.HOST || '127.0.0.1'}:${port}`));
   for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => app.close().then(() => process.exit(0)));

@@ -13,7 +13,7 @@ function label(id, str){localized.set(id,str); $(id).textContent=settings.t(str)
 const settings=initSettings(next=>{
   if(lastNickname!==next.nickname){lastNickname=next.nickname;send({type:'rename',name:lastNickname});}
   for(const [id,str] of localized) label(id,str);
-  controls(); applyMute();renderQueue(true);renderPeople();renderFirstSource();renderRoomSource();
+  controls(); applyMute();voice.setVolume(next.voiceVolume/100);renderQueue(true);renderPeople();renderFirstSource();renderRoomSource();
   for(const name of document.querySelectorAll('[data-name-label]')) name.textContent=settings.t(name.dataset.nameLabel);
 });
 const tr = value => settings.t(value);
@@ -46,6 +46,7 @@ $('start').addEventListener('submit', async e=>{
     location.assign(created.roomUrl);
   }catch(err){msg('homeError',err.message);}finally{button.disabled=false;}
 });
+let lastTurnRefresh=0;
 let ws,state,player,playerReady=false,playerState='',localId,hostId,participants=[],clock=0,rtt=Infinity,retry=0,retryTimer,pingTimer,loadSeq=0,loadedVersion=-1,readyBlocked=false,lastApply=0,dragging=false, endedVersion=-1,endedTimer=0,roomGone=false;
 const clockNow=()=>Date.now()+clock;
 const send = data => { if(ws?.readyState!==WebSocket.OPEN)return false; ws.send(JSON.stringify(data)); return true; };
@@ -53,6 +54,7 @@ let lastNickname=settings.value.nickname, queueDrawKey='';
 const voice=createVoice(send,(text,on)=>{
   msg('voiceStatus',text); label('voice',on?'микрофон вкл':'микрофон выкл'); $('voice').setAttribute('aria-pressed',String(on));
 });
+voice.setVolume(settings.value.voiceVolume/100);
 function applyMute(){
   const {muted,volume}=settings.value;
   $('mute').setAttribute('aria-pressed',String(muted));
@@ -192,16 +194,21 @@ function connect() {
       retry=0;rtt=Infinity;clock=m.serverTime-Date.now();
       msg('roomError'); localId=m.clientId; hostId=m.hostId; put(tokenKey(roomId),m.memberToken);
       $('messages').replaceChildren(); for(const c of m.chat||[])chat(c);
+      voice.setConfig(m.turn);lastTurnRefresh=Date.now();
       update(m.state);setPresence(m.participants||[]);
       if(lastNickname)send({type:'rename',name:lastNickname});
       const first=get('initial:'+roomId);
       if(first){put('initial:'+roomId,null);try{if(!m.state.source)send({type:'set-source',source:JSON.parse(first)});}catch{}}
-      const ping=()=>send({type:'ping',clientTime:Date.now()});
+      const ping=()=>{
+        send({type:'ping',clientTime:Date.now()});
+        if(Date.now()-lastTurnRefresh>60*60_000 && send({type:'voice-config'}))lastTurnRefresh=Date.now();
+      };
       ping(); pingTimer=setInterval(ping,5000);
     } else if(m.type==='state') update(m.state);
     else if(m.type==='presence')setPresence(m.participants||[]);
     else if(m.type==='chat')chat(m);
     else if(m.type==='rtc')void voice.receive(m.fromId,m.data);
+    else if(m.type==='voice-config')voice.setConfig(m.turn);
     else if(m.type==='pong'){
       const now=Date.now(), delay=now-m.clientTime;
       if(delay>=0 && delay<Math.min(rtt+35,3000)){rtt=delay;clock=m.serverTime-(m.clientTime+now)/2;}
