@@ -14,7 +14,9 @@ export function cleanSettings(raw) {
 
 const english = {
   'смотрим вместе':'watch together',
-  'Одна ссылка на комнату. Один момент в видео.':'One room link. One shared timeline.',
+  'Вход в комнату':'Enter a room', 'новая комната':'new room', 'по приглашению':'join by link',
+  'ссылка-приглашение':'invite link', 'войти':'join',
+  'Нужна ссылка на комнату этого сервера.':'Use an invitation link for this server.',
   'Панель комнаты':'Room panel', 'люди':'people',
   'выбери видео. скинь ссылку. смотри вместе.': 'pick a video, share a link and watch together.',
   'смотрим':'now watching',
@@ -85,7 +87,7 @@ export function initSettings(onChange) {
   const $ = id => document.getElementById(id);
   const media = matchMedia('(prefers-color-scheme: light)');
   const staticNodes = [
-    ['.intro h1'], ['.intro > p'], ['#start label'], ['#start button'], ['#settingsButton'], ['#invite'],
+    ['.intro h1'], ['.foyer-mode','aria-label'], ['#homeCreate'], ['#homeJoin'], ['#start label'], ['#start button'], ['#joinRoom label'], ['#joinRoom button'], ['#settingsButton'], ['#invite'],
     ['#unlock'], ['#pickSource'], ['#retryVideo'], ['#openOriginal'], ['#nativeShare'], ['#cinema','aria-label'], ['#cinema','title'], ['#resync','aria-label'], ['#resync','title'], ['#sourceForm label'], ['#sourceForm button[name=open]'], ['#sourceForm button[name=queue]'], ['#queueTitle'], ['#watchTitle'], ['#queueNext'], ['#queueEmpty'], ['#autoplayLabel span'],
     ['#roomPeopleTitle'], ['#showChat'], ['#showPeople span:first-child'], ['#showQueue'], ['.dock-views','aria-label'], ['#hostModeLabel span'], ['label[for=nickname]'], ['#nickname','placeholder'], ['#chat label'], ['#chat button'],
     ['#share h2'], ['#copy'], ['#settingsTitle'], ['#languageLabel'], ['#themeLabel'],

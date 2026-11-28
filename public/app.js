@@ -1,9 +1,10 @@
+import { invitationPath } from './invite.js';
 import { normalizePeerMix } from './voice-mix.js';
 import { resolveSource, createPlayer } from './sources.js';
 import { roomPosition, correction } from './sync.js';
-import { createVoice } from './voice.js?v=studio-2';
-import { initSettings } from './settings.js?v=studio-2';
-import { initSourcePicker } from './source-picker.js?v=studio-2';
+import { createVoice } from './voice.js?v=foyer-1';
+import { initSettings } from './settings.js?v=foyer-1';
+import { initSourcePicker } from './source-picker.js?v=foyer-1';
 const $ = id => document.getElementById(id);
 const roomId = location.pathname.match(/^\/(?:room|r)\/([A-Za-z0-9_-]+)\/?$/)?.[1];
 const tokenKey = id => 'room-member:' + id;
@@ -49,6 +50,26 @@ $('start').addEventListener('submit', async e=>{
     if(source) put('initial:'+created.roomId,JSON.stringify(source));
     location.assign(created.roomUrl);
   }catch(err){msg('homeError',err.message);}finally{button.disabled=false;}
+});
+function showInviteForm(join){
+  $('homeCreate').setAttribute('aria-pressed',String(!join)); $('homeJoin').setAttribute('aria-pressed',String(join));
+  $('start').hidden=join; $('joinRoom').hidden=!join; msg('homeError');
+  $(join?'joinUrl':'firstUrl').focus();
+}
+$('homeCreate').addEventListener('click',()=>showInviteForm(false));
+$('homeJoin').addEventListener('click',()=>showInviteForm(true));
+$('joinRoom').addEventListener('submit',e=>{
+  e.preventDefault();msg('homeError');
+  const path=invitationPath($('joinUrl').value,location.origin);
+  if(path) location.assign(path);
+  else msg('homeError','Нужна ссылка на комнату этого сервера.');
+});
+$('firstUrl').addEventListener('input',()=>{
+  const value=$('firstUrl').value;
+  if(!invitationPath(value,location.origin))return;
+  $('joinUrl').value=value;
+  $('firstUrl').value='';
+  showInviteForm(true);
 });
 let lastTurnRefresh=0;
 let ws,state,player,playerReady=false,playerState='',localId,hostId,participants=[],clock=0,rtt=Infinity,retry=0,retryTimer,pingTimer,loadSeq=0,loadedVersion=-1,readyBlocked=false,lastApply=0,dragging=false, endedVersion=-1,endedTimer=0,roomGone=false;

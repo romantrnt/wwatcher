@@ -54,7 +54,12 @@ try{
   await a.waitForFunction(()=>!document.querySelector('#toggle').disabled);
   await a.locator('#toggle').click();
   await a.waitForFunction(()=>document.querySelector('video').currentTime>1);
-  await b.goto(a.url());await b.waitForFunction(()=>document.querySelector('video')?.currentTime>1);
+  await b.goto(origin);
+  await b.locator('#firstUrl').fill(a.url());
+  assert.equal(await b.locator('#homeJoin').getAttribute('aria-pressed'),'true');
+  await b.locator('#joinRoom button').click();
+  await b.waitForURL(a.url());
+  await b.waitForFunction(()=>document.querySelector('video')?.currentTime>1);
   const at=await a.locator('video').evaluate(v=>v.currentTime),bt=await b.locator('video').evaluate(v=>v.currentTime);
   assert(Math.abs(at-bt)<1.2,`late join skew ${at} / ${bt}`);
   await b.locator('#toggle').click();
