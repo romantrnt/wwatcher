@@ -14,6 +14,10 @@ export function cleanSettings(raw) {
 
 const english = {
   'смотрим вместе':'watch together',
+  'что смотрим?':'what are we watching?', 'открыть ссылку':'open link',
+  'ссылка на видео или приглашение':'video or invitation link', 'создать пустую комнату':'create an empty room',
+  'YouTube · Rutube · VK Видео · файлы':'YouTube · Rutube · VK Video · files',
+  'вход по приглашению':'join by invitation',
   'Вход в комнату':'Enter a room', 'новая комната':'new room', 'по приглашению':'join by link',
   'ссылка-приглашение':'invite link', 'войти':'join',
   'Нужна ссылка на комнату этого сервера.':'Use an invitation link for this server.',
@@ -88,14 +92,14 @@ export function initSettings(onChange) {
   const $ = id => document.getElementById(id);
   const media = matchMedia('(prefers-color-scheme: light)');
   const staticNodes = [
-    ['.intro h1'], ['.foyer-mode','aria-label'], ['#homeCreate'], ['#homeJoin'], ['#start label'], ['#start button'], ['#joinRoom label'], ['#joinRoom button'], ['#settingsButton'], ['#invite'],
-    ['#unlock'], ['#pickSource'], ['#retryVideo'], ['#openOriginal'], ['#nativeShare'], ['#cinema','aria-label'], ['#cinema','title'], ['#resync','aria-label'], ['#resync','title'], ['#sourceForm label'], ['#chooseVideo'], ['#sourceTitle'], ['#queueAddVideo'], ['#sourceDialog button[aria-label]','aria-label'], ['#sourceForm button[name=open]'], ['#sourceForm button[name=queue]'], ['#queueTitle'], ['#watchTitle'], ['#queueNext'], ['#queueEmpty'], ['#autoplayLabel span'],
-    ['#roomPeopleTitle'], ['#showChat'], ['#showPeople span:first-child'], ['#showQueue'], ['.dock-views','aria-label'], ['#hostModeLabel span'], ['label[for=nickname]'], ['#nickname','placeholder'], ['#chat label'], ['#chat button'],
+    ['.launcher h1 label'], ['#firstUrl','placeholder'], ['#emptyRoom'], ['#launch','aria-label'], ['#launch span'], ['#settingsButton'], ['#invite'],
+    ['#unlock'], ['#pickSource'], ['#retryVideo'], ['#openOriginal'], ['#nativeShare'], ['#cinema','aria-label'], ['#cinema','title'], ['#resync','aria-label'], ['#resync','title'], ['#sourceForm label'], ['#chooseVideo'], ['#sourceTitle'], ['#queueAddVideo'], ['#sourceDialog button[aria-label]','aria-label'], ['#sourceForm button[name=open]'], ['#sourceForm button[name=queue]'], ['#queueTitle'], ['#queueNext'], ['#queueEmpty'], ['#autoplayLabel span'],
+    ['#roomPeopleTitle'], ['#showChat'], ['#showPeople span:first-child'], ['#showQueue'], ['.room-tools','aria-label'], ['#hostModeLabel span'], ['label[for=nickname]'], ['#nickname','placeholder'], ['#chat label'], ['#chat button'],
     ['#share h2'], ['#copy'], ['#settingsTitle'], ['#languageLabel'], ['#themeLabel'],
     ['label[for=volume]'], ['label[for=voiceVolume]'], ['#theme button[value=system]'], ['#theme button[value=dark]'], ['#theme button[value=light]'],
     ['#releaseLink'], ['#toggle','title'], ['#seek','aria-label'], ['#mute','title'], ['#fullscreen','title'],
     ['#fullscreen','aria-label'], ['#messages','aria-label'], ['#message','placeholder'], ['#chat button','aria-label'],
-    ['#share button[aria-label]','aria-label'], ['#settings button[aria-label]','aria-label'], ['#inviteLink','aria-label'],
+    ['#share button[aria-label]','aria-label'], ['#roomDrawer button[aria-label]','aria-label'], ['#settings button[aria-label]','aria-label'], ['#inviteLink','aria-label'],
   ].map(([selector, attr]) => {
     const node = document.querySelector(selector);
     return [node, attr, attr ? node.getAttribute(attr) : node.textContent];
