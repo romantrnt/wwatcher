@@ -1,8 +1,8 @@
 import { resolveSource, createPlayer } from './sources.js';
 import { roomPosition, correction } from './sync.js';
-import { createVoice } from './voice.js';
-import { initSettings } from './settings.js';
-import { initSourcePicker } from './source-picker.js';
+import { createVoice } from './voice.js?v=room-4';
+import { initSettings } from './settings.js?v=room-4';
+import { initSourcePicker } from './source-picker.js?v=room-4';
 const $ = id => document.getElementById(id);
 const roomId = location.pathname.match(/^\/(?:room|r)\/([A-Za-z0-9_-]+)\/?$/)?.[1];
 const tokenKey = id => 'room-member:' + id;
