@@ -1,4 +1,4 @@
-package com.wwatcher.app;
+package io.github.romantrnt.wwatcher;
 
 import android.Manifest;
 import android.app.Activity;

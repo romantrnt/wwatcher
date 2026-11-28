@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 116" role="img" aria-labelledby="title">
+<title id="title">wwatcher</title>
+<g transform="translate(3 10)" stroke="#f3f1eb" fill="none">
+<rect x="3" y="7" width="92" height="68" stroke-width="5"/>
+<rect x="16" y="20" width="92" height="68" stroke-width="5"/>
+<path d="M47 37v34l30-17z" fill="#f3f1eb" stroke="none"/>
+</g>
+<text x="131" y="80" font-family="Arial,Helvetica,sans-serif" font-size="76" letter-spacing="-5" fill="#f3f1eb"><tspan font-weight="800">ww</tspan><tspan fill="#c1c0bb" font-weight="500">atcher</tspan></text>
+</svg>

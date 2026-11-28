@@ -5,9 +5,9 @@ def releasePasswordFile = System.getenv('WWATCHER_ANDROID_PASSWORD_FILE')
 def releaseKeyPasswordFile = System.getenv('WWATCHER_ANDROID_KEY_PASSWORD_FILE') ?: releasePasswordFile
 def hasReleaseSigning = releaseKeystore && releasePasswordFile
 android {
- namespace 'com.wwatcher.app'
+ namespace 'io.github.romantrnt.wwatcher'
  compileSdk 35
- defaultConfig { applicationId 'com.wwatcher.app'; minSdk 26; targetSdk 35; versionCode 1; versionName '0.1.0' }
+ defaultConfig { applicationId 'io.github.romantrnt.wwatcher'; minSdk 26; targetSdk 35; versionCode 1; versionName '0.1.0' }
  signingConfigs {
   if (hasReleaseSigning) {
    release {

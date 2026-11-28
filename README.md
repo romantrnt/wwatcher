@@ -1,49 +1,63 @@
-# wwatcher
+<div align="center">
 
-Одна ссылка на комнату, общий плеер, чат и микрофон. Без аккаунта в смотрелке. Нужен доступ к самому видео у каждого зрителя. Сервер передаёт состояние комнаты и сигналы звонка. Для публичных видео Google Drive есть отдельный ограниченный маршрут медиаданных; остальные источники загружаются клиентами напрямую.
+**English** · [Русский](README.ru.md)
 
-### веб
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wordmark-dark.svg">
+  <img src="docs/assets/wordmark-light.svg" alt="wwatcher" width="375">
+</picture>
+
+**A room and a link. Watch together.**
+
+[Downloads](https://github.com/romantrnt/wwatcher/releases/tag/v0.1.0-rc.1) · [Deploy](DEPLOY.md) · [Build](NATIVE.md) · [Test results](tests/SOURCES-RESULTS.md)
+
+<img src="docs/assets/room.webp" alt="wwatcher room in the browser: one video, shared controls and chat" width="960">
+
+<sub>Actual room with synthetic footage and demo messages.</sub>
+
+</div>
+
+## start here
+
+Open your wwatcher server in a browser, or install the [Android, Linux or Windows client](https://github.com/romantrnt/wwatcher/releases/tag/v0.1.0-rc.1) and enter the same server URL. Paste a video link, create a room, copy the invite and send it to a friend. Play, pause and seek are shared. Your video volume and microphone are local controls.
+
+For a first run on your computer:
 
 ```sh
 npm ci
 npm start
 ```
 
-Открой http://127.0.0.1:8787. Для другого устройства в локальной сети запусти с `HOST=0.0.0.0 npm start` и открой адрес ноутбука, не 127.0.0.1. Через обычный HTTP за пределами localhost микрофон не заработает.
+Open `http://127.0.0.1:8787`. For an invite that works over the internet, set up the [HTTPS backend](DEPLOY.md). The clients do not come with a hosted server address. No wwatcher account is needed; anyone with the room link can join and control playback.
 
-Чтобы смотреть через интернет, подними этот же сервис на хосте с HTTPS. В варианте с Docker Compose направь DNS на хост, открой 80/443 и запусти:
+<details>
+<summary><strong>On a phone</strong></summary>
 
-```sh
-WATCH_DOMAIN=watch.example.org docker compose up -d --build
-```
+<p align="center"><img src="docs/assets/phone.webp" alt="The same wwatcher room on a narrow phone screen" width="280"></p>
 
-Нативным клиентам при первом запуске нужен адрес этого же HTTPS-сервера. Никакой сервер третьей стороны не прописан. Не пробрасывай голый порт Node в интернет. Комнаты по случайной invite-ссылке, любой с ней может смотреть и управлять; Compose сохраняет комнаты, позицию и последние сообщения на локальном томе; после рестарта воспроизведение остаётся на паузе. При запуске без `WWATCHER_STATE_FILE` комнаты живут только в памяти. Это одноэкземплярный сервер. Пустые комнаты удаляются через сутки; файл состояния содержит секреты комнат и не должен попадать в Git или публичную раздачу.
+If the browser blocks remote autoplay, tap the local play prompt. You will catch up to the room instead of restarting the video for everyone.
 
-### видео
+</details>
 
-| Ссылка | Как открывается |
+## what plays
+
+| Source | Current state |
 | --- | --- |
-| Прямой MP4 / WebM | Нативный плеер. Нужны доступный URL и совместимые кодеки. |
-| HLS .m3u8 | Плеер браузера или hls.js. Серверу источника нужно разрешать запросы браузера. |
-| YouTube | Официальный iframe, автор ролика должен разрешать встраивание. |
-| Rutube | Официальный iframe. Сохраняется ключ для роликов с доступом по ссылке. |
-| VK Видео | Официальный плеер. Если обычная ссылка не открывается, подставь URL из «Поделиться → код для вставки» с исходным hash. |
-| Google Drive | Обычная HTTPS-ссылка `/file/d/FILE_ID/view` на публично скачиваемый видеофайл. Комнатный маршрут передаёт разрешённые медиабайты, а не превью. Приватные файлы, папки и страницы подтверждения отклоняются. |
+| MP4, WebM, HLS | Direct links. MP4 and HLS passed the two-browser run. |
+| Google Drive | Public playable files up to 64 MiB; playback and seek passed in two browsers. Private files and download warning pages are not supported. |
+| Rutube | Embedded playback and shared pause/seek passed once; a repeat timed out. |
+| YouTube and VK Video | Official player integrations included. Stable two-viewer playback is not verified yet. Embed permissions still apply. |
 
-Для Drive файл должен открываться и скачиваться без входа в Google: доступ «Все, у кого есть ссылка», без дополнительного подтверждения. Принимаются MP4, WebM и Ogg с подтверждённой сигнатурой и HTTP Range (согласованные Content-Range и Content-Length); совместимость кодека зависит от браузера. Ссылки `/open?id=...`, `/uc?id=...` и `drive.usercontent.google.com/download?id=...` нормализуются к тому же файлу. Дополнительные resourcekey, OAuth-токены и cookies аккаунтов не используются; если без них байты недоступны, плеер сообщает отказ.
+The room server shares playback state and chat, and coordinates voice connections. Video comes from its source, except for the bounded public Drive relay. Voice is peer to peer; some networks require a TURN server. [Source tests](tests/SOURCES-RESULTS.md) · [Release status](RELEASE.md)
 
-Маршрут Drive не принимает URL назначения от клиента: только ID выбранного в комнате файла (20–128 символов A–Z, a–z, 0–9, `_`, `-`). Сервер обращается по HTTPS только к точным хостам `drive.usercontent.google.com` и `drive.google.com`, проверяя каждый из максимум трёх редиректов. На каждый запрос сначала проверяются размер, Content-Type и первые байты файла; HTML, вход в аккаунт, предупреждение о скачивании, некорректный Range и неподдерживаемый редирект не выдаются как видео.
+## downloads
 
-Доступ выдаётся подключённому участнику по его существующему токену комнаты; медиассылка содержит отдельный случайный ключ на **5 минут**, без продления при повторной выдаче. Она действует только для текущего файла и версии источника, прекращает действовать после смены видео, выхода участника, удаления комнаты или перезапуска сервера. Для продолжения после истечения пяти минут открой ссылку на видео заново. Это начальный вариант для небольших публичных файлов, а не интеграция приватного Drive.
+| Platform | Installer |
+| --- | --- |
+| Android 8+ | [Signed release APK](https://github.com/romantrnt/wwatcher/releases/download/v0.1.0-rc.1/wwatcher-0.1.0-android-release.apk) |
+| Linux x86-64 | [AppImage](https://github.com/romantrnt/wwatcher/releases/download/v0.1.0-rc.1/wwatcher-0.1.0-linux-x86_64.AppImage) |
+| Windows x64 | [Portable EXE](https://github.com/romantrnt/wwatcher/releases/download/v0.1.0-rc.1/wwatcher-0.1.0-win-x64.exe) |
 
-Лимиты Drive: файл до **64 МиБ**, один диапазон до **8 МиБ**, только один HTTP Range (включая открытый и суффиксный), максимум **30 секунд** на запрос вместе с редиректами и передачей. На сервере одновременно до **8** передач, в одной комнате до **3**; на комнату до **120** запросов доступа/медиа в минуту. Более длинный открытый Range делится на ограниченные ответы 206. Без Range файл до 8 МиБ передаётся целиком с 200; для большего файла требуется Range (иначе 416). Видеобайты не сохраняются на диск, ответ имеет `Cache-Control: private, no-store`. Ограничения Google, квоты и сетевые отказы остаются отказами воспроизведения.
+[SHA256 checksums](https://github.com/romantrnt/wwatcher/releases/download/v0.1.0-rc.1/SHA256SUMS). Linux was launch-tested. Android and Windows packages were built and checked, but not tested on physical target devices. Windows EXE is unsigned. The interface is currently in Russian.
 
-После рекламы или возвращения в комнату плеер догоняет текущее время. На телефоне при первом удалённом запуске браузер может попросить нажать «включить видео». Нативные кнопки внутри чужих iframe не считаются общими командами; общие кнопки находятся под видео.
-
-Микрофон идёт отдельным WebRTC-соединением. Нужно разрешить микрофон в браузере/приложении. Из-за NAT или сетевых ограничений некоторые пары устройств требуют TURN; встроенного TURN нет. Тест на одном компьютере не подтверждает соединение между любыми двумя сетями.
-
-### проверки
-
-`npm test` проверяет форматы ссылок, состояние комнаты, вход, повторное подключение, чат, сигналы звонка и восстановление позиции. Отдельный прогон `tests/browser-smoke.mjs` проверяет всё в двух Chromium с локальным тестовым MP4 и тестовым микрофоном; нужны Chromium, FFmpeg и Playwright (путь к модулю через `PLAYWRIGHT_MODULE`). Это не проверка поставщиков на реальных телефонах.
-
-Офлайн-тесты `tests/drive.test.mjs` проверяют Range, членство/срок доступа, редиректы, отказы и ограничения. Для реального Drive-прогона с запущенным новым сервером: `WWATCHER_LIVE_SOURCES=drive WWATCHER_PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node --test tests/sources.integration.test.mjs` (по умолчанию localhost:8787; другой адрес — `WWATCHER_BASE_URL`). Проверяются два независимых браузера, декодированные кадры, общий pause/seek и resume.
+Android launcher: **wwatcher 🍿**. Package ID: `io.github.romantrnt.wwatcher`.

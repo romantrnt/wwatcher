@@ -35,7 +35,7 @@
 ## Результаты первого прохода до комнатного Drive-маршрута
 
 
-Checkout: `/home/khugardin/Documents/wwatcher`, исходная база `42059dd`.
+Исходная база: `42059dd`.
 Проверено через `http://127.0.0.1:8787/`: форма создания комнаты,
 приглашение второго отдельного browser context, кнопки play/pause и ползунок seek.
 Chromium `/usr/bin/chromium`, Playwright из отдельного временного стенда.
@@ -108,8 +108,7 @@ WWATCHER_CHROMIUM. Тест требует продвижения обоих т�
 кадров, общего pause/seek и возобновления. Ошибки провайдера завершают тест ошибкой;
 вывод содержит состояние UI и сетевые ошибки без query-параметров.
 Последние opt-in прогоны были **неуспешны** по описанным выше внешним причинам/таймаутам.
-Исходные локальные логи: `/tmp/kinoroom-source-test/wwatcher-*.txt` и
-`wwatcher-baseline.jsonl` (временные, не входят в Git).
+Временные браузерные логи не входят в Git.
 
 Первичные контракты: https://rutube.ru/info/embed/ ,
 https://developers.google.com/youtube/iframe_api_reference ,
