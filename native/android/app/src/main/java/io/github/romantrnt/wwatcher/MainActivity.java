@@ -5,23 +5,28 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
+import android.os.SystemClock;
 import android.net.Uri;
 import android.os.Bundle;
+import android.net.http.SslError;
 import android.view.*;
 import android.webkit.*;
 import android.widget.*;
 import java.util.Arrays;
 
 public class MainActivity extends Activity {
+ private static final String OFFICIAL = "https://170.168.16.240/";
  private WebView web;
+ private AlertDialog settings;
+ private long settingsShownAt;
+ private boolean failed;
  private String server = "";
  private PermissionRequest pendingMic;
  private View fullscreen;
  private WebChromeClient.CustomViewCallback fullscreenCallback;
  private final String PREF = "wwatcher";
  private String validate(String value) {
-  try { Uri u=Uri.parse(value.trim()); if (!"https".equals(u.getScheme()) || u.getHost()==null || u.getUserInfo()!=null) return null; return u.toString(); } catch(Exception e) { return null; }
+  try { Uri u=Uri.parse(value.trim()); if (!"https".equals(u.getScheme()) || u.getHost()==null || u.getHost().trim().isEmpty() || u.getUserInfo()!=null) return null; return u.toString(); } catch(Exception e) { return null; }
  }
  private int port(Uri u) { return u.getPort()==-1 ? 443 : u.getPort(); }
  private boolean ownOrigin(Uri u) { Uri base=Uri.parse(server); return "https".equals(u.getScheme()) && base.getHost()!=null && base.getHost().equalsIgnoreCase(u.getHost()) && port(base)==port(u); }
@@ -36,14 +41,25 @@ public class MainActivity extends Activity {
    @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest r) {
     if(!r.isForMainFrame()) return false;
     if(ownOrigin(r.getUrl())) return false;
+    if(Releases.ORIGIN.equals(r.getUrl().toString())) { showSettings(null); return true; }
     if("https".equals(r.getUrl().getScheme()) || "http".equals(r.getUrl().getScheme())) { new AlertDialog.Builder(MainActivity.this).setTitle("Открыть в браузере?").setMessage(r.getUrl().toString()).setNegativeButton("Отмена",null).setPositiveButton("Открыть",(d,w)->{try { startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl())); } catch(Exception ignored){}}).show(); }
     return true;
+   }
+   @Override public void onReceivedError(WebView view,WebResourceRequest r,WebResourceError e) {
+    if(r.isForMainFrame() && ownOrigin(r.getUrl())) offline("Не удалось открыть сервер. Проверь соединение или выбери другой адрес.");
+   }
+   @Override public void onReceivedHttpError(WebView view,WebResourceRequest r,WebResourceResponse e) {
+    if(r.isForMainFrame() && ownOrigin(r.getUrl()) && e.getStatusCode()>=500) offline("Сервер временно недоступен. Попробуй ещё раз.");
+   }
+   @Override public void onReceivedSslError(WebView view,SslErrorHandler handler,SslError error) {
+    handler.cancel();
+    if(ownOrigin(Uri.parse(error.getUrl())) && error.getUrl().equals(view.getUrl())) offline("Не удалось проверить сертификат сервера.");
    }
   });
   web.setWebChromeClient(new WebChromeClient() {
    @Override public void onPermissionRequest(PermissionRequest r) {
     runOnUiThread(()->{
-     if(!ownOrigin(r.getOrigin()) || !Arrays.asList(r.getResources()).contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE) || pendingMic!=null) { r.deny(); return; }
+     if(!ownOrigin(r.getOrigin()) || !Arrays.equals(r.getResources(),new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}) || pendingMic!=null) { r.deny(); return; }
      pendingMic=r;
      new AlertDialog.Builder(MainActivity.this).setTitle("Разрешить микрофон?").setMessage("Только для разговора в комнате на "+r.getOrigin()).setNegativeButton("Нет",(d,w)->finishMic(false)).setOnCancelListener(d->finishMic(false)).setPositiveButton("Разрешить",(d,w)->{ if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) finishMic(true); else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 7); }).show();
     });
@@ -52,21 +68,72 @@ public class MainActivity extends Activity {
    @Override public void onShowCustomView(View view,CustomViewCallback callback) { if(fullscreen!=null){callback.onCustomViewHidden();return;} fullscreen=view;fullscreenCallback=callback; ((android.widget.FrameLayout)getWindow().getDecorView()).addView(view,new android.widget.FrameLayout.LayoutParams(-1,-1)); web.setVisibility(View.GONE); }
    @Override public void onHideCustomView() { closeFullscreen(); }
   });
-  server=getSharedPreferences(PREF,MODE_PRIVATE).getString("server","");
-  if(validate(server)==null) setup(); else web.loadUrl(server);
+  String saved=validate(getSharedPreferences(PREF,MODE_PRIVATE).getString("server",""));
+  connect(saved==null ? OFFICIAL : saved, false);
  }
  private void finishMic(boolean allow) { if(pendingMic!=null) { if(allow && ownOrigin(pendingMic.getOrigin())) pendingMic.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else pendingMic.deny(); pendingMic=null; } }
  @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results) { super.onRequestPermissionsResult(code,permissions,results); if(code==7) finishMic(results.length>0 && results[0]==PackageManager.PERMISSION_GRANTED); }
  private void closeFullscreen() { if(fullscreen!=null){((android.widget.FrameLayout)getWindow().getDecorView()).removeView(fullscreen);fullscreen=null;web.setVisibility(View.VISIBLE); if(fullscreenCallback!=null)fullscreenCallback.onCustomViewHidden();fullscreenCallback=null;} }
- private void setup() {
-  LinearLayout layout=new LinearLayout(this);layout.setOrientation(LinearLayout.VERTICAL);layout.setPadding(32,48,32,32);
-  TextView label=new TextView(this);label.setText("wwatcher\n\nАдрес вашего HTTPS-сервера или комнаты");label.setTextSize(22);layout.addView(label);
-  EditText input=new EditText(this);input.setSingleLine();input.setInputType(17);input.setHint("Вставьте HTTPS-адрес");input.setText(server);layout.addView(input);
-  AlertDialog dialog=new AlertDialog.Builder(this).setView(layout).setPositiveButton("подключиться",null).setNegativeButton("Отмена",(d,w)->{if(validate(server)==null)finish();}).setCancelable(false).create();
-  dialog.setOnShowListener(d->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{String url=validate(input.getText().toString());if(url==null){input.setError("Нужен HTTPS-адрес");return;}server=url;getSharedPreferences(PREF,MODE_PRIVATE).edit().putString("server",url).apply();web.loadUrl(url);dialog.dismiss();}));dialog.show();
+ private int dp(float value) { return Math.round(value*getResources().getDisplayMetrics().density); }
+ private void connect(String url,boolean persist) {
+  if (persist) getSharedPreferences(PREF,MODE_PRIVATE).edit().putString("server",url).apply();
+  finishMic(false);
+  server=url; failed=false; web.stopLoading(); web.loadUrl(url);
  }
- @Override public boolean onCreateOptionsMenu(Menu menu) { menu.add("Сменить сервер");return true; }
- @Override public boolean onOptionsItemSelected(MenuItem item) {setup();return true;}
- @Override public void onBackPressed() { if(fullscreen!=null)closeFullscreen();else if(web.canGoBack())web.goBack();else new AlertDialog.Builder(this).setItems(new String[]{"Продолжить просмотр","Сменить сервер","Закрыть"},(d,n)->{if(n==1)setup();if(n==2)finish();}).show(); }
- @Override protected void onDestroy() {finishMic(false);web.destroy();super.onDestroy();}
+ private void offline(String message) {
+  if(isFinishing() || isDestroyed() || failed) return;
+  failed=true; showSettings(message);
+ }
+ private void browser(String value) {
+  try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(value))); }
+  catch(Exception ignored) { Toast.makeText(this,"Не найден браузер",Toast.LENGTH_SHORT).show(); }
+ }
+ private Button button(String label,View.OnClickListener click) {
+  Button b=new Button(this);b.setAllCaps(false);b.setText(label);b.setOnClickListener(click);return b;
+ }
+ private TextView label(String text,int size) {TextView t=new TextView(this);t.setText(text);t.setTextSize(size);t.setPadding(0,dp(7),0,dp(5));return t;}
+ private void showSettings(String problem) {
+  if(isFinishing() || isDestroyed()) return;
+  if(settings!=null && settings.isShowing()) {if(problem==null) return; settings.dismiss();}
+  long opened=SystemClock.elapsedRealtime();settingsShownAt=opened;
+  ScrollView scroll=new ScrollView(this);LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(22),dp(22),dp(22),dp(10));scroll.addView(content);
+  ImageView mark=new ImageView(this);mark.setContentDescription("wwatcher");mark.setScaleType(ImageView.ScaleType.FIT_START);
+  mark.setImageResource(R.drawable.wordmark_dark);content.addView(mark,new LinearLayout.LayoutParams(dp(150),dp(42)));
+  content.addView(label("сервер",20));
+  if(problem!=null) {content.addView(label(problem,15));content.addView(button("повторить",v->{settings.dismiss();connect(server,false);}));}
+  content.addView(button("открыть wwatcher",v->{settings.dismiss();connect(OFFICIAL,true);}));
+  EditText input=new EditText(this);input.setSingleLine();input.setInputType(17);input.setHint("https://…");input.setText(OFFICIAL.equals(server) ? "" : server);input.setContentDescription("Адрес своего сервера или приглашения");
+  LinearLayout custom=new LinearLayout(this);custom.setOrientation(LinearLayout.VERTICAL);custom.setVisibility(OFFICIAL.equals(server) ? View.GONE : View.VISIBLE);
+  content.addView(button("свой сервер или приглашение",v->custom.setVisibility(custom.getVisibility()==View.VISIBLE ? View.GONE : View.VISIBLE)));
+  custom.addView(input);custom.addView(button("подключиться",v->{String url=validate(input.getText().toString());if(url==null){input.setError("Нужен HTTPS-адрес");return;}settings.dismiss();connect(url,true);}));content.addView(custom);
+  content.addView(label("сборки и обновления",20));
+  content.addView(label("Установлена версия "+Releases.BUILD_TAG.substring(1),15));
+  TextView result=label("",15);result.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+  Button download=button("открыть загрузку",v->{});download.setVisibility(View.GONE);
+  Button check=button("проверить",v->{});
+  check.setOnClickListener(v->{
+   check.setEnabled(false);download.setVisibility(View.GONE);result.setText("Проверяем выпуски…");
+   new Thread(()->{
+    Releases.Result found=null;boolean ok=false;
+    try {found=Releases.check();ok=true;} catch(Exception ignored){}
+    final boolean success=ok;final Releases.Result release=found;
+    runOnUiThread(()->{
+     if(isDestroyed() || settingsShownAt!=opened || settings==null || !settings.isShowing()) return;
+     check.setEnabled(true);
+     if(!success) result.setText("Не удалось проверить выпуски. Открой список сборок или повтори позже.");
+     else if(release==null) result.setText("Нет подходящей сборки для Android.");
+     else if(!release.newer) result.setText("У вас актуальная сборка.");
+     else {result.setText("Доступна версия "+release.tag.replaceFirst("^v","")+". Установка вручную.");download.setOnClickListener(x->browser(release.download));download.setVisibility(View.VISIBLE);}
+    });
+   },"wwatcher-release-check").start();
+  });
+  content.addView(check);content.addView(button("все сборки",v->browser(Releases.ORIGIN)));content.addView(result);content.addView(download);
+  settings=new AlertDialog.Builder(this).setView(scroll).setNegativeButton("закрыть",null).create();
+  settings.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+  settings.show();
+ }
+ @Override public boolean onCreateOptionsMenu(Menu menu) {menu.add("Настройки приложения");return true;}
+ @Override public boolean onOptionsItemSelected(MenuItem item) {showSettings(null);return true;}
+ @Override public void onBackPressed() {if(fullscreen!=null)closeFullscreen();else if(web.canGoBack() && !failed)web.goBack();else showSettings(null);}
+ @Override protected void onDestroy() {if(settings!=null)settings.dismiss();finishMic(false);web.destroy();super.onDestroy();}
 }

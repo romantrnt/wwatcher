@@ -23,7 +23,7 @@ async function until(fn) {
   await new Promise(r => server.listen(0,'127.0.0.1',r));
   const live = process.env.WWATCHER_SMOKE_URL;
   const url = live || `http://127.0.0.1:${server.address().port}/room/native-smoke`;
-  const child = spawn(path.resolve(artifact), ['--appimage-extract-and-run',`--user-data-dir=${profile}`,'--remote-debugging-port=0'], {env:{...process.env, WWATCHER_URL:''},detached:true,stdio:['ignore','pipe','pipe']});
+  const child = spawn(path.resolve(artifact), ['--appimage-extract-and-run',`--user-data-dir=${profile}`,'--remote-debugging-port=0'], {env:{...process.env, WWATCHER_URL:'http://127.0.0.1:1/'},detached:true,stdio:['ignore','pipe','pipe']});
   let log = '';
   for(const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{log+=chunk;});
   let ws;
@@ -36,14 +36,14 @@ async function until(fn) {
     ws.onmessage=e=>{const r=JSON.parse(e.data);if(r.id){const p=pending.get(r.id);pending.delete(r.id);clearTimeout(p.timer);r.error?p.reject(Error(JSON.stringify(r.error))):p.resolve(r.result);}};
     const call=(method,params={})=>new Promise((resolve,reject)=>{const n=++id;const timer=setTimeout(()=>{pending.delete(n);reject(Error(`CDP timeout: ${method}`));},5000);pending.set(n,{resolve,reject,timer});ws.send(JSON.stringify({id:n,method,params}));});
     const evaluate=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true})).result.value;
-    await until(()=>evaluate("document.title === 'wwatcher' && !!document.querySelector('form')"));
+    await until(()=>evaluate("!!document.querySelector('#connection:not([hidden])') && !!document.querySelector('form')"));
     assert.equal(await evaluate("typeof require + '/' + typeof process"),'undefined/undefined');
     const screenshot=await call('Page.captureScreenshot',{format:'png'});
     await fs.writeFile(path.join(output,'linux-setup.png'),Buffer.from(screenshot.data,'base64'));
     await evaluate("document.querySelector('input').value='http://example.com'; document.querySelector('form').requestSubmit()");
     await until(()=>evaluate("document.querySelector('#error')?.textContent.includes('HTTPS')"));
     await evaluate(`document.querySelector('input').value=${JSON.stringify(url)}; document.querySelector('form').requestSubmit()`);
-    await until(()=>evaluate(live ? `location.href === ${JSON.stringify(url)} && !document.querySelector('input[aria-label=\"Адрес сервера\"]')` : `document.title === ${JSON.stringify(smokeTitle)}`));
+    await until(()=>evaluate(live ? `location.href === ${JSON.stringify(url)} && !document.querySelector('#connection')` : `document.title === ${JSON.stringify(smokeTitle)}`));
     assert.equal(await evaluate('location.href'),url);
     assert.equal(await evaluate("typeof require + '/' + typeof process"),'undefined/undefined');
     assert.equal(JSON.parse(await fs.readFile(path.join(profile,'server.json'),'utf8')).url,url);
