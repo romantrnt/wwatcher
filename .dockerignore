@@ -1,0 +1,9 @@
+.git
+.github
+node_modules
+public/vendor
+native
+dist
+tests
+*.zip
+.env

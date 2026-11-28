@@ -1,0 +1,19 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+  tls:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      WATCH_DOMAIN: ${WATCH_DOMAIN:?укажи домен смотрелки}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls_data:/data
+      - tls_config:/config
+volumes:
+  tls_data:
+  tls_config:

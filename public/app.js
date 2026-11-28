@@ -1,0 +1,246 @@
+import { resolveSource, createPlayer } from './sources.js';
+import { roomPosition, correction } from './sync.js';
+import { createVoice } from './voice.js';
+const $ = id => document.getElementById(id);
+const roomId = location.pathname.match(/^\/(?:room|r)\/([A-Za-z0-9_-]+)\/?$/)?.[1];
+const tokenKey = id => 'room-member:' + id;
+const get = key => { try { return sessionStorage.getItem(key); } catch { return null; } };
+const put = (key,value) => { try { value == null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key,value); } catch {} };
+const msg = (id, str = '') => { $(id).textContent = str; $(id).hidden = !str; };
+function stage(title,hint='', unlock=false, overlay=false) {
+  msg('stageTitle',title); msg('stageHint',hint);
+  $('unlock').hidden=!unlock;
+  $('placeholder').hidden=!title;
+  $('placeholder').classList.toggle('overlay',overlay);
+}
+function checkedSource(input) {
+  const s=resolveSource(input);
+  if (!s.syncable) throw new Error(s.reason || 'Эту ссылку нельзя синхронизировать.');
+  return {type:s.type,url:s.url,...(s.id ? {id:s.id} : {}), ...(s.title ? {title:s.title} : {})};
+}
+$('start').addEventListener('submit', async e=>{
+  e.preventDefault(); msg('homeError');
+  const button=e.submitter; button.disabled=true;
+  try {
+    const link=$('firstUrl').value.trim(), source=link?checkedSource(link):null;
+    const res=await fetch('/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    if(!res.ok) throw new Error('Не удалось создать комнату. Попробуй ещё раз.');
+    const created=await res.json();
+    put(tokenKey(created.roomId),created.memberToken);
+    if(source) put('initial:'+created.roomId,JSON.stringify(source));
+    location.assign(created.roomUrl);
+  }catch(err){msg('homeError',err.message);}finally{button.disabled=false;}
+});
+let ws,state,player,playerReady=false,playerState='',localId,participants=[],clock=0,rtt=Infinity,retry=0,retryTimer,pingTimer,loadSeq=0,loadedVersion=-1,readyBlocked=false,lastApply=0,dragging=false, endedVersion=-1,endedTimer=0,roomGone=false;
+const clockNow=()=>Date.now()+clock;
+const send = data => { if(ws?.readyState!==WebSocket.OPEN)return false; ws.send(JSON.stringify(data)); return true; };
+const voice=createVoice(send,(text,on)=>{
+  msg('voiceStatus',text); $('voice').textContent=on?'микрофон вкл':'микрофон выкл'; $('voice').setAttribute('aria-pressed',String(on));
+});
+let videoMuted=get('video-muted')==='1';
+function applyMute(){
+  $('mute').setAttribute('aria-pressed',String(videoMuted));
+  $('mute').setAttribute('aria-label',videoMuted?'Включить звук видео':'Выключить звук видео');
+  try{player?.setMuted ? player.setMuted(videoMuted) : player?.setVolume?.(videoMuted?0:1);}catch{}
+}
+function controls(){
+  const enabled=Boolean(playerReady && state?.source && ws?.readyState===WebSocket.OPEN);
+  $('toggle').disabled=!enabled; $('seek').disabled=!enabled || !Number($('seek').max);
+  $('toggle').textContent=state?.playing?'пауза':'играть';
+  $('toggle').setAttribute('aria-label',state?.playing?'Пауза':'Воспроизвести');
+}
+function chat(m){
+  const row=document.createElement('li'), name=document.createElement('strong'), body=document.createElement('span');
+  name.textContent=m.senderId===localId?'ты':m.name||'гость'; body.textContent=m.text||'';
+  row.append(name,body); $('messages').append(row);
+  while($('messages').childElementCount>80)$('messages').firstChild.remove();
+  $('messages').scrollTop=$('messages').scrollHeight;
+}
+function setPresence(p){
+  participants=p; $('presence').textContent=p.length+' в комнате';
+  voice.setPeers(localId,p.map(x=>x.id));
+}
+function update(next) {
+  if(!next || (state && next.version<state.version))return;
+  state=next; controls();
+  if(next.sourceVersion!==loadedVersion) void load(next.source,next.sourceVersion);
+  else apply(true);
+}
+async function load(source, version) {
+  loadedVersion=version; const seq=++loadSeq;
+  player?.destroy(); player=null; playerReady=false; readyBlocked=false; playerState=''; endedVersion=-1;
+  $('player').replaceChildren(); controls();
+  if(!source){ stage('добавь видео','вставь ссылку под плеером'); return;}
+  $('sourceUrl').value=source.url;
+  stage('загружаем видео',''); msg('roomError');
+  const host=document.createElement('div'); $('player').append(host);
+  try {
+    const adapter=await createPlayer(host, source, {
+      onState:event=>{
+        if(seq!==loadSeq)return;
+        playerState=event.state;
+        msg('playbackNote',event.state==='buffering'?'видео подгружается…':'');
+        if(event.state==='playing' && readyBlocked){readyBlocked=false; stage('');}
+        if(event.state==='ended' && state?.playing && endedVersion!==version) {
+          const d=player?.getDuration();
+          if(Number.isFinite(d) && d>0 && Math.abs(roomPosition(state,clockNow())-d)<3) {
+            endedVersion=version; clearTimeout(endedTimer);
+            endedTimer=setTimeout(()=>{if(loadedVersion===version && playerState==='ended' && state?.playing) control('pause',d);},120);
+          }
+        }
+      },
+      onResync:()=>{if(seq===loadSeq){playerState='';msg('playbackNote');apply(true);}},
+      onBlocked:()=>{if(seq===loadSeq && state?.playing){readyBlocked=true;stage('видео на паузе','браузер ждёт первого нажатия',true,true);}},
+      onError:err=>{if(seq===loadSeq){stage('видео не открылось',err?.message||String(err)); playerReady=false;controls();}},
+    });
+    if(seq!==loadSeq){adapter.destroy();return;}
+    player=adapter;
+    if(adapter.ready)await adapter.ready;
+    if(seq!==loadSeq)return;
+    playerReady=true; stage(''); applyMute(); controls(); apply(true);
+  } catch(err){if(seq===loadSeq){stage('видео не открылось',err.message||String(err));controls();}}
+}
+function safeAction(action) {
+  try { return Promise.resolve(action()).catch(()=>{}); }catch { return Promise.resolve(); }
+}
+function apply(force=false) {
+  if(!player || !playerReady || !state?.source || state.sourceVersion!==loadedVersion)return;
+  if(!force && (Date.now()-lastApply<1300 || playerState==='buffering' || readyBlocked))return;
+  const plan=correction(state,player,clockNow(),force);
+  if(plan.seek){lastApply=Date.now(); void safeAction(()=>player.seek(plan.target));}
+  if(plan.play && !player.isPlaying() && !readyBlocked){
+    if(!force && playerState==='buffering')return;
+    lastApply=Date.now(); void safeAction(()=>player.play());
+  } else if(!plan.play && player.isPlaying()) void safeAction(()=>player.pause());
+  if(!plan.play && readyBlocked){readyBlocked=false;stage('');}
+}
+function control(type,position) {
+  if(!playerReady || !state?.source || ws?.readyState!==WebSocket.OPEN)return;
+  if(type==='seek')endedVersion=-1;
+  const anchor=Number.isFinite(position)?position:roomPosition(state,clockNow());
+  send({type,position:Math.max(0,anchor),sourceVersion:state.sourceVersion});
+}
+function connect() {
+  if(roomGone)return;
+  clearInterval(pingTimer);
+  const url=new URL('/ws',location.href); url.protocol=location.protocol==='https:'?'wss:':'ws:';
+  url.searchParams.set('room',roomId);
+  const old=get(tokenKey(roomId)); if(old)url.searchParams.set('token',old);
+  const socket=ws=new WebSocket(url);
+  socket.addEventListener('message',event=>{
+    if(ws!==socket)return;
+    let m;try{m=JSON.parse(event.data);}catch{return;}
+    if(m.type==='welcome'){
+      retry=0;rtt=Infinity;clock=m.serverTime-Date.now();
+      msg('roomError'); localId=m.clientId; put(tokenKey(roomId),m.memberToken);
+      $('messages').replaceChildren(); for(const c of m.chat||[])chat(c);
+      update(m.state);setPresence(m.participants||[]);
+      const first=get('initial:'+roomId);
+      if(first){put('initial:'+roomId,null);try{if(!m.state.source)send({type:'set-source',source:JSON.parse(first)});}catch{}}
+      const ping=()=>send({type:'ping',clientTime:Date.now()});
+      ping(); pingTimer=setInterval(ping,5000);
+    } else if(m.type==='state') update(m.state);
+    else if(m.type==='presence')setPresence(m.participants||[]);
+    else if(m.type==='chat')chat(m);
+    else if(m.type==='rtc')void voice.receive(m.fromId,m.data);
+    else if(m.type==='pong'){
+      const now=Date.now(), delay=now-m.clientTime;
+      if(delay>=0 && delay<Math.min(rtt+35,3000)){rtt=delay;clock=m.serverTime-(m.clientTime+now)/2;}
+    }else if(m.type==='error'){
+      msg('roomError',m.message||'Не получилось. Попробуй снова.');
+      if(['room_not_found','ROOM_NOT_FOUND'].includes(m.code))roomGone=true;
+    }
+  });
+  socket.addEventListener('open',controls);
+  socket.addEventListener('close',async e=>{
+    if(ws!==socket)return;
+    clearInterval(pingTimer); controls();
+    if(e.code===4001){$('presence').textContent='комната открыта в другой вкладке';return;}
+    if(e.code===1006 && retry>=1){
+      try {
+        const lookup=await fetch('/api/rooms/'+roomId,{cache:'no-store',signal:AbortSignal.timeout(2500)});
+        if(lookup.status===404)roomGone=true;
+      } catch {}
+      if(ws!==socket)return;
+    }
+    if(e.code===4404 || roomGone){
+      roomGone=true; $('presence').textContent='комната закрыта'; msg('roomError','Комната уже закрыта. Создай новую на главной.');return;
+    }
+    $('presence').textContent='переподключение…';
+    retryTimer=setTimeout(connect, Math.min(7500,400*2**Math.min(retry++,5)));
+  });
+}
+function displayTime(n){
+  if(!Number.isFinite(n)||n<0)return '0:00';
+  const s=Math.floor(n),m=Math.floor(s/60);
+  return m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):m+':'+String(s%60).padStart(2,'0');
+}
+if(roomId){
+  $('home').hidden=true; $('room').hidden=false; $('headerActions').hidden=false;
+  connect();
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)return;
+    if(ws?.readyState===WebSocket.OPEN)send({type:'request-state'});
+    else if(!roomGone && ws?.readyState!==WebSocket.CONNECTING){clearTimeout(retryTimer); connect();}
+  });
+  setInterval(()=>{
+    if(document.hidden || !playerReady || !player)return;
+    const t=player.getCurrentTime(),d=player.getDuration();
+    $('time').textContent=displayTime(dragging?Number($('seek').value):t);
+    $('duration').textContent=displayTime(d);
+    if(!dragging){
+      $('seek').max=Number.isFinite(d)&&d>0?d:0;
+      $('seek').value=Number.isFinite(t)?t:0;
+      controls();
+    }
+    apply();
+  },400);
+}
+$('sourceForm').addEventListener('submit',e=>{
+  e.preventDefault();msg('roomError');
+  try{if(!send({type:'set-source',source:checkedSource($('sourceUrl').value)}))throw new Error('Связь с комнатой потеряна.');}
+  catch(err){msg('roomError',err.message);}
+});
+$('toggle').addEventListener('click',()=>{
+  if(!state||!playerReady)return;
+  const p=roomPosition(state,clockNow());
+  if(state.playing){void safeAction(()=>player.pause());control('pause',p);}
+  else {
+    const d=player.getDuration(), restart=Number.isFinite(d)&&d>0&&p>=d-.2;
+    if(restart){endedVersion=-1;void safeAction(()=>player.seek(0));}
+    readyBlocked=false; stage(''); void safeAction(()=>player.play()); control('play',restart?0:p);
+  }
+});
+$('unlock').addEventListener('click',()=>{
+  if(!playerReady)return;
+  readyBlocked=false;stage('');
+  const p=correction(state,player,clockNow(),true);
+  if(p.seek)void safeAction(()=>player.seek(p.target));
+  void safeAction(()=>player.play());
+});
+$('seek').addEventListener('input',()=>{dragging=true;});
+$('seek').addEventListener('change',()=>{dragging=false; control('seek',Number($('seek').value));});
+$('seek').addEventListener('blur',()=>{dragging=false;});
+$('mute').addEventListener('click',()=>{videoMuted=!videoMuted;put('video-muted',videoMuted?'1':'0');applyMute();});
+applyMute();
+$('fullscreen').addEventListener('click',()=>{
+  if(document.fullscreenElement)void document.exitFullscreen?.();
+  else if($('screen').requestFullscreen)void $('screen').requestFullscreen().catch(()=>{});
+  else $('player').querySelector('video')?.webkitEnterFullscreen?.();
+});
+$('invite').addEventListener('click',()=>{$('inviteLink').value=location.origin+location.pathname;msg('copyResult');$('share').showModal();});
+$('copy').addEventListener('click',async()=>{
+  $('inviteLink').select();
+  try{await navigator.clipboard.writeText($('inviteLink').value);msg('copyResult','ссылка скопирована');}
+  catch{msg('copyResult','скопируй выделенную ссылку');}
+});
+$('chat').addEventListener('submit',e=>{
+  e.preventDefault();const text=$('message').value.trim();
+  if(text&&send({type:'chat',text}))$('message').value='';
+});
+$('voice').addEventListener('click',()=>void voice.toggle());
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space' && !e.repeat && !e.target.closest?.('input,button,textarea,[contenteditable],dialog') && !$('toggle').disabled){
+    e.preventDefault();$('toggle').click();
+  }
+});

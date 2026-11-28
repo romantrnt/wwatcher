@@ -1,0 +1,93 @@
+export function createVoice(send,status){
+  let stream=null, localId=null, online=new Set(), asking=false, pending=new Set();
+  const peers=new Map();
+  const emit=()=>{
+    const connected=[...peers.values()].some(x=>x.pc.connectionState==='connected');
+    const reason=connected?'голос подключён':!stream?'':online.size<2?'ждём второго участника':'соединяем голос…';
+    status(reason,!!stream);
+  };
+  function drop(id){
+    const p=peers.get(id); if(!p)return;
+    peers.delete(id); p.pc.close(); p.audio.remove(); emit();
+  }
+  function ensure(id){
+    if(peers.has(id))return peers.get(id);
+    const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+    const audio=document.createElement('audio');
+    audio.autoplay=true; audio.playsInline=true; audio.hidden=true; document.body.append(audio);
+    const tx=pc.addTransceiver('audio',{direction:'sendrecv'});
+    const p={pc,audio,tx,making:false,ignore:false,queue:[],polite:String(localId)>String(id)};
+    peers.set(id,p);
+    if(stream)void tx.sender.replaceTrack(stream.getAudioTracks()[0]).catch(()=>{});
+    pc.ontrack=e=>{audio.srcObject=e.streams[0]||new MediaStream([e.track]);void audio.play().catch(()=>{
+      status('нажми на экран, чтобы услышать собеседника',!!stream);
+      document.addEventListener('click',()=>void audio.play().catch(()=>{}),{once:true});
+    });};
+    pc.onicecandidate=e=>{if(e.candidate)send({type:'rtc',targetId:id,data:{candidate:e.candidate.toJSON()}});};
+    pc.onconnectionstatechange=()=>{
+      if(pc.connectionState==='failed'){drop(id);status('голос не соединился. попробуй включить микрофон заново',!!stream);}
+      else emit();
+    };
+    return p;
+  }
+  async function offer(id) {
+    if(!online.has(id)||!stream||pending.has(id))return;
+    pending.add(id);
+    try {
+      const p=ensure(id);
+      if(p.pc.signalingState!=='stable'||p.pc.localDescription)return;
+      p.making=true;
+      try{await p.pc.setLocalDescription(await p.pc.createOffer());send({type:'rtc',targetId:id,data:{description:p.pc.localDescription.toJSON()}});}
+      finally{p.making=false;}
+    } catch {status('не удалось подключить голос',!!stream);}
+    finally {pending.delete(id);}
+  }
+  return {
+    setPeers(id,ids){
+      localId=id; online=new Set(ids);
+      for(const pid of peers.keys())if(pid===id||!online.has(pid))drop(pid);
+      if(stream)for(const pid of ids)if(pid!==id)void offer(pid);
+      emit();
+    },
+    async receive(id,data){
+      if(!localId||id===localId||!online.has(id)||typeof RTCPeerConnection==='undefined')return;
+      try{
+        const p=ensure(id),{pc}=p;
+        if(data.description){
+          const d=data.description, collision=d.type==='offer'&&(p.making||pc.signalingState!=='stable');
+          p.ignore=!p.polite&&collision;
+          if(p.ignore)return;
+          if(collision&&pc.signalingState==='have-local-offer')await pc.setLocalDescription({type:'rollback'});
+          await pc.setRemoteDescription(d);
+          for(const c of p.queue.splice(0))await pc.addIceCandidate(c).catch(()=>{});
+          if(d.type==='offer'){
+            await pc.setLocalDescription(await pc.createAnswer());
+            send({type:'rtc',targetId:id,data:{description:pc.localDescription.toJSON()}});
+          }
+        }else if(data.candidate&&!p.ignore){
+          if(pc.remoteDescription)await pc.addIceCandidate(data.candidate).catch(()=>{});
+          else if(p.queue.length<64)p.queue.push(data.candidate);
+        }
+      }catch{status('не удалось подключить голос',!!stream);}
+    },
+    async toggle(){
+      if(asking)return;
+      if(stream){
+        stream.getTracks().forEach(t=>t.stop());stream=null;
+        for(const p of peers.values())void p.tx.sender.replaceTrack(null).catch(()=>{});
+        emit();return;
+      }
+      if(!navigator.mediaDevices?.getUserMedia||typeof RTCPeerConnection==='undefined'){
+        status('для микрофона открой комнату по https',false);return;
+      }
+      asking=true;
+      try{
+        stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+        for(const p of peers.values())void p.tx.sender.replaceTrack(stream.getAudioTracks()[0]).catch(()=>{});
+        for(const id of online)if(id!==localId)void offer(id);
+        emit();
+      }catch{status('микрофон недоступен. проверь разрешение в браузере',false);}
+      finally{asking=false;}
+    },
+  };
+}

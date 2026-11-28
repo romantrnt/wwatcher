@@ -1,0 +1,46 @@
+{
+  "name": "smotrelka-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Smotrelka watch-together desktop client",
+  "author": "Smotrelka contributors",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:linux": "electron-builder --linux AppImage --x64",
+    "build:win": "electron-builder --win portable --x64",
+    "test": "node --test policy.test.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "dev.smotrelka.app",
+    "productName": "Smotrelka",
+    "directories": {
+      "output": "../../dist/native"
+    },
+    "files": [
+      "main.cjs",
+      "setup.html",
+      "package.json",
+      "policy.cjs"
+    ],
+    "linux": {
+      "category": "AudioVideo",
+      "target": [
+        "AppImage"
+      ],
+      "icon": "icons/icon.png"
+    },
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "signAndEditExecutable": false,
+      "icon": "icons/icon.ico"
+    },
+    "artifactName": "Smotrelka-${version}-${os}-${arch}.${ext}"
+  }
+}
