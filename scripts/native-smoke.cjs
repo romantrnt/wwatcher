@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+// Exercise the shipped Linux entry point with a disposable loopback fixture.
+const {spawn} = require('node:child_process');
+const {createServer} = require('node:http');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const delay = ms => new Promise(r => setTimeout(r, ms));
+const artifact = process.argv[2];
+if (!artifact) throw Error('Usage: node scripts/native-smoke.cjs /absolute/path/to/wwatcher.AppImage [evidence-dir]');
+const output = path.resolve(process.argv[3] || 'dist/native/verification');
+async function until(fn) {
+  const deadline = Date.now() + 30000;
+  while (Date.now() < deadline) { try { const value = await fn(); if(value) return value; } catch {} await delay(200); }
+  throw Error('Timed out waiting for native client');
+}
+(async () => {
+  await fs.mkdir(output, {recursive:true});
+  const profile = await fs.mkdtemp(path.join(os.tmpdir(),'wwatcher-smoke-'));
+  const smokeTitle = `wwatcher smoke room ${Date.now()}`;
+  const server = createServer((req,res) => { res.setHeader('Content-Type','text/html'); res.end(`<!doctype html><title>${smokeTitle}</title><h1>Connected to the test room</h1>`); });
+  await new Promise(r => server.listen(0,'127.0.0.1',r));
+  const live = process.env.WWATCHER_SMOKE_URL;
+  const url = live || `http://127.0.0.1:${server.address().port}/room/native-smoke`;
+  const child = spawn(path.resolve(artifact), ['--appimage-extract-and-run',`--user-data-dir=${profile}`,'--remote-debugging-port=0'], {env:{...process.env, WWATCHER_URL:''},detached:true,stdio:['ignore','pipe','pipe']});
+  let log = '';
+  for(const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{log+=chunk;});
+  let ws;
+  try {
+    const port = await until(() => /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/.exec(log)?.[1]);
+    const target = await until(async()=> (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t=>t.type==='page'));
+    ws = new WebSocket(target.webSocketDebuggerUrl);
+    await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject;});
+    let id=0;const pending=new Map();
+    ws.onmessage=e=>{const r=JSON.parse(e.data);if(r.id){const p=pending.get(r.id);pending.delete(r.id);clearTimeout(p.timer);r.error?p.reject(Error(JSON.stringify(r.error))):p.resolve(r.result);}};
+    const call=(method,params={})=>new Promise((resolve,reject)=>{const n=++id;const timer=setTimeout(()=>{pending.delete(n);reject(Error(`CDP timeout: ${method}`));},5000);pending.set(n,{resolve,reject,timer});ws.send(JSON.stringify({id:n,method,params}));});
+    const evaluate=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true})).result.value;
+    await until(()=>evaluate("document.title === 'wwatcher' && !!document.querySelector('form')"));
+    assert.equal(await evaluate("typeof require + '/' + typeof process"),'undefined/undefined');
+    const screenshot=await call('Page.captureScreenshot',{format:'png'});
+    await fs.writeFile(path.join(output,'linux-setup.png'),Buffer.from(screenshot.data,'base64'));
+    await evaluate("document.querySelector('input').value='http://example.com'; document.querySelector('form').requestSubmit()");
+    await until(()=>evaluate("document.querySelector('#error')?.textContent.includes('HTTPS')"));
+    await evaluate(`document.querySelector('input').value=${JSON.stringify(url)}; document.querySelector('form').requestSubmit()`);
+    await until(()=>evaluate(live ? `location.href === ${JSON.stringify(url)} && !document.querySelector('input[aria-label=\"Адрес сервера\"]')` : `document.title === ${JSON.stringify(smokeTitle)}`));
+    assert.equal(await evaluate('location.href'),url);
+    assert.equal(await evaluate("typeof require + '/' + typeof process"),'undefined/undefined');
+    assert.equal(JSON.parse(await fs.readFile(path.join(profile,'server.json'),'utf8')).url,url);
+    const roomShot=await call('Page.captureScreenshot',{format:'png'});
+    await fs.writeFile(path.join(output,'linux-room.png'),Buffer.from(roomShot.data,'base64'));
+    await fs.writeFile(path.join(output,'linux-smoke.json'),JSON.stringify({artifact:path.basename(artifact),time:new Date().toISOString(),checks:['AppImage entry point launches with sandbox','setup screen renders','public HTTP URL rejected','loopback room form submission navigates','URL saved in disposable profile','remote page has no Node globals'],limits:[live ? 'local running backend only; no public HTTPS, playback or microphone test' : 'loopback fixture only; no public backend, playback or microphone test','not Android or Windows runtime verification','native keyboard shortcut not verified by this CDP smoke']},null,2)+'\n');
+    console.log('PASS: AppImage launch, setup, validation, room navigation, persistence, Node isolation.');
+  } finally {
+    ws?.close(); try{process.kill(-child.pid,'SIGTERM');}catch{} server.close(); server.closeAllConnections();
+    await fs.writeFile(path.join(output,'linux-launch.log'),log);
+    await fs.rm(profile,{recursive:true,force:true});
+  }
+})().catch(e=>{console.error(e);process.exitCode=1;});

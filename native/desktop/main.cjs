@@ -24,10 +24,10 @@ app.whenReady().then(() => {
   win.webContents.on('before-input-event', (event, input) => { if (input.type === 'keyDown' && input.control && input.shift && input.key.toLowerCase() === 's') { event.preventDefault(); setup(); } });
   // Setup form uses a narrowly scoped custom navigation, not an IPC bridge.
   win.webContents.on('will-navigate', (event, url) => {
-    if (url.startsWith('smotrelka-config:') && win.webContents.getURL().startsWith('file:')) {
+    if (url.startsWith('wwatcher-config:') && win.webContents.getURL().startsWith('file:')) {
       event.preventDefault(); const chosen=validUrl(new URL(url).searchParams.get('url')); if (chosen) { fs.mkdirSync(app.getPath('userData'), {recursive:true}); fs.writeFileSync(configPath(), JSON.stringify({url:chosen}), {mode:0o600}); connect(chosen); }
     }
   });
-  const initial = validUrl(process.env.SMOTRELKA_URL || '') || loadConfig(); initial ? connect(initial) : setup();
+  const initial = validUrl(process.env.WWATCHER_URL || '') || loadConfig(); initial ? connect(initial) : setup();
 });
 app.on('window-all-closed', () => app.quit());

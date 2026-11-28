@@ -1,9 +1,9 @@
 {
-  "name": "smotrelka-desktop",
+  "name": "wwatcher-desktop",
   "version": "0.1.0",
   "private": true,
-  "description": "Smotrelka watch-together desktop client",
-  "author": "Smotrelka contributors",
+  "description": "wwatcher watch-together desktop client",
+  "author": "wwatcher contributors",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
@@ -16,8 +16,8 @@
     "electron-builder": "26.18.0"
   },
   "build": {
-    "appId": "dev.smotrelka.app",
-    "productName": "Smotrelka",
+    "appId": "com.wwatcher.app",
+    "productName": "wwatcher",
     "directories": {
       "output": "../../dist/native"
     },
@@ -38,9 +38,9 @@
       "target": [
         "portable"
       ],
-      "signAndEditExecutable": false,
-      "icon": "icons/icon.ico"
+      "icon": "icons/icon.ico",
+      "signExecutable": false
     },
-    "artifactName": "Smotrelka-${version}-${os}-${arch}.${ext}"
+    "artifactName": "wwatcher-${version}-${os}-${arch}.${ext}"
   }
 }

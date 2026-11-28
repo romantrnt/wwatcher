@@ -22,14 +22,20 @@ jobs:
           cache-dependency-path: native/desktop/package-lock.json
       - run: npm ci --no-audit --no-fund
         working-directory: native/desktop
+      - run: npm test
+        working-directory: native/desktop
+      - run: node --check native/desktop/main.cjs
       - run: npm run ${{ matrix.command }}
         working-directory: native/desktop
+      - run: node scripts/native-checksums.cjs
       - uses: actions/upload-artifact@v4
         with:
-          name: smotrelka-${{ matrix.os }}
+          name: wwatcher-${{ matrix.os }}
           path: |
             dist/native/*.AppImage
             dist/native/*.exe
+            dist/native/SHA256SUMS
+            dist/native/artifacts.json
           if-no-files-found: error
   android:
     runs-on: ubuntu-latest
@@ -45,8 +51,12 @@ jobs:
           gradle-version: '8.11.1'
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - run: scripts/native-build.sh android
+      - run: scripts/native-build.sh android-release-unsigned
       - uses: actions/upload-artifact@v4
         with:
-          name: smotrelka-android-debug
-          path: dist/native/*.apk
+          name: wwatcher-android
+          path: |
+            dist/native/*.apk
+            dist/native/SHA256SUMS
+            dist/native/artifacts.json
           if-no-files-found: error

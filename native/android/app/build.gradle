@@ -1,8 +1,29 @@
 plugins { id 'com.android.application' }
+// Only paths travel through the environment. Passwords stay in owner-readable files.
+def releaseKeystore = System.getenv('WWATCHER_ANDROID_KEYSTORE')
+def releasePasswordFile = System.getenv('WWATCHER_ANDROID_PASSWORD_FILE')
+def releaseKeyPasswordFile = System.getenv('WWATCHER_ANDROID_KEY_PASSWORD_FILE') ?: releasePasswordFile
+def hasReleaseSigning = releaseKeystore && releasePasswordFile
 android {
- namespace 'dev.smotrelka.app'
+ namespace 'com.wwatcher.app'
  compileSdk 35
- defaultConfig { applicationId 'dev.smotrelka.app'; minSdk 26; targetSdk 35; versionCode 1; versionName '0.1.0' }
- buildTypes { release { minifyEnabled false } }
+ defaultConfig { applicationId 'com.wwatcher.app'; minSdk 26; targetSdk 35; versionCode 1; versionName '0.1.0' }
+ signingConfigs {
+  if (hasReleaseSigning) {
+   release {
+    storeFile file(releaseKeystore)
+    storePassword new File(releasePasswordFile).text.trim()
+    keyAlias System.getenv('WWATCHER_ANDROID_KEY_ALIAS') ?: 'wwatcher'
+    keyPassword new File(releaseKeyPasswordFile).text.trim()
+   }
+  }
+ }
+ buildTypes {
+  release {
+   debuggable false
+   minifyEnabled false
+   if (hasReleaseSigning) signingConfig signingConfigs.release
+  }
+ }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

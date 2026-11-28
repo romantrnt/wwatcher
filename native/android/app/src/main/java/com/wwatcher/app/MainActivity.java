@@ -1,4 +1,4 @@
-package dev.smotrelka.app;
+package com.wwatcher.app;
 
 import android.Manifest;
 import android.app.Activity;
@@ -19,11 +19,12 @@ public class MainActivity extends Activity {
  private PermissionRequest pendingMic;
  private View fullscreen;
  private WebChromeClient.CustomViewCallback fullscreenCallback;
- private final String PREF = "smotrelka";
+ private final String PREF = "wwatcher";
  private String validate(String value) {
   try { Uri u=Uri.parse(value.trim()); if (!"https".equals(u.getScheme()) || u.getHost()==null || u.getUserInfo()!=null) return null; return u.toString(); } catch(Exception e) { return null; }
  }
- private boolean ownOrigin(Uri u) { Uri base=Uri.parse(server); return "https".equals(u.getScheme()) && base.getHost()!=null && base.getHost().equals(u.getHost()) && base.getPort()==u.getPort(); }
+ private int port(Uri u) { return u.getPort()==-1 ? 443 : u.getPort(); }
+ private boolean ownOrigin(Uri u) { Uri base=Uri.parse(server); return "https".equals(u.getScheme()) && base.getHost()!=null && base.getHost().equalsIgnoreCase(u.getHost()) && port(base)==port(u); }
  @Override public void onCreate(Bundle state) {
   super.onCreate(state);
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -59,9 +60,9 @@ public class MainActivity extends Activity {
  private void closeFullscreen() { if(fullscreen!=null){((android.widget.FrameLayout)getWindow().getDecorView()).removeView(fullscreen);fullscreen=null;web.setVisibility(View.VISIBLE); if(fullscreenCallback!=null)fullscreenCallback.onCustomViewHidden();fullscreenCallback=null;} }
  private void setup() {
   LinearLayout layout=new LinearLayout(this);layout.setOrientation(LinearLayout.VERTICAL);layout.setPadding(32,48,32,32);
-  TextView label=new TextView(this);label.setText("смотрелка\n\nАдрес вашего HTTPS-сервера или комнаты");label.setTextSize(22);layout.addView(label);
-  EditText input=new EditText(this);input.setSingleLine();input.setInputType(17);input.setHint("https://смотрелка.example");input.setText(server);layout.addView(input);
-  AlertDialog dialog=new AlertDialog.Builder(this).setView(layout).setPositiveButton("подключиться",null).setCancelable(false).create();
+  TextView label=new TextView(this);label.setText("wwatcher\n\nАдрес вашего HTTPS-сервера или комнаты");label.setTextSize(22);layout.addView(label);
+  EditText input=new EditText(this);input.setSingleLine();input.setInputType(17);input.setHint("Вставьте HTTPS-адрес");input.setText(server);layout.addView(input);
+  AlertDialog dialog=new AlertDialog.Builder(this).setView(layout).setPositiveButton("подключиться",null).setNegativeButton("Отмена",(d,w)->{if(validate(server)==null)finish();}).setCancelable(false).create();
   dialog.setOnShowListener(d->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{String url=validate(input.getText().toString());if(url==null){input.setError("Нужен HTTPS-адрес");return;}server=url;getSharedPreferences(PREF,MODE_PRIVATE).edit().putString("server",url).apply();web.loadUrl(url);dialog.dismiss();}));dialog.show();
  }
  @Override public boolean onCreateOptionsMenu(Menu menu) { menu.add("Сменить сервер");return true; }
