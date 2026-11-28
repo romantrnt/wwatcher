@@ -21,6 +21,7 @@ const english = {
   'вставь ссылку на ролик':'paste a video link', 'MP4, WebM или HLS':'MP4, WebM or HLS',
   'ссылка на видео': 'video link', 'создать комнату': 'create room',
   'настройки': 'settings', 'язык': 'language', 'тема': 'theme', 'системная': 'system', 'тёмная': 'dark', 'светлая': 'light',
+  'громкость собеседника':'participant volume', 'заглушить собеседника':'mute participant', 'вернуть голос':'unmute',
   'имя в комнате':'display name', 'зритель':'viewer', 'участники':'people', 'ведущий':'host',
   'только ведущий управляет видео':'only the host controls video', 'Плеером управляет ведущий.':'Only the host controls video.',
   'автоматически включать следующее':'automatically play next',
@@ -85,8 +86,8 @@ export function initSettings(onChange) {
     ['.intro h1'], ['.intro > p'], ['#start label'], ['#start button'], ['#settingsButton'], ['#invite'],
     ['#unlock'], ['#pickSource'], ['#retryVideo'], ['#openOriginal'], ['#nativeShare'], ['#cinema','aria-label'], ['#cinema','title'], ['#resync','aria-label'], ['#resync','title'], ['#sourceForm label'], ['#sourceForm button[name=open]'], ['#sourceForm button[name=queue]'], ['#queueTitle'], ['#watchTitle'], ['#queueNext'], ['#queueEmpty'], ['#autoplayLabel span'],
     ['#roomPeopleTitle'], ['#hostModeLabel span'], ['label[for=nickname]'], ['#nickname','placeholder'], ['aside h2'], ['#chat label'], ['#chat button'],
-    ['#share h2'], ['#copy'], ['#settingsTitle'], ['label[for=language]'], ['label[for=theme]'],
-    ['label[for=volume]'], ['label[for=voiceVolume]'], ['#theme option[value=system]'], ['#theme option[value=dark]'], ['#theme option[value=light]'],
+    ['#share h2'], ['#copy'], ['#settingsTitle'], ['#languageLabel'], ['#themeLabel'],
+    ['label[for=volume]'], ['label[for=voiceVolume]'], ['#theme button[value=system]'], ['#theme button[value=dark]'], ['#theme button[value=light]'],
     ['#releaseLink'], ['#toggle','title'], ['#seek','aria-label'], ['#mute','title'], ['#fullscreen','title'],
     ['#fullscreen','aria-label'], ['#messages','aria-label'], ['#message','placeholder'], ['#chat button','aria-label'],
     ['#share button[aria-label]','aria-label'], ['#settings button[aria-label]','aria-label'], ['#inviteLink','aria-label'],
@@ -105,8 +106,7 @@ export function initSettings(onChange) {
         const [one, two] = text.split('\n'); node.replaceChildren(one, document.createElement('br'), two);
       } else node.textContent = text;
     }
-    $('language').value = value.language;
-    $('theme').value = value.theme;
+    for(const group of ['language','theme'])for(const button of $(group).querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value===value[group]));
     $('volume').value = value.volume;
     if(document.activeElement!==$('nickname')) $('nickname').value = value.nickname;
     $('volumeValue').value = value.volume + '%';
@@ -120,8 +120,10 @@ export function initSettings(onChange) {
     onChange(value);
   }
   $('settingsButton').addEventListener('click', () => $('settings').showModal());
-  $('language').addEventListener('change', e => set({language:e.target.value}));
-  $('theme').addEventListener('change', e => set({theme:e.target.value}));
+  for(const group of ['language','theme']) $(group).addEventListener('click', e => {
+    const button=e.target.closest('button');
+    if(button)set({[group]:button.value});
+  });
   $('voiceVolume').addEventListener('input', e => set({voiceVolume:Number(e.target.value)}));
   $('volume').addEventListener('input', e => set({volume:Number(e.target.value)}));
   media.addEventListener?.('change', () => { if (value.theme === 'system') render(); });

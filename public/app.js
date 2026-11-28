@@ -1,7 +1,8 @@
+import { normalizePeerMix } from './voice-mix.js';
 import { resolveSource, createPlayer } from './sources.js';
 import { roomPosition, correction } from './sync.js';
-import { createVoice } from './voice.js?v=cinema-2';
-import { initSettings } from './settings.js?v=cinema-2';
+import { createVoice } from './voice.js?v=studio-1';
+import { initSettings } from './settings.js?v=studio-1';
 import { initSourcePicker } from './source-picker.js?v=pixel-1';
 const $ = id => document.getElementById(id);
 const roomId = location.pathname.match(/^\/(?:room|r)\/([A-Za-z0-9_-]+)\/?$/)?.[1];
@@ -86,13 +87,56 @@ function setPresence(p){
   participants=p; label('presence',p.length+' в комнате');
   voice.setPeers(localId,p.map(x=>x.id));renderPeople();
 }
+let peopleDrawKey='';
+const mixKey='wwatcher-mix:'+roomId;
+const peerMix=new Map();
+if(roomId)try {
+  const saved=JSON.parse(get(mixKey));
+  if(Array.isArray(saved))for(const entry of saved.slice(0,64)){
+    if(!Array.isArray(entry)||typeof entry[0]!=='string') continue;
+    const [id, mix]=entry;
+    peerMix.set(id,normalizePeerMix(mix));voice.setPeerMix(id,mix);
+  }
+} catch {}
+function setMix(id, value){
+  const next=normalizePeerMix(value);
+  peerMix.delete(id);peerMix.set(id,next);
+  if(peerMix.size>64)peerMix.delete(peerMix.keys().next().value);
+  put(mixKey,JSON.stringify([...peerMix]));voice.setPeerMix(id,next);
+}
 function renderPeople(){
   $('hostModeLabel').hidden=!hostId || localId!==hostId;
   $('hostOnly').checked=Boolean(state?.hostOnly);
+  const key=JSON.stringify([localId,hostId,settings.value.language,participants]);
+  if(key===peopleDrawKey)return;
+  peopleDrawKey=key;
+  $('roomPeopleCount').textContent=participants.length||'';
   const rows=participants.map(person=>{
-    const row=document.createElement('li');
-    const name=person.id===localId ? tr('ты') : tr(person.name||'зритель');
-    row.textContent=name+(person.id===hostId?' · '+tr('ведущий'):'');
+    const row=document.createElement('li'), info=document.createElement('div'), name=document.createElement('strong');
+    const self=person.id===localId;
+    const displayName=self ? tr('ты') : person.name||tr('зритель');
+    row.className='person';info.className='person-info';name.textContent=displayName;
+    info.append(name);
+    if(person.id===hostId){const role=document.createElement('small');role.textContent=tr('ведущий');info.append(role);}
+    row.append(info);
+    if(!self){
+      let mix=normalizePeerMix(peerMix.get(person.id));
+      const control=document.createElement('div'), slider=document.createElement('input'), readout=document.createElement('span'), mute=document.createElement('button');
+      control.className='peer-mix'; slider.type='range'; slider.min='0';slider.max='100';slider.value=Math.round(mix.gain*100);
+      slider.setAttribute('aria-label',tr('громкость собеседника')+': '+displayName);
+      readout.className='peer-level';readout.setAttribute('aria-hidden','true');
+      mute.type='button';mute.className='peer-mute';
+      mute.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="sound-on" d="M15 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="sound-off" d="m16 10 4 4m0-4-4 4"/></svg>';
+      function draw(){
+        readout.textContent=slider.value+'%';
+        mute.setAttribute('aria-pressed',String(mix.muted));
+        mute.setAttribute('aria-label',tr('заглушить собеседника')+': '+displayName);
+        mute.title=tr(mix.muted?'вернуть голос':'заглушить собеседника');
+      }
+      slider.addEventListener('input',()=>{mix={...mix,gain:Number(slider.value)/100};setMix(person.id,mix);draw();});
+      mute.addEventListener('click',()=>{mix={...mix,muted:!mix.muted};setMix(person.id,mix);draw();});
+      draw();control.append(slider,readout,mute);row.append(control);
+    }
     return row;
   });
   $('peopleList').replaceChildren(...rows);

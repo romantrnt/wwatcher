@@ -92,9 +92,28 @@ try{
       && stats.some(s=>s.type==='outbound-rtp'&&s.kind==='audio'&&s.packetsSent>3);
   },null,{timeout:15000});
   await Promise.all([a,b].map(voiceFlow));
+  await b.locator('#roomPeople summary').click();
+  const mix=b.locator('#peopleList .peer-mix');
+  await mix.locator('input').evaluate(el=>{el.value=45;el.dispatchEvent(new Event('input',{bubbles:true}));});
+  assert.equal(await b.locator('audio').evaluate(el=>el.volume),.45);
+  assert.equal(await a.locator('audio').evaluate(el=>el.volume),1);
+  await mix.locator('button').click();
+  assert.equal(await b.locator('audio').evaluate(el=>el.muted),true);
+  assert.equal(await a.locator('audio').evaluate(el=>el.muted),false);
+  await b.locator('#roomPeople summary').click();
   await b.evaluate(()=>window.testRoomSockets.at(-1).close());
   await b.waitForFunction(()=>window.testRoomSockets.length>1&&window.testRoomSockets.at(-1).readyState===WebSocket.OPEN);
   await Promise.all([a,b].map(voiceFlow));
+  assert.equal(await b.locator('audio').evaluate(el=>el.volume),.45);
+  assert.equal(await b.locator('audio').evaluate(el=>el.muted),true);
+  // A newly joined third peer uses unity gain; B's chosen mute remains specific to A.
+  const third=await browser.newContext();
+  const c=await third.newPage();
+  await c.goto(a.url());
+  await b.waitForFunction(()=>document.querySelectorAll('audio').length===2);
+  assert.deepEqual(await b.locator('audio').evaluateAll(nodes=>nodes.map(v=>[v.volume,v.muted]).sort((a,b)=>a[0]-b[0])),[[.45,true],[1,false]]);
+  await third.close();
+  await b.waitForFunction(()=>document.querySelectorAll('audio').length===1);
   await b.locator('#voice').click();
   await a.locator('#sourceUrl').fill('http://media.example:'+mediaPort+'/vod.m3u8');
   await a.locator('#sourceForm button[name=open]').click();
@@ -120,12 +139,13 @@ try{
   await a.locator('#hostOnly').uncheck();
   await b.waitForFunction(()=>!document.querySelector('#toggle').disabled);
   await b.locator('#settingsButton').click();
-  await b.locator('#language').selectOption('en');
+  await b.locator('#language button[value=en]').click();
+  assert.equal(await b.locator('#language button[value=en]').getAttribute('aria-pressed'),'true');
   assert.equal(await b.locator('html').getAttribute('lang'),'en');
   assert.equal(await b.locator('#settingsTitle').textContent(),'settings');
   assert.equal(await b.locator('#sourceForm [data-source=direct]').textContent(),'Direct link');
   assert.equal(await b.locator('#voice').textContent(),'mic off');
-  await b.locator('#theme').selectOption('light');
+  await b.locator('#theme button[value=light]').click();
   assert.equal(await b.locator('html').getAttribute('data-theme'),'light');
   assert.equal(await b.locator('.wordmark-on-light').isVisible(),true);
   await b.locator('.wordmark-on-light').evaluate(img=>img.decode());
@@ -146,8 +166,11 @@ try{
   assert.equal(await b.locator('html').getAttribute('data-theme'),'light');
   assert.equal(await b.locator('#volume').inputValue(),'37');
   assert.equal(await b.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await b.locator('#roomPeople summary').click();
+  assert.equal(await b.locator('#peopleList .peer-mix input').inputValue(),'45');
+  assert.equal(await b.locator('#peopleList .peer-mute').getAttribute('aria-pressed'),'true');
   assert.deepEqual(errors,[]);
-  console.log('OK: 2 Chromium contexts; create/invite, late join, play/pause, seek, reload, chat, mobile width, two-way test-mic RTP and voice reconnect, HLS source switch, local mute and persisted language/theme/volume.');
+  console.log('OK: 2 Chromium contexts; create/invite, late join, play/pause, seek, reload, chat, mobile width, two-way test-mic RTP, independent peer mixing with third peer, and voice reconnect, HLS source switch, local mute and persisted language/theme/volume.');
 } finally {
   await browser.close();
   await new Promise(r=>{media.close(r);media.closeAllConnections();});

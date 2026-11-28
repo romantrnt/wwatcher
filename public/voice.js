@@ -1,6 +1,11 @@
+import { clampGain, normalizePeerMix, effectiveGain } from './voice-mix.js';
 export function createVoice(send,status){
   let stream=null, localId=null, online=new Set(), asking=false, pending=new Set();
-  const peers=new Map();
+  const peers=new Map(), levels=new Map();
+  function applyMix(id){
+    const audio=peers.get(id)?.audio; if(!audio)return;
+    const mix=levels.get(id); audio.volume=effectiveGain(volume,mix); audio.muted=mix?.muted===true;
+  }
   const stun={urls:'stun:stun.l.google.com:19302'};
   let turn, volume = 1;
   const configuration=()=>({iceServers:turn?[stun,turn]:[stun]});
@@ -17,10 +22,10 @@ export function createVoice(send,status){
     if(peers.has(id))return peers.get(id);
     const pc=new RTCPeerConnection(configuration());
     const audio=document.createElement('audio');
-    audio.volume=volume; audio.autoplay=true; audio.playsInline=true; audio.hidden=true; document.body.append(audio);
+    audio.autoplay=true; audio.playsInline=true; audio.hidden=true; document.body.append(audio);
     const tx=pc.addTransceiver('audio',{direction:'sendrecv'});
     const p={pc,audio,tx,making:false,ignore:false,queue:[],polite:String(localId)>String(id)};
-    peers.set(id,p);
+    peers.set(id,p);applyMix(id);
     if(stream)void tx.sender.replaceTrack(stream.getAudioTracks()[0]).catch(()=>{});
     pc.ontrack=e=>{audio.srcObject=e.streams[0]||new MediaStream([e.track]);void audio.play().catch(()=>{
       status('нажми на экран, чтобы услышать собеседника',!!stream);
@@ -51,8 +56,12 @@ export function createVoice(send,status){
       for(const {pc} of peers.values())try{pc.setConfiguration(configuration());}catch{}
     },
     setVolume(level){
-      volume=Math.max(0,Math.min(1,level));
-      for(const {audio} of peers.values())audio.volume=volume;
+      volume=clampGain(level);
+      for(const id of peers.keys())applyMix(id);
+    },
+    setPeerMix(id,mix){
+      levels.set(id,normalizePeerMix(mix));
+      applyMix(id);
     },
     setPeers(id,ids){
       localId=id; online=new Set(ids);

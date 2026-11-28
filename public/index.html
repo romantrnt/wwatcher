@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141414"><meta name="description" content="Смотреть видео вместе по одной ссылке.">
-<title>wwatcher</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=cinema-2">
-<script src="/vendor/hls.js" defer></script><script src="/app.js?v=cinema-2" type="module"></script>
+<title>wwatcher</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=studio-1">
+<script src="/vendor/hls.js" defer></script><script src="/app.js?v=studio-1" type="module"></script>
 </head>
 <body>
 <header><a class="brand" href="/"><img class="wordmark-on-dark" src="/wordmark-dark.svg" alt="wwatcher"><img class="wordmark-on-light" src="/wordmark-light.svg" alt="wwatcher"></a><div class="header-tools"><div id="headerActions" hidden><span id="presence" role="status">подключение…</span><button id="invite" type="button">пригласить</button></div><button id="settingsButton" type="button" aria-haspopup="dialog">настройки</button></div></header>
@@ -18,15 +18,21 @@
 <p id="homeError" class="error" role="alert" hidden></p>
 </div>
 <div class="projection" aria-hidden="true">
-  <svg viewBox="0 0 360 250" shape-rendering="crispEdges">
-    <path class="projection-back" d="M40 26h221v9h12v151h-12v9H40v-9H28V35h12z"/>
-    <path class="projection-front" d="M94 51h214v11h12v144h-12v11H94v-11H82V62h12z"/>
-    <path class="projection-screen" d="M106 74h190v112H106z"/>
-    <path class="projection-play" d="M177 102h12v8h12v8h12v8h12v8h-12v8h-12v8h-12v8h-12z"/>
-    <path class="projection-floor" d="M113 194h40v5h-40zm47 0h11v5h-11zm106 0h22v5h-22z"/>
-    <path class="projection-pixel p1" d="M25 204h7v7h-7zM45 218h11v11H45zM50 190h4v4h-4z"/>
-    <path class="projection-pixel p2" d="M302 23h7v7h-7zM321 36h12v12h-12zM340 18h4v4h-4z"/>
-    <path class="projection-pixel p3" d="M302 226h7v7h-7zM330 200h9v9h-9z"/>
+  <svg class="projection-art" viewBox="0 0 440 312" aria-hidden="true">
+    <defs>
+      <pattern id="inkDots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.45" fill="white"/></pattern>
+      <radialGradient id="lamp"><stop stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient>
+      <mask id="stipple"><rect width="440" height="312" fill="url(#inkDots)"/></mask>
+      <mask id="lampFade"><ellipse cx="203" cy="140" rx="193" ry="133" fill="url(#lamp)"/></mask>
+    </defs>
+    <g class="projection-grain" mask="url(#stipple)"><ellipse cx="203" cy="140" rx="195" ry="134" fill="currentColor" mask="url(#lampFade)"/></g>
+    <g class="screen-art">
+      <path class="projection-screen" d="M82 55h276v148H82z"/><path d="M82 55h276v148H82z" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path class="projection-play" d="M211 105h9v7h9v7h9v7h9v7h-9v7h-9v7h-9v7h-9z"/>
+      <path d="M79 213h282M174 229h92" fill="none" stroke="currentColor" opacity=".4" stroke-width="2"/>
+    </g>
+    <g class="seat-art"><path d="M105 266v-20h9v-12h28v12h9v20h8v14h-62v-14zm184 0v-20h9v-12h28v12h9v20h8v14h-62v-14z"/><path d="M122 250h12v4h-12zm184 0h12v4h-12z" fill="var(--bg)"/></g>
+    <path d="M46 99h5v5h-5zm341 34h8v8h-8zM374 59h4v4h-4zM66 239h6v6h-6z" fill="currentColor"/>
   </svg>
   <div class="projection-film" aria-hidden="true"></div>
 </div>
@@ -55,7 +61,7 @@
 <p id="voiceStatus" aria-live="polite" hidden></p>
 <ol id="messages" aria-live="polite" aria-label="Сообщения"></ol>
 <form id="chat"><label class="sr-only" for="message">сообщение</label><div class="input-action"><input id="message" placeholder="сообщение" maxlength="500" autocomplete="off" required><button aria-label="Отправить сообщение">отпр.</button></div></form>
-<details id="roomPeople"><summary id="roomPeopleTitle">участники</summary><ol id="peopleList"></ol><label id="hostModeLabel" hidden><input id="hostOnly" type="checkbox"> <span>только ведущий управляет видео</span></label></details>
+<details id="roomPeople"><summary><span id="roomPeopleTitle">участники</span><span id="roomPeopleCount"></span></summary><ol id="peopleList"></ol><label id="hostModeLabel" hidden><input id="hostOnly" type="checkbox"> <span>только ведущий управляет видео</span></label></details>
 </aside>
 <div class="source-workbench">
 <form id="sourceForm"><label for="sourceUrl">сменить видео</label><div class="input-action"><input id="sourceUrl" type="url" placeholder="https://…" autocomplete="off" required><button class="primary" type="submit" name="open">открыть</button><button type="submit" name="queue">в очередь</button></div></form>
@@ -67,8 +73,8 @@
 <dialog id="share"><form method="dialog"><div class="aside-top"><h2>ссылка на комнату</h2><button aria-label="Закрыть">×</button></div></form><div class="input-action"><input id="inviteLink" readonly aria-label="Ссылка на комнату"><button id="copy" class="primary" type="button">копировать</button></div><button id="nativeShare" type="button" hidden>поделиться</button><small id="copyResult" aria-live="polite"></small></dialog>
 <dialog id="settings" aria-labelledby="settingsTitle">
 <form method="dialog" class="aside-top"><h2 id="settingsTitle">настройки</h2><button aria-label="Закрыть">×</button></form>
-<div class="settings-row"><label for="language">язык</label><select id="language"><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select></div>
-<div class="settings-row"><label for="theme">тема</label><select id="theme"><option value="system">системная</option><option value="dark">тёмная</option><option value="light">светлая</option></select></div>
+<div class="settings-row"><span id="languageLabel">язык</span><div class="choice-bar" role="group" aria-labelledby="languageLabel" id="language"><button type="button" value="ru" lang="ru">Русский</button><button type="button" value="en" lang="en">English</button></div></div>
+<div class="settings-row"><span id="themeLabel">тема</span><div class="choice-bar" role="group" aria-labelledby="themeLabel" id="theme"><button type="button" value="system">системная</button><button type="button" value="dark">тёмная</button><button type="button" value="light">светлая</button></div></div>
 <div class="settings-row"><label for="volume">громкость видео</label><div class="volume-field"><input id="volume" type="range" min="0" max="100" value="100"><output for="volume" id="volumeValue">100%</output></div></div>
 <div class="settings-row"><label for="voiceVolume">громкость голоса</label><div class="volume-field"><input id="voiceVolume" type="range" min="0" max="100" value="100"><output for="voiceVolume" id="voiceVolumeValue">100%</output></div></div>
 <div class="settings-row"><label for="nickname">имя в комнате</label><input id="nickname" maxlength="32" autocomplete="off" placeholder="зритель"></div>
