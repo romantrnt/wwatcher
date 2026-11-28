@@ -159,4 +159,9 @@ dialog[open]:modal{animation:pop-in .18s var(--spring) both}
  #sourceForm .input-action{flex-wrap:wrap}
  #sourceForm .input-action input{flex:1 0 100%}
 }
+@media(max-width:460px){
+ .room-tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+ .room-tools button{grid-column:span 2;min-width:0;padding-inline:6px}
+ .room-tools :is(#voice,#chooseVideo){grid-column:span 3}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
