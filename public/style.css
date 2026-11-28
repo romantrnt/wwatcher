@@ -3,7 +3,7 @@
   --page:#222831; --body:#f3f4f5; --dim:#b6bec7; --key:#ffcf52; --keyInk:#221e15;
   --rule:#47515e; --layer:#2c343f; --field:#181e26; --raised:#35404b; --active:#4b412b;
   --error:#ffb7a8; --screen:#11161d; --seen:#1d252f;
-  --focus:#f4ce72; --spring:cubic-bezier(.19,1,.22,1);
+  --focus:#f4ce72; --ease-out-expo:cubic-bezier(.19,1,.22,1);
   font-family: "Manrope", "Inter", "Noto Sans", ui-sans-serif, system-ui, sans-serif;
 }
 :root[data-theme="light"] {
@@ -26,7 +26,7 @@ a{color:var(--body);text-underline-offset:4px}
 :root:not([lang=en]) .en,:root[lang=en] .ru{display:none}
 .sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 svg{height:19px;width:19px;display:inline-block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--rule);border-radius:8px;background:var(--layer);color:var(--body);min-height:44px;padding:0 13px;font-size:14px;font-weight:660;cursor:pointer;white-space:nowrap;transition:background 150ms,color 150ms,transform 180ms var(--spring)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--rule);border-radius:8px;background:var(--layer);color:var(--body);min-height:44px;padding:0 13px;font-size:14px;font-weight:660;cursor:pointer;white-space:nowrap;transition:background 150ms,color 150ms,transform 180ms var(--ease-out-expo)}
 button:not(:disabled):not([aria-disabled=true]):hover{background:var(--raised)}
 button:not(:disabled):not([aria-disabled=true]):active{transform:scale(.965)}
 button:is(:disabled,[aria-disabled=true]){cursor:default;opacity:.58}
@@ -109,7 +109,7 @@ main{max-width:1256px;margin:auto;padding:0 26px 35px}
 #playbackNote,#voiceStatus,.source-picker-hint,#queueEmpty,#copyResult{font-size:13px;color:var(--dim);margin-top:7px}
 dialog{color:var(--body);background:var(--layer);width:min(calc(100% - 24px),540px);max-width:none;max-height:calc(100dvh - 24px);border:1px solid var(--rule);border-radius:12px;padding:15px;overflow:auto}
 dialog::backdrop{background:#0007}
-dialog[open]:modal{animation:pop-in .18s var(--spring) both}
+dialog[open]:modal{animation:pop-in .18s var(--ease-out-expo) both}
 @keyframes pop-in{from{opacity:0;transform:translateY(6px) scale(.987)}}
 #roomDrawer{position:static;width:100%;margin:8px 0 0;max-height:42dvh}
 .dialog-head,.queue-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
@@ -124,7 +124,14 @@ dialog[open]:modal{animation:pop-in .18s var(--spring) both}
 #messages li{display:grid;grid-template-columns:minmax(60px,1fr) 4fr;gap:8px;padding:6px 0;overflow-wrap:anywhere;font-size:14px;border-bottom:1px solid var(--rule)}
 #messages strong{font-size:13px;color:var(--dim)}
 #peopleList li,#queueList li{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule);font-size:14px;overflow-wrap:anywhere}
-#peopleList input{max-width:110px}
+.person-info{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;min-width:0}
+.person-info small{color:var(--dim);font-size:11px}
+.peer-mix{display:flex;align-items:center;gap:6px;margin-left:auto}
+.peer-level{font-size:12px;color:var(--dim);min-width:4ch;font-variant-numeric:tabular-nums}
+.peer-mute{width:44px;padding:0}
+.peer-mute .sound-off,.peer-mute[aria-pressed=true] .sound-on{display:none}
+.peer-mute[aria-pressed=true] .sound-off{display:initial}
+#peopleList input[type=range]{width:90px}
 #queueList li span{min-width:0;flex:1 0 105px}
 #hostModeLabel,#autoplayLabel{display:flex;align-items:center;gap:7px;font-size:14px;min-height:44px}
 #sourceForm{display:grid;gap:7px}
@@ -160,6 +167,9 @@ dialog[open]:modal{animation:pop-in .18s var(--spring) both}
  #sourceForm .input-action input{flex:1 0 100%}
 }
 @media(max-width:460px){
+ .room-top,#headerActions{gap:8px}
+ #roomOnline{font-size:12px}
+ #panelTitle{font-size:20px}
  .room-tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
  .room-tools button{grid-column:span 2;min-width:0;padding-inline:6px}
  .room-tools :is(#voice,#chooseVideo){grid-column:span 3}
