@@ -9,30 +9,29 @@
 <body>
 <header>
  <a class="brand" href="/" aria-label="wwatcher"><span class="brand-sign" aria-hidden="true"><i></i><i></i></span><span>wwatcher</span></a>
- <div class="header-tools"><div id="headerActions" hidden><span id="nowSource" hidden></span><span id="presence" role="status">подключение…</span><button id="invite" type="button">пригласить</button></div><button id="settingsButton" type="button" aria-haspopup="dialog">настройки</button></div>
+ <div class="header-tools"><div id="headerActions" hidden><span id="nowSource" hidden></span><span id="presence" class="sr-only">подключение…</span><button id="invite" type="button">пригласить</button></div><button id="settingsButton" type="button" aria-haspopup="dialog">настройки</button></div>
 </header>
 <main>
 <section id="home" data-source="idle">
  <div class="admission">
-   <h1><span lang="ru" data-ui-lang="ru">Что смотрим?</span><span lang="en" data-ui-lang="en">What are we watching?</span></h1>
+   <div class="home-title"><h1><span lang="ru" data-ui-lang="ru">Что смотрим?</span><span lang="en" data-ui-lang="en">What are we watching?</span></h1><img class="stereo-grid" src="/stereo-dots.svg" alt="" width="80" height="50"></div>
    <form id="start" novalidate>
      <div class="admission-field">
        <label for="firstUrl">видео или приглашение</label>
-       <input id="firstUrl" type="text" inputmode="url" placeholder="вставь ссылку" autocomplete="off" spellcheck="false" aria-describedby="launcherHint">
-
+       <div class="link-launcher">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 6.6l2-2a3.6 3.6 0 1 1 5 5l-4.1 4.2a3.6 3.6 0 0 1-5.1 0m-.8 3.6-2 2a3.6 3.6 0 1 1-5-5l4.1-4.2a3.6 3.6 0 0 1 5.1 0"/></svg>
+        <input id="firstUrl" type="text" inputmode="url" placeholder="вставь ссылку" autocomplete="off" spellcheck="false" aria-describedby="launcherHint">
+        <button class="primary" type="submit" aria-label="Открыть ссылку" id="launch"><span>открыть</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+       </div>
      </div>
      <div class="admission-actions">
-       <button class="primary" type="submit" aria-label="Открыть ссылку" id="launch"><span>открыть</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+       <p id="launcherHint" aria-live="polite">YouTube · Rutube · VK Видео · файлы</p>
        <button type="submit" form="start" id="emptyRoom">пустая комната</button>
      </div>
    </form>
-   <p id="launcherHint" aria-live="polite">YouTube · Rutube · VK Видео · файлы</p>
    <p id="homeError" class="error" role="alert" hidden></p>
  </div>
- <aside class="stereo-panel">
-  <img class="stereo-grid" src="/stereo-dots.svg" alt="" width="320" height="202">
-  <p><span lang="ru" data-ui-lang="ru">Одно видео. Общая пауза.</span><span lang="en" data-ui-lang="en">One video. Shared controls.</span></p>
- </aside>
+
 </section>
 <section id="room" hidden>
  <div class="room-view"><div id="viewingSurface">
@@ -65,7 +64,6 @@
    <button id="voice" type="button" aria-pressed="false">микрофон выкл</button>
  </div></nav>
  <p id="voiceStatus" aria-live="polite" hidden></p>
- <div class="companion-rest"><img src="/stereo-dots.svg" alt="" width="138" height="87"><p><span lang="ru" data-ui-lang="ru">Открой чат, участников или очередь.</span><span lang="en" data-ui-lang="en">Open chat, people or the queue.</span></p></div>
 <dialog id="roomDrawer" aria-labelledby="drawerTitle">
  <form method="dialog" class="aside-top"><h2 id="drawerTitle">чат</h2><button aria-label="Закрыть">×</button></form>
  <section id="chatView" hidden><ol id="messages" aria-live="polite" aria-label="Сообщения"></ol><form id="chat" class="input-action"><label class="sr-only" for="message">сообщение</label><input id="message" placeholder="сообщение" maxlength="500" required autocomplete="off"><button aria-label="Отправить сообщение">отпр.</button></form></section>
