@@ -45,6 +45,7 @@ const english = {
   'играть':'play', 'пауза':'pause', 'Пауза':'Pause', 'Воспроизвести':'Play', 'Пробел':'Space',
   'Закрыть':'Close', 'Во весь экран':'Full screen', 'Позиция видео':'Video position',
   'Выключить звук видео':'Mute video', 'Включить звук видео':'Unmute video', 'Звук видео':'Video sound',
+  '+ видео':'+ video', 'видео в комнате':'room video', 'добавить':'add',
   'выбрать источник':'choose a source', 'добавь видео':'add a video', 'вставь ссылку под плеером':'paste a link below the player',
   'включить видео':'play video', 'видео на паузе':'video paused', 'браузер ждёт первого нажатия':'click to allow playback',
   'загружаем видео':'loading video', 'видео подгружается…':'buffering…', 'видео не открылось':'could not open video',
@@ -88,7 +89,7 @@ export function initSettings(onChange) {
   const media = matchMedia('(prefers-color-scheme: light)');
   const staticNodes = [
     ['.intro h1'], ['.foyer-mode','aria-label'], ['#homeCreate'], ['#homeJoin'], ['#start label'], ['#start button'], ['#joinRoom label'], ['#joinRoom button'], ['#settingsButton'], ['#invite'],
-    ['#unlock'], ['#pickSource'], ['#retryVideo'], ['#openOriginal'], ['#nativeShare'], ['#cinema','aria-label'], ['#cinema','title'], ['#resync','aria-label'], ['#resync','title'], ['#sourceForm label'], ['#sourceForm button[name=open]'], ['#sourceForm button[name=queue]'], ['#queueTitle'], ['#watchTitle'], ['#queueNext'], ['#queueEmpty'], ['#autoplayLabel span'],
+    ['#unlock'], ['#pickSource'], ['#retryVideo'], ['#openOriginal'], ['#nativeShare'], ['#cinema','aria-label'], ['#cinema','title'], ['#resync','aria-label'], ['#resync','title'], ['#sourceForm label'], ['#chooseVideo'], ['#sourceTitle'], ['#queueAddVideo'], ['#sourceDialog button[aria-label]','aria-label'], ['#sourceForm button[name=open]'], ['#sourceForm button[name=queue]'], ['#queueTitle'], ['#watchTitle'], ['#queueNext'], ['#queueEmpty'], ['#autoplayLabel span'],
     ['#roomPeopleTitle'], ['#showChat'], ['#showPeople span:first-child'], ['#showQueue'], ['.dock-views','aria-label'], ['#hostModeLabel span'], ['label[for=nickname]'], ['#nickname','placeholder'], ['#chat label'], ['#chat button'],
     ['#share h2'], ['#copy'], ['#settingsTitle'], ['#languageLabel'], ['#themeLabel'],
     ['label[for=volume]'], ['label[for=voiceVolume]'], ['#theme button[value=system]'], ['#theme button[value=dark]'], ['#theme button[value=light]'],

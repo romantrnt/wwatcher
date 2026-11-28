@@ -2,9 +2,9 @@ import { invitationPath } from './invite.js';
 import { normalizePeerMix } from './voice-mix.js';
 import { resolveSource, createPlayer } from './sources.js';
 import { roomPosition, correction } from './sync.js';
-import { createVoice } from './voice.js?v=foyer-1';
-import { initSettings } from './settings.js?v=foyer-1';
-import { initSourcePicker } from './source-picker.js?v=foyer-1';
+import { createVoice } from './voice.js?v=matinee-2';
+import { initSettings } from './settings.js?v=matinee-2';
+import { initSourcePicker } from './source-picker.js?v=matinee-2';
 const $ = id => document.getElementById(id);
 const roomId = location.pathname.match(/^\/(?:room|r)\/([A-Za-z0-9_-]+)\/?$/)?.[1];
 const tokenKey = id => 'room-member:' + id;
@@ -90,6 +90,8 @@ const canControl=()=>!state?.hostOnly || localId===hostId;
 function controls(){
   const enabled=Boolean(canControl() && playerReady && state?.source && ws?.readyState===WebSocket.OPEN);
   $('sourceForm').querySelectorAll('button').forEach(b=>{b.disabled=!canControl();});
+  $('chooseVideo').disabled=!canControl();
+  $('queueAddVideo').disabled=!canControl();
   const field=$('sourceUrl');
   if(field.disabled===canControl()){field.disabled=!canControl();renderRoomSource();}
   $('resync').disabled=!playerReady || !state?.source || ws?.readyState!==WebSocket.OPEN;
@@ -349,15 +351,22 @@ if(roomId){
     apply();
   },400);
 }
-$('pickSource').addEventListener('click',()=>{
-  const source=$('sourceUrl');
-  source.scrollIntoView({block:'center'});
-  source.focus({preventScroll:true});
-});
+function openSources(){
+  if(!canControl() || $('sourceDialog').open)return;
+  msg('sourceError');
+  $('sourceDialog').showModal();
+  $('sourceUrl').focus();
+  $('sourceUrl').select();
+}
+for(const item of ['pickSource','chooseVideo','queueAddVideo']) $(item).addEventListener('click',openSources);
 $('sourceForm').addEventListener('submit',e=>{
-  e.preventDefault();msg('roomError');
-  try{const type=e.submitter?.name==='queue'?'queue-add':'set-source';if(!send({type,source:checkedSource($('sourceUrl').value)}))throw new Error('Связь с комнатой потеряна.');}
-  catch(err){msg('roomError',err.message);}
+  e.preventDefault();msg('sourceError');msg('roomError');
+  try {
+    const type=e.submitter?.name==='queue'?'queue-add':'set-source';
+    if(!send({type,source:checkedSource($('sourceUrl').value)}))throw new Error('Связь с комнатой потеряна.');
+    $('sourceDialog').close();
+    if(type==='queue-add')showRoomPanel('showQueue');
+  }catch(err){msg('sourceError',err.message);}
 });
 $('toggle').addEventListener('click',()=>{
   if(!state||!playerReady)return;

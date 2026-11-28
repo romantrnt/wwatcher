@@ -120,6 +120,7 @@ try{
   await third.close();
   await b.waitForFunction(()=>document.querySelectorAll('audio').length===1);
   await b.locator('#voice').click();
+  await a.locator('#chooseVideo').click();
   await a.locator('#sourceUrl').fill('http://media.example:'+mediaPort+'/vod.m3u8');
   await a.locator('#sourceForm button[name=open]').click();
   for(const p of [a,b])await p.waitForFunction(()=>!document.querySelector('#toggle').disabled && document.querySelector('video').currentTime<1);
@@ -128,6 +129,7 @@ try{
   await b.locator('#mute').click();
   assert.equal(await b.locator('video').evaluate(v=>v.muted),true);
   assert.equal(await a.locator('video').evaluate(v=>v.muted),false);
+  await a.locator('#chooseVideo').click();
   await a.locator('#sourceUrl').fill(video);
   await a.locator('#sourceForm button[name=queue]').click();
   await b.locator('#showQueue').click();
@@ -163,6 +165,7 @@ try{
   assert.equal(await b.locator('video').evaluate(v=>Math.round(v.volume*100)),37);
   assert.equal(await a.locator('video').evaluate(v=>Math.round(v.volume*100)),100);
   await b.keyboard.press('Escape');
+  await a.locator('#chooseVideo').click();
   await a.locator('#sourceUrl').fill('http://media.example:'+mediaPort+'/not-found.mp4');
   await a.locator('#sourceForm button[name=open]').click();
   await b.locator('#sourceRecovery').waitFor();
