@@ -9,7 +9,7 @@
 
 **Одна комната и одна ссылка. Смотрите вместе.**
 
-[Скачать](https://github.com/romantrnt/wwatcher/releases/tag/v0.1.0-rc.1) · [Развернуть](DEPLOY.md) · [Собрать](NATIVE.md) · [Проверки](tests/SOURCES-RESULTS.md)
+[Скачать](https://github.com/romantrnt/wwatcher/releases/tag/v0.2.0-rc.1) · [Развернуть](DEPLOY.md) · [Собрать](NATIVE.md) · [Проверки](tests/SOURCES-RESULTS.md)
 
 <img src="docs/assets/room.webp" alt="Комната wwatcher: видео, общие кнопки управления и чат" width="960">
 
@@ -19,7 +19,7 @@
 
 ## первый запуск
 
-Открой свой сервер wwatcher в браузере или установи [клиент](https://github.com/romantrnt/wwatcher/releases/tag/v0.1.0-rc.1) и введи тот же адрес. Вставь ссылку на ролик, создай комнату и отправь приглашение другу. Пауза и перемотка общие. Звук видео и микрофон каждый включает у себя.
+Открой свой сервер wwatcher в браузере или установи [клиент](https://github.com/romantrnt/wwatcher/releases/tag/v0.2.0-rc.1) и введи тот же адрес. Вставь ссылку на ролик, создай комнату и отправь приглашение другу. Пауза и перемотка общие. Громкость видео, микрофон и громкость каждого собеседника настраиваются только у тебя.
 
 Для проверки на своём компьютере:
 
@@ -54,10 +54,10 @@ npm start
 
 | Платформа | Сборка |
 | --- | --- |
-| Android 8+ | [Подписанный APK](https://github.com/romantrnt/wwatcher/releases/download/v0.1.0-rc.1/wwatcher-0.1.0-android-release.apk) |
-| Linux x86-64 | [AppImage](https://github.com/romantrnt/wwatcher/releases/download/v0.1.0-rc.1/wwatcher-0.1.0-linux-x86_64.AppImage) |
-| Windows x64 | [Портативный EXE](https://github.com/romantrnt/wwatcher/releases/download/v0.1.0-rc.1/wwatcher-0.1.0-win-x64.exe) |
+| Android 8+ | [Подписанный APK](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-android-release.apk) |
+| Linux x86-64 | [AppImage](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-linux-x86_64.AppImage) |
+| Windows x64 | [Портативный EXE](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-win-x64.exe) |
 
-[Контрольные суммы SHA256](https://github.com/romantrnt/wwatcher/releases/download/v0.1.0-rc.1/SHA256SUMS). AppImage запускался на Linux. APK и EXE собраны и проверены как пакеты, но живой прогон на Android и Windows ещё не выполнен. EXE без цифровой подписи.
+[Контрольные суммы SHA256](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/SHA256SUMS). AppImage запускался на Linux. APK и EXE собраны и проверены как пакеты, но живой прогон на Android и Windows ещё не выполнен. EXE без подписи Authenticode. Переход с 0.1.0 на 0.2.0 делается вручную; дальше клиент проверяет выпуски и подпись внутри приложения.
 
 На Android приложение называется **wwatcher 🍿**. Идентификатор: `io.github.romantrnt.wwatcher`.

@@ -9,7 +9,7 @@
 
 **A room and a link. Watch together.**
 
-[Downloads](https://github.com/romantrnt/wwatcher/releases/tag/v0.1.0-rc.1) · [Deploy](DEPLOY.md) · [Build](NATIVE.md) · [Test results](tests/SOURCES-RESULTS.md)
+[Downloads](https://github.com/romantrnt/wwatcher/releases/tag/v0.2.0-rc.1) · [Deploy](DEPLOY.md) · [Build](NATIVE.md) · [Test results](tests/SOURCES-RESULTS.md)
 
 <img src="docs/assets/room.webp" alt="wwatcher room in the browser: one video, shared controls and chat" width="960">
 
@@ -19,7 +19,7 @@
 
 ## start here
 
-Open your wwatcher server in a browser, or install the [Android, Linux or Windows client](https://github.com/romantrnt/wwatcher/releases/tag/v0.1.0-rc.1) and enter the same server URL. Paste a video link, create a room, copy the invite and send it to a friend. Play, pause and seek are shared. Your video volume and microphone are local controls.
+Open your wwatcher server in a browser, or install the [Android, Linux or Windows client](https://github.com/romantrnt/wwatcher/releases/tag/v0.2.0-rc.1) and enter the same server URL. Paste a video link, create a room, copy the invite and send it to a friend. Play, pause and seek are shared. Video volume, your microphone, and each guest’s voice volume and mute are local controls.
 
 For a first run on your computer:
 
@@ -54,10 +54,10 @@ The room server shares playback state and chat, and coordinates voice connection
 
 | Platform | Installer |
 | --- | --- |
-| Android 8+ | [Signed release APK](https://github.com/romantrnt/wwatcher/releases/download/v0.1.0-rc.1/wwatcher-0.1.0-android-release.apk) |
-| Linux x86-64 | [AppImage](https://github.com/romantrnt/wwatcher/releases/download/v0.1.0-rc.1/wwatcher-0.1.0-linux-x86_64.AppImage) |
-| Windows x64 | [Portable EXE](https://github.com/romantrnt/wwatcher/releases/download/v0.1.0-rc.1/wwatcher-0.1.0-win-x64.exe) |
+| Android 8+ | [Signed release APK](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-android-release.apk) |
+| Linux x86-64 | [AppImage](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-linux-x86_64.AppImage) |
+| Windows x64 | [Portable EXE](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-win-x64.exe) |
 
-[SHA256 checksums](https://github.com/romantrnt/wwatcher/releases/download/v0.1.0-rc.1/SHA256SUMS). Linux was launch-tested. Android and Windows packages were built and checked, but not tested on physical target devices. Windows EXE is unsigned. The interface is currently in Russian.
+[SHA256 checksums](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/SHA256SUMS). Linux was launch-tested. Android and Windows packages were built and checked, but not tested on physical target devices. Windows EXE is unsigned. The room interface supports Russian and English. The first upgrade from 0.1.0 is manual; subsequent releases can be checked inside the app and are verified before installation.
 
 Android launcher: **wwatcher 🍿**. Package ID: `io.github.romantrnt.wwatcher`.
