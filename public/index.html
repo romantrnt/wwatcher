@@ -2,36 +2,44 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#141414"><meta name="description" content="Смотреть видео вместе по одной ссылке.">
-<title>wwatcher</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=gate-1">
+<meta name="theme-color" content="#ece9f8"><meta name="description" content="Смотреть видео вместе по одной ссылке.">
+<title>wwatcher</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=stereo-1">
 <script src="/vendor/hls.js" defer></script><script src="/app.js?v=gate-1" type="module"></script>
 </head>
 <body>
+<header>
+ <a class="brand" href="/" aria-label="wwatcher"><span class="brand-sign" aria-hidden="true"><i></i><i></i></span><span>wwatcher</span></a>
+ <div class="header-tools"><div id="headerActions" hidden><span id="nowSource" hidden></span><span id="presence" role="status">подключение…</span><button id="invite" type="button">пригласить</button></div><button id="settingsButton" type="button" aria-haspopup="dialog">настройки</button></div>
+</header>
 <main>
 <section id="home" data-source="idle">
- <div class="film-frame" aria-hidden="true"><div class="film-image"></div><span class="frame-corner a"></span><span class="frame-corner b"></span></div>
  <div class="admission">
-   <h1><img class="wordmark-on-dark" src="/wordmark-dark.svg" alt="wwatcher"><img class="wordmark-on-light" src="/wordmark-light.svg" alt=""></h1>
+   <h1><span lang="ru" data-ui-lang="ru">Что смотрим?</span><span lang="en" data-ui-lang="en">What are we watching?</span></h1>
    <form id="start" novalidate>
      <div class="admission-field">
        <label for="firstUrl">видео или приглашение</label>
        <input id="firstUrl" type="text" inputmode="url" placeholder="вставь ссылку" autocomplete="off" spellcheck="false" aria-describedby="launcherHint">
-       <span id="launcherHint" aria-live="polite">YouTube · Rutube · VK Видео · файлы</span>
+
      </div>
      <div class="admission-actions">
        <button class="primary" type="submit" aria-label="Открыть ссылку" id="launch"><span>открыть</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
        <button type="submit" form="start" id="emptyRoom">пустая комната</button>
      </div>
    </form>
+   <p id="launcherHint" aria-live="polite">YouTube · Rutube · VK Видео · файлы</p>
    <p id="homeError" class="error" role="alert" hidden></p>
  </div>
+ <aside class="stereo-panel">
+  <img class="stereo-grid" src="/stereo-dots.svg" alt="" width="320" height="202">
+  <p><span lang="ru" data-ui-lang="ru">Одно видео. Общая пауза.</span><span lang="en" data-ui-lang="en">One video. Shared controls.</span></p>
+ </aside>
 </section>
 <section id="room" hidden>
- <div id="viewingSurface">
+ <div class="room-view"><div id="viewingSurface">
  <div id="screen">
   <div id="player"></div>
   <div id="placeholder">
-    <div class="gate-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <img class="room-dots" src="/stereo-dots.svg" alt="" width="150" height="95">
     <strong id="stageTitle">добавь видео</strong><span id="stageHint"></span>
     <button id="unlock" class="primary" type="button" hidden>включить видео</button><button id="pickSource" class="primary" type="button" hidden>выбрать источник</button>
     <div id="sourceRecovery" hidden><button id="retryVideo" type="button">повторить</button><a id="openOriginal" target="_blank" rel="noopener noreferrer">открыть оригинал</a></div>
@@ -47,6 +55,8 @@
  </div>
  </div>
  <p id="playbackNote" aria-live="polite" hidden></p><p id="roomError" class="error" role="alert" hidden></p>
+ </div>
+ <aside id="roomCompanion">
  <nav class="room-tools" aria-label="Панель комнаты"><div class="panel-heading"><span id="panelTitle">комната</span><span id="roomOnline" role="status"></span></div><div class="panel-actions">
    <button id="chooseVideo" type="button" aria-haspopup="dialog">+ видео</button>
    <button id="showChat" type="button" aria-controls="roomDrawer" aria-expanded="false">чат</button>
@@ -55,18 +65,16 @@
    <button id="voice" type="button" aria-pressed="false">микрофон выкл</button>
  </div></nav>
  <p id="voiceStatus" aria-live="polite" hidden></p>
-</section>
-</main>
-<header>
- <a class="brand" href="/"><img class="wordmark-on-dark" src="/wordmark-dark.svg" alt="wwatcher"><img class="wordmark-on-light" src="/wordmark-light.svg" alt=""></a>
- <div class="header-tools"><div id="headerActions" hidden><span id="nowSource" hidden></span><span id="presence" role="status">подключение…</span><button id="invite" type="button">пригласить</button></div><button id="settingsButton" type="button" aria-haspopup="dialog">настройки</button></div>
-</header>
+ <div class="companion-rest"><img src="/stereo-dots.svg" alt="" width="138" height="87"><p><span lang="ru" data-ui-lang="ru">Открой чат, участников или очередь.</span><span lang="en" data-ui-lang="en">Open chat, people or the queue.</span></p></div>
 <dialog id="roomDrawer" aria-labelledby="drawerTitle">
  <form method="dialog" class="aside-top"><h2 id="drawerTitle">чат</h2><button aria-label="Закрыть">×</button></form>
  <section id="chatView" hidden><ol id="messages" aria-live="polite" aria-label="Сообщения"></ol><form id="chat" class="input-action"><label class="sr-only" for="message">сообщение</label><input id="message" placeholder="сообщение" maxlength="500" required autocomplete="off"><button aria-label="Отправить сообщение">отпр.</button></form></section>
  <section id="roomPeople" aria-labelledby="roomPeopleTitle" hidden><h2 class="sr-only" id="roomPeopleTitle">участники</h2><ol id="peopleList"></ol><label id="hostModeLabel" hidden><input id="hostOnly" type="checkbox"> <span>только ведущий управляет видео</span></label></section>
  <section id="queuePanel" aria-labelledby="queueTitle" hidden><h2 class="sr-only" id="queueTitle">очередь</h2><div class="aside-top"><button id="queueAddVideo" type="button">добавить</button><button id="queueNext" type="button" disabled>следующее</button></div><label id="autoplayLabel" hidden><input id="autoplayNext" type="checkbox"> <span>автоматически включать следующее</span></label><p id="queueEmpty">добавь следующее видео по ссылке</p><ol id="queueList"></ol></section>
 </dialog>
+ </aside>
+</section>
+</main>
 <dialog id="sourceDialog" aria-labelledby="sourceTitle">
 <form method="dialog" class="aside-top"><h2 id="sourceTitle">видео в комнате</h2><button aria-label="Закрыть">×</button></form>
 <form id="sourceForm"><label for="sourceUrl">сменить видео</label><div class="input-action"><input id="sourceUrl" type="url" placeholder="https://…" autocomplete="off" required><button class="primary" type="submit" name="open">открыть</button><button type="submit" name="queue">в очередь</button></div></form>
