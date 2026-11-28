@@ -44,6 +44,7 @@ try{
   const origin='http://127.0.0.1:'+roomPort;
   const video='http://media.example:'+mediaPort+'/test.mp4';
   await a.goto(origin);
+  await a.locator('#hostChoice').click();
   await a.locator('#firstUrl').fill(video);
   assert.equal(await a.locator('#home').getAttribute('data-source'),'direct');
   assert.equal(await a.locator('#launcherHint').textContent(),'Прямая ссылка');
@@ -51,13 +52,13 @@ try{
   await a.waitForURL(/\/r\//);
   try{await a.waitForFunction(()=>!document.querySelector('#toggle').disabled,null,{timeout:17000});}
   catch(e){console.error('Initial player failed:',errors,await a.locator('#stageTitle').textContent(),await a.locator('#stageHint').textContent());throw e;}
-  await a.locator('#toggle').click();
   await a.waitForFunction(()=>document.querySelector('video').currentTime>1);
   await b.goto(origin);
-  await b.locator('#firstUrl').fill(a.url());
-  assert.equal(await b.locator('#launcherHint').textContent(),'вход по приглашению');
-  await b.locator('#firstUrl').press('Enter');
+  await b.locator('#guestChoice').click();
+  await b.locator('#joinUrl').fill(a.url());
+  await b.locator('#joinUrl').press('Enter');
   await b.waitForURL(a.url());
+  await b.locator('#enterRoom').click();
   await b.waitForFunction(()=>document.querySelector('video')?.currentTime>1);
   const at=await a.locator('video').evaluate(v=>v.currentTime),bt=await b.locator('video').evaluate(v=>v.currentTime);
   assert(Math.abs(at-bt)<1.2,`late join skew ${at} / ${bt}`);
@@ -118,6 +119,7 @@ try{
   const third=await browser.newContext();
   const c=await third.newPage();
   await c.goto(a.url());
+  await c.locator('#enterRoom').click();
   await b.waitForFunction(()=>document.querySelectorAll('audio').length===2);
   assert.deepEqual(await b.locator('audio').evaluateAll(nodes=>nodes.map(v=>[v.volume,v.muted]).sort((a,b)=>a[0]-b[0])),[[.45,true],[1,false]]);
   await third.close();

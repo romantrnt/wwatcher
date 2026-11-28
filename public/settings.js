@@ -19,6 +19,9 @@ const english = {
   'ссылка на видео или приглашение':'video or invitation link', 'создать пустую комнату':'create an empty room',
   'YouTube · Rutube · VK Видео · файлы':'YouTube · Rutube · VK Video · files',
   'вход по приглашению':'join by invitation',
+  'Не удалось проверить приглашение. Попробуй ещё раз.':'Could not check this invitation. Try again.',
+  'Включи видео':'Start playback',
+  'Браузеру нужно нажатие, чтобы начать воспроизведение.':'Your browser needs you to click before it can play.' ,
   'Вход в комнату':'Enter a room', 'новая комната':'new room', 'по приглашению':'join by link',
   'ссылка-приглашение':'invite link', 'войти':'join',
   'Нужна ссылка на комнату этого сервера.':'Use an invitation link for this server.',
@@ -103,8 +106,8 @@ export function initSettings(onChange) {
     ['#share button[aria-label]','aria-label'], ['#roomDrawer button[aria-label]','aria-label'], ['#settings button[aria-label]','aria-label'], ['#inviteLink','aria-label'],
   ].map(([selector, attr]) => {
     const node = document.querySelector(selector);
-    return [node, attr, attr ? node.getAttribute(attr) : node.textContent];
-  });
+    return node && [node, attr, attr ? node.getAttribute(attr) : node.textContent];
+  }).filter(Boolean);
   function render() {
     document.documentElement.lang = value.language;
     document.documentElement.dataset.theme = value.theme === 'system' ? (media.matches ? 'light' : 'dark') : value.theme;
