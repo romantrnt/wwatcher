@@ -22,20 +22,21 @@ export function resolveSource(input) {
     const key = u.searchParams.get('p');
     return { ...base, type: 'rutube', id, url: `https://rutube.ru/play/embed/${id}/${key ? `?p=${encodeURIComponent(key)}` : ''}`, title: 'Rutube' };
   }
-  if (['vk.com', 'vkvideo.ru', 'vkvideo.com'].some(d => HOST(h, d))) {
+  if (['vk.com', 'vk.ru', 'vkvideo.ru', 'vkvideo.com'].some(d => HOST(h, d))) {
     const match = u.pathname.match(/(?:video|clip)(-?\d+)_(\d+)/) || u.searchParams.get('z')?.match(/^video(-?\d+)_(\d+)/);
     const oid = match?.[1] || u.searchParams.get('oid'), id = match?.[2] || u.searchParams.get('id');
     if (!/^-?\d+$/.test(oid || '') || !/^\d+$/.test(id || '')) throw new SourceError('Нужна полная ссылка VK Видео или кодовая ссылка video_ext.php.', 'invalid');
-    const embed = new URL('https://vk.com/video_ext.php');
+    const embed = new URL('https://vkvideo.ru/video_ext.php');
     embed.searchParams.set('oid', oid); embed.searchParams.set('id', id); embed.searchParams.set('js_api', '1');
     if (u.searchParams.get('hash')) embed.searchParams.set('hash', u.searchParams.get('hash'));
     return { ...base, type: 'vk', id: `${oid}_${id}`, url: embed.href, title: 'VK Видео' };
   }
-  if (HOST(h, 'drive.google.com') && !(u.pathname === '/uc' && u.searchParams.get('export') === 'download')) {
+  const driveDownload = (h === 'drive.google.com' && u.pathname === '/uc' || h === 'drive.usercontent.google.com' && u.pathname === '/download') && u.searchParams.get('export') === 'download' && /^[\w-]+$/.test(u.searchParams.get('id') || '');
+  if ((HOST(h, 'drive.google.com') || h === 'drive.usercontent.google.com') && !driveDownload) {
     throw new SourceError('Это страница Google Drive, а не видеопоток. Пока нужна доступная обоим прямая ссылка на файл. Приватный Drive и его превью не выдаём за работающий синхрон.', 'drive_access');
   }
   if (/\.m3u8$/i.test(u.pathname)) return { ...base, type: 'hls', title: u.pathname.split('/').pop() || 'HLS' };
-  if (/\.(mp4|webm|ogg|ogv|m4v|mov)$/i.test(u.pathname) || HOST(h, 'googleusercontent.com') || h === 'drive.usercontent.google.com' || (h === 'drive.google.com' && u.pathname === '/uc')) return { ...base, type: 'direct', title: u.pathname.split('/').pop() || 'видео' };
+  if (/\.(mp4|webm|ogg|ogv|m4v|mov)$/i.test(u.pathname) || HOST(h, 'googleusercontent.com') || driveDownload) return { ...base, type: 'direct', title: u.pathname.split('/').pop() || 'видео' };
   throw new SourceError('Этот сайт пока не подключён. Подойдут YouTube, Rutube, VK Видео или прямая ссылка MP4, WebM, HLS.', 'unsupported');
 }
 
@@ -78,14 +79,25 @@ function readiness(options) {
   return { ready, done, fail, cancel };
 }
 async function createNative(container, source, options) {
-  const video = document.createElement('video'); video.playsInline = true; video.controls = false; video.preload = 'metadata';
+  const drive=['drive.google.com','drive.usercontent.google.com'].includes(new URL(source.url).hostname);
+  const video = document.createElement('video');
+  // Public Drive downloads explicitly permit anonymous CORS, but disallow no-CORS cross-site embedding.
+  if(drive)video.crossOrigin='anonymous';
+  video.playsInline = true; video.controls = false; video.preload = 'metadata';
   video.style.cssText = 'width:100%;height:100%;object-fit:contain'; container.replaceChildren(video);
   const r = readiness(options), get = () => ({position: boundedTime(video.currentTime),duration: boundedTime(video.duration)});
   const emit = reporter(options,get), cleanup=[];
   const listen=(name,fn)=>{video.addEventListener(name,fn);cleanup.push(()=>video.removeEventListener(name,fn));};
   listen('loadedmetadata',r.done); listen('canplay',r.done);
   for(const [event,state] of [['playing','playing'],['pause','paused'],['ended','ended'],['waiting','buffering'],['seeking','seeking'],['seeked','seeked']]) listen(event,()=>emit(state));
-  listen('error',()=>r.fail(new SourceError('Не удалось открыть файл. Проверь доступ, формат и срок действия ссылки.', 'media_error')));
+  listen('error',()=>{
+    const code=video.error?.code;
+    const [message,reason]=code===2 ? ['Сеть прервала загрузку видео. Проверь доступность ссылки.','media_network']
+      : code===3 ? ['Браузер не смог декодировать видео. Проверь кодек и целостность файла.','media_decode']
+      : drive ? ['Google Drive не отдал воспроизводимый файл. Проверь доступ на скачивание для обоих участников, квоту и срок ссылки. Превью и страницу входа плеер не воспроизводит.','drive_access']
+      : ['Не удалось открыть файл. Проверь доступ, формат и срок действия ссылки.','media_error'];
+    r.fail(new SourceError(message,reason));
+  });
   let hls;
   if(source.type==='hls' && !video.canPlayType('application/vnd.apple.mpegurl')) {
     try { await loadScript('/vendor/hls.js',()=>!!window.Hls); if(!window.Hls.isSupported()) throw new SourceError('Этот браузер не поддерживает HLS.', 'unsupported'); hls=new window.Hls(); hls.on(window.Hls.Events.ERROR,(_,data)=>{if(data.fatal) r.fail(new SourceError('Ошибка загрузки HLS-потока.', 'hls_error'));}); hls.loadSource(source.url); hls.attachMedia(video); }
@@ -99,7 +111,7 @@ async function createYouTube(container,source,options) {
   const r=readiness(options); let player;
   const get=()=>({position:boundedTime(player?.getCurrentTime?.()),duration:boundedTime(player?.getDuration?.())});
   const emit=reporter(options,get);
-  player=new window.YT.Player(mount,{videoId:source.id,width:'100%',height:'100%',playerVars:{playsinline:1,controls:0,origin:location.origin},events:{onReady:r.done,onStateChange:e=>{const s={0:'ended',1:'playing',2:'paused',3:'buffering',5:'paused'}[e.data];if(s)emit(s);},onError:e=>r.fail(new SourceError(`YouTube не открыл видео (код ${e.data}). Возможно, автор запретил встраивание или ролик недоступен.`, 'youtube_error')),onAutoplayBlocked:()=>options.onBlocked?.()}});
+  player=new window.YT.Player(mount,{videoId:source.id,width:'100%',height:'100%',playerVars:{playsinline:1,controls:0,origin:location.origin},events:{onReady:r.done,onStateChange:e=>{const s={0:'ended',1:'playing',2:'paused',3:'buffering',5:'paused'}[e.data];if(s)emit(s);},onError:e=>r.fail(new SourceError(e.data===153?'YouTube не получил Referer или идентификацию приложения (код 153). Открой комнату по HTTP/HTTPS и проверь политику Referer.':`YouTube не открыл видео (код ${e.data}). Возможно, автор запретил встраивание или ролик недоступен.`, 'youtube_error')),onAutoplayBlocked:()=>options.onBlocked?.()}});
   return {ready:r.ready,source,play:()=>player.playVideo(),pause:()=>player.pauseVideo(),seek:t=>player.seekTo(boundedTime(t),true),getCurrentTime:()=>get().position,getDuration:()=>get().duration,isPlaying:()=>player.getPlayerState()===1,setMuted:value=>value?player.mute():player.unMute(),setVolume:v=>player.setVolume(Math.min(100,Math.max(0,v*100))),destroy:()=>{r.cancel();player.destroy();}};
 }
 function createRutube(container,source,options) {
@@ -115,25 +127,26 @@ function createRutube(container,source,options) {
     if(m.type==='player:durationChange')duration=boundedTime(d.duration);
     if(m.type==='player:changeState'&&!inAd){playing=d.state==='playing';emit(d.state==='stopped'?'ended':d.state);}
     if(m.type==='player:adStart'){inAd=true;emit('buffering');}
-    if(m.type==='player:rollState'){inAd=d.state!=='complete';if(inAd)emit('buffering');else options.onResync?.();}
+    if(m.type==='player:rollState'){const wasInAd=inAd;inAd=d.state!=='complete';if(inAd)emit('buffering');else if(wasInAd)options.onResync?.();}
+    if(m.type==='player:adEnd'&&inAd){inAd=false;options.onResync?.();}
     if(m.type==='player:error')r.fail(new SourceError(`Rutube: ${String(d.text||'не удалось открыть ролик')}`, 'rutube_error'));
   };
   window.addEventListener('message',listener);
   return {ready:r.ready,source,element:iframe,play:()=>send('player:play'),pause:()=>send('player:pause'),seek:t=>send('player:setCurrentTime',{time:boundedTime(t)}),getCurrentTime:()=>position,getDuration:()=>duration,isPlaying:()=>playing&&!inAd,setMuted:value=>send(value?'player:mute':'player:unMute'),setVolume:v=>send('player:setVolume',{volume:Math.min(1,Math.max(0,v))}),destroy:()=>{r.cancel();window.removeEventListener('message',listener);iframe.remove();}};
 }
 async function createVK(container,source,options) {
-  await loadScript('https://vk.com/js/api/videoplayer.js',()=>!!window.VK?.VideoPlayer);
+  await loadScript('https://vkvideo.ru/js/api/videoplayer.js',()=>!!window.VK?.VideoPlayer);
   const iframe=frame(container,source.url); const r=readiness(options); let player,playing=false,inAd=false;
   const get=()=>({position:boundedTime(player?.getCurrentTime()),duration:boundedTime(player?.getDuration())});
   const emit=reporter(options,get);
   const initialize=()=>{
     if(player)return; player=window.VK.VideoPlayer(iframe);
     player.on('inited',r.done);
-    for(const [event,state] of [['started','playing'],['resumed','playing'],['paused','paused'],['ended','ended'],['seeked','seeked']])player.on(event,()=>{playing=state==='playing';if(!inAd)emit(state);});
+    for(const [event,state] of [['started','playing'],['resumed','playing'],['paused','paused'],['ended','ended'],['seeked','seeked']])player.on(event,()=>{if(state!=='seeked')playing=state==='playing';if(!inAd)emit(state);});
     player.on('adStarted',()=>{inAd=true;emit('buffering');});player.on('adCompleted',()=>{inAd=false;options.onResync?.();});
     player.on('autoplaySoundProhibited',()=>options.onBlocked?.());
     player.on('error',()=>r.fail(new SourceError(`VK Видео не открыл ролик (код ${player.getErrorCode()}). Проверь доступ и разрешение на встраивание.`, 'vk_error')));
   };
   iframe.addEventListener('load',initialize,{once:true});
-  return {ready:r.ready,source,element:iframe,play:()=>player?.play(),pause:()=>player?.pause(),seek:t=>player?.seek(boundedTime(t)),getCurrentTime:()=>get().position,getDuration:()=>get().duration,isPlaying:()=>playing&&!inAd,setVolume:v=>player?.setVolume(Math.min(1,Math.max(0,v))),destroy:()=>{r.cancel();iframe.removeEventListener('load',initialize);player?.destroy();iframe.remove();}};
+  return {ready:r.ready,source,element:iframe,play:()=>player?.play(),pause:()=>player?.pause(),seek:t=>player?.seek(boundedTime(t)),getCurrentTime:()=>get().position,getDuration:()=>get().duration,isPlaying:()=>playing&&!inAd,setMuted:value=>value?player?.mute():player?.unmute(),setVolume:v=>player?.setVolume(Math.min(1,Math.max(0,v))),destroy:()=>{r.cancel();iframe.removeEventListener('load',initialize);player?.destroy();iframe.remove();}};
 }

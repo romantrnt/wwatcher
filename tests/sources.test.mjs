@@ -10,13 +10,13 @@ test('malformed URLs and deceptive hostnames rejected',()=>{for(const url of ['j
 test('Rutube messages are source/origin checked and controls use official wire shape',async()=>{
   const {createPlayer}=await import('../public/sources.js');
   const oldWindow=globalThis.window,oldDocument=globalThis.document;
-  const listeners=new Map(),sent=[],events=[];
+  const listeners=new Map(),sent=[],events=[];let resyncs=0;
   const contentWindow={postMessage:(...args)=>sent.push(args)};
   const iframe={style:{},contentWindow,remove(){},set src(v){this._src=v},get src(){return this._src}};
   globalThis.window={addEventListener:(n,fn)=>listeners.set(n,fn),removeEventListener:(n)=>listeners.delete(n)};
   globalThis.document={createElement:()=>iframe};
   try {
-    const p=await createPlayer({replaceChildren(){}},'https://rutube.ru/video/7716bd3e665725c3c008ae7ab4ff02e2/',{onState:s=>events.push(s)});
+    const p=await createPlayer({replaceChildren(){}},'https://rutube.ru/video/7716bd3e665725c3c008ae7ab4ff02e2/',{onState:s=>events.push(s),onResync:()=>resyncs++});
     const dispatch=(type,data,origin='https://rutube.ru',source=contentWindow)=>listeners.get('message')({origin,source,data:JSON.stringify({type,data})});
     dispatch('player:currentTime',{time:88},'https://evil.test');assert.equal(p.getCurrentTime(),0);
     dispatch('player:currentTime',{time:12});assert.equal(p.getCurrentTime(),12);
@@ -26,6 +26,73 @@ test('Rutube messages are source/origin checked and controls use official wire s
     assert.deepEqual(JSON.parse(sent[0][0]),{type:'player:pause',data:{}});
     assert.deepEqual(JSON.parse(sent[1][0]),{type:'player:setCurrentTime',data:{time:5}});
     assert.equal(sent[0][1],'https://rutube.ru');assert.equal(events[0].state,'playing');
+    dispatch('player:adStart',{});dispatch('player:currentTime',{time:3});assert.equal(p.getCurrentTime(),12);assert.equal(p.isPlaying(),false);
+    dispatch('player:adEnd',{});dispatch('player:rollState',{state:'complete'});assert.equal(resyncs,1);
+    dispatch('player:rollState',{state:'play'});dispatch('player:rollState',{state:'complete'});dispatch('player:adEnd',{});assert.equal(resyncs,2);dispatch('player:currentTime',{time:20});assert.equal(p.getCurrentTime(),20);
     p.destroy();assert.equal(listeners.size,0);
   }finally{globalThis.window=oldWindow;globalThis.document=oldDocument;}
+});
+
+test('VK modern domains preserve embed permissions and canonical round trip',()=>{
+  for(const host of ['vk.com','vk.ru','vkvideo.ru','vkvideo.com']) {
+    const s=resolveSource(`https://${host}/video_ext.php?oid=-123&id=456&hash=allowed`);
+    assert.equal(new URL(s.url).hostname,'vkvideo.ru');
+    assert.equal(new URL(s.url).searchParams.get('hash'),'allowed');
+    assert.deepEqual(resolveSource(s),s);
+  }
+});
+test('Drive accepts download endpoints with a file ID, rejects preview and incomplete downloads',()=>{
+  const id='1v7T9tGRQznTzXe2TMceW2TA3lni8JZTe';
+  for(const url of [`https://drive.google.com/uc?export=download&id=${id}`,`https://drive.usercontent.google.com/download?export=download&id=${id}`]) assert.equal(resolveSource(url).type,'direct');
+  for(const url of ['https://drive.google.com/uc?export=download','https://drive.usercontent.google.com/download?id=abc','https://drive.usercontent.google.com/preview.mp4','https://drive.google.com/file/d/abc/preview']) assert.throws(()=>resolveSource(url),e=>e.code==='drive_access');
+});
+test('VK seeked preserves playback state and mute uses the official API',async()=>{
+  const {createPlayer}=await import('../public/sources.js');
+  const oldWindow=globalThis.window,oldDocument=globalThis.document;
+  const handlers=new Map(),listeners=new Map(),calls=[];
+  const sdk={on:(name,fn)=>handlers.set(name,fn),getCurrentTime:()=>12,getDuration:()=>60,mute:()=>calls.push('mute'),unmute:()=>calls.push('unmute'),destroy:()=>calls.push('destroy')};
+  const iframe={style:{},addEventListener:(n,fn)=>listeners.set(n,fn),removeEventListener:n=>listeners.delete(n),remove(){}};
+  globalThis.window={VK:{VideoPlayer:()=>sdk}};
+  globalThis.document={createElement:()=>iframe};
+  let p;
+  try {
+    p=await createPlayer({replaceChildren(){}},'https://vkvideo.ru/video-123_456');
+    listeners.get('load')();handlers.get('inited')();await p.ready;
+    handlers.get('started')();assert.equal(p.isPlaying(),true);
+    handlers.get('seeked')();assert.equal(p.isPlaying(),true);
+    handlers.get('paused')();handlers.get('seeked')();assert.equal(p.isPlaying(),false);
+    handlers.get('resumed')();handlers.get('adStarted')();assert.equal(p.isPlaying(),false);
+    handlers.get('adCompleted')();assert.equal(p.isPlaying(),true);
+    p.setMuted(true);p.setMuted(false);assert.deepEqual(calls,['mute','unmute']);
+  } finally {p?.destroy();globalThis.window=oldWindow;globalThis.document=oldDocument;}
+});
+test('native errors distinguish network, decoding, and Drive access without marking ready',async()=>{
+  const {createPlayer}=await import('../public/sources.js');
+  const oldDocument=globalThis.document;
+  try {
+    for(const [url,code,reason] of [['https://example.org/a.mp4',2,'media_network'],['https://example.org/a.mp4',3,'media_decode'],['https://drive.google.com/uc?export=download&id=abc',4,'drive_access'],['https://drive.google.com/uc?export=download&id=abc',2,'media_network'],['https://drive.google.com/uc?export=download&id=abc',3,'media_decode']]) {
+      const events=new Map();let error,ready=false;
+      const video={style:{},error:{code},addEventListener:(n,fn)=>events.set(n,fn),removeEventListener(){},pause(){},removeAttribute(){},load(){},remove(){}};
+      globalThis.document={createElement:()=>video};
+      const p=await createPlayer({replaceChildren(){}},url,{onError:e=>error=e,onReady:()=>ready=true});
+      try{assert.equal(video.crossOrigin,url.includes('drive.google.com')?'anonymous':undefined);events.get('error')();await assert.rejects(p.ready,e=>e.code===reason);assert.equal(error.code,reason);assert.equal(ready,false);}finally{p.destroy();}
+    }
+  }finally{globalThis.document=oldDocument;}
+});
+test('YouTube 153 identifies missing Referer and autoplay block retains local retry controls',async()=>{
+  const {createPlayer}=await import('../public/sources.js');
+  const oldWindow=globalThis.window,oldDocument=globalThis.document,oldLocation=globalThis.location;
+  let config,error,blocked=0,plays=0,seek;
+  globalThis.location={origin:'https://watch.example.org'};
+  globalThis.window={YT:{Player:function(_,c){config=c;return {playVideo:()=>plays++,seekTo:t=>seek=t,destroy(){}};}}};
+  globalThis.document={createElement:()=>({})};
+  let p;
+  try {
+    p=await createPlayer({replaceChildren(){}},'https://youtu.be/M7lc1UVf-VE',{onError:e=>error=e,onBlocked:()=>blocked++});
+    assert.equal(config.playerVars.origin,location.origin);
+    config.events.onReady();await p.ready;
+    config.events.onAutoplayBlocked();assert.equal(blocked,1);
+    p.seek(12);p.play();assert.equal(seek,12);assert.equal(plays,1);
+    config.events.onError({data:153});assert.match(error.message,/Referer/);assert.doesNotMatch(error.message,/автор/);
+  }finally{p?.destroy();globalThis.window=oldWindow;globalThis.document=oldDocument;globalThis.location=oldLocation;}
 });
