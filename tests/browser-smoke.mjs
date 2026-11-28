@@ -69,8 +69,27 @@ try{
   await b.locator('#mute').click();
   assert.equal(await b.locator('video').evaluate(v=>v.muted),true);
   assert.equal(await a.locator('video').evaluate(v=>v.muted),false);
+  await b.locator('#settingsButton').click();
+  await b.locator('#language').selectOption('en');
+  assert.equal(await b.locator('html').getAttribute('lang'),'en');
+  assert.equal(await b.locator('#settingsTitle').textContent(),'settings');
+  assert.equal(await b.locator('#voice').textContent(),'mic off');
+  await b.locator('#theme').selectOption('light');
+  assert.equal(await b.locator('html').getAttribute('data-theme'),'light');
+  assert.equal(await b.locator('.wordmark-on-light').isVisible(),true);
+  await b.locator('.wordmark-on-light').evaluate(img=>img.decode());
+  await b.locator('#volume').evaluate(v=>{v.value=37;v.dispatchEvent(new Event('input',{bubbles:true}));});
+  assert.equal(await b.locator('#volumeValue').textContent(),'37%');
+  assert.equal(await b.locator('video').evaluate(v=>Math.round(v.volume*100)),37);
+  assert.equal(await a.locator('video').evaluate(v=>Math.round(v.volume*100)),100);
+  await b.keyboard.press('Escape');
+  await b.reload();
+  await b.waitForFunction(()=>document.querySelector('html').lang==='en' && document.querySelector('video')?.muted);
+  assert.equal(await b.locator('html').getAttribute('data-theme'),'light');
+  assert.equal(await b.locator('#volume').inputValue(),'37');
+  assert.equal(await b.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.deepEqual(errors,[]);
-  console.log('OK: 2 Chromium contexts; create/invite, late join, play/pause, seek, reload, chat, mobile width, test-microphone RTC, HLS source switch and local mute.');
+  console.log('OK: 2 Chromium contexts; create/invite, late join, play/pause, seek, reload, chat, mobile width, test-microphone RTC, HLS source switch, local mute and persisted language/theme/volume.');
 } finally {
   await browser.close();
   await new Promise(r=>{media.close(r);media.closeAllConnections();});

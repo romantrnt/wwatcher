@@ -1,0 +1,111 @@
+const defaults = { language: 'ru', theme: 'system', volume: 100, muted: false };
+
+export function cleanSettings(raw) {
+  const x = raw && typeof raw === 'object' ? raw : {};
+  return {
+    language: x.language === 'en' ? 'en' : defaults.language,
+    theme: ['system', 'dark', 'light'].includes(x.theme) ? x.theme : defaults.theme,
+    volume: typeof x.volume === 'number' && Number.isFinite(x.volume) ? Math.max(0, Math.min(100, Math.round(x.volume))) : defaults.volume,
+    muted: x.muted === true
+  };
+}
+
+const english = {
+  'смотрим\nвместе.': 'watch\ntogether.',
+  'вставь ссылку на видео и отправь другу ссылку на комнату.': 'paste a video link and share the room with a friend.',
+  'ссылка на видео': 'video link', 'создать комнату': 'create room',
+  'настройки': 'settings', 'язык': 'language', 'тема': 'theme', 'системная': 'system', 'тёмная': 'dark', 'светлая': 'light',
+  'громкость видео': 'video volume', 'сборки и обновления': 'downloads and updates',
+  'подключение…': 'connecting…', 'переподключение…': 'reconnecting…',
+  'комната открыта в другой вкладке': 'room open in another tab', 'комната закрыта': 'room closed',
+  'пригласить':'invite', 'ссылка на комнату':'room link', 'Ссылка на комнату':'Room link', 'копировать':'copy',
+  'ссылка скопирована':'link copied', 'скопируй выделенную ссылку':'copy the selected link',
+  'сменить видео':'change video', 'открыть':'open', 'чат':'chat', 'сообщение':'message',
+  'отпр.':'send', 'Отправить сообщение':'Send message', 'Сообщения':'Messages',
+  'ты':'you', 'гость':'guest', 'микрофон вкл':'mic on', 'микрофон выкл':'mic off',
+  'играть':'play', 'пауза':'pause', 'Пауза':'Pause', 'Воспроизвести':'Play', 'Пробел':'Space',
+  'Закрыть':'Close', 'Во весь экран':'Full screen', 'Позиция видео':'Video position',
+  'Выключить звук видео':'Mute video', 'Включить звук видео':'Unmute video', 'Звук видео':'Video sound',
+  'добавь видео':'add a video', 'вставь ссылку под плеером':'paste a link below the player',
+  'включить видео':'play video', 'видео на паузе':'video paused', 'браузер ждёт первого нажатия':'click to allow playback',
+  'загружаем видео':'loading video', 'видео подгружается…':'buffering…', 'видео не открылось':'could not open video',
+  'Эту ссылку нельзя синхронизировать.':'This link cannot be synced.',
+  'Не удалось создать комнату. Попробуй ещё раз.':'Could not create the room. Try again.',
+  'Не получилось. Попробуй снова.':'Something went wrong. Try again.',
+  'Комната уже закрыта. Создай новую на главной.':'This room is closed. Create a new one from the home page.',
+  'Связь с комнатой потеряна.':'Disconnected from the room.',
+  'голос подключён':'voice connected', 'ждём второго участника':'waiting for another participant',
+  'соединяем голос…':'connecting voice…', 'нажми на экран, чтобы услышать собеседника':'tap to hear the other participant',
+  'голос не соединился. попробуй включить микрофон заново':'voice connection failed. try turning the mic on again',
+  'не удалось подключить голос':'could not connect voice',
+  'для микрофона открой комнату по https':'open this room over HTTPS to use the mic',
+  'микрофон недоступен. проверь разрешение в браузере':'mic unavailable. check your browser permissions',
+  'Вставь ссылку на видео.':'Paste a video link.', 'Нужна полная ссылка: https://…':'Use a full link starting with https://.',
+  'Поддерживаются только обычные HTTP/HTTPS-ссылки без пароля.':'Use an HTTP or HTTPS link without credentials.',
+  'Не удалось найти ролик YouTube в этой ссылке.':'No YouTube video found in this link.',
+  'Нужна ссылка на конкретное видео Rutube.':'Use a link to a specific Rutube video.',
+  'Нужна полная ссылка VK Видео или кодовая ссылка video_ext.php.':'Use a full VK Video or video_ext.php link.',
+  'Этот сайт пока не подключён. Подойдут YouTube, Rutube, VK Видео или прямая ссылка MP4, WebM, HLS.':'This site is not supported. Try YouTube, Rutube, VK Video, or a direct MP4, WebM or HLS link.',
+  'Плеер не загрузился. Проверь доступность источника.':'The player did not load. Check the source.',
+  'Не удалось загрузить плеер источника.':'Could not load the provider’s player.',
+  'Источник не ответил. Попробуй открыть его отдельно и проверить доступ.':'The source did not respond. Try opening the original link.',
+  'Браузер не смог декодировать видео. Проверь кодек и целостность файла.':'The browser could not decode this file.',
+  'Сеть прервала загрузку видео. Проверь доступность ссылки.':'The connection interrupted the video. Check the link.',
+  'Не удалось открыть файл. Проверь доступ, формат и срок действия ссылки.':'Could not open the file. Check its format, access and expiration.',
+  'Этот браузер не поддерживает HLS.':'This browser does not support HLS.'
+};
+export function translate(value, language) {
+  if (language !== 'en' || typeof value !== 'string') return value;
+  if (/^\d+ в комнате$/.test(value)) return value.replace(' в комнате', ' in room');
+  return Object.hasOwn(english, value) ? english[value] : value;
+}
+
+export function initSettings(onChange) {
+  const storageKey = 'wwatcher-preferences-v1';
+  let value;
+  try { value = JSON.parse(localStorage.getItem(storageKey)); } catch {}
+  value = cleanSettings(value);
+  const $ = id => document.getElementById(id);
+  const media = matchMedia('(prefers-color-scheme: light)');
+  const staticNodes = [
+    ['.intro h1'], ['.intro > p'], ['#start label'], ['#start button'], ['#settingsButton'], ['#invite'],
+    ['#unlock'], ['#sourceForm label'], ['#sourceForm button'], ['aside h2'], ['#chat label'], ['#chat button'],
+    ['#share h2'], ['#copy'], ['#settingsTitle'], ['label[for=language]'], ['label[for=theme]'],
+    ['label[for=volume]'], ['#theme option[value=system]'], ['#theme option[value=dark]'], ['#theme option[value=light]'],
+    ['#releaseLink'], ['#toggle','title'], ['#seek','aria-label'], ['#mute','title'], ['#fullscreen','title'],
+    ['#fullscreen','aria-label'], ['#messages','aria-label'], ['#message','placeholder'], ['#chat button','aria-label'],
+    ['#share button[aria-label]','aria-label'], ['#settings button[aria-label]','aria-label'], ['#inviteLink','aria-label'],
+  ].map(([selector, attr]) => {
+    const node = document.querySelector(selector);
+    return [node, attr, selector === '.intro h1' ? 'смотрим\nвместе.' : attr ? node.getAttribute(attr) : node.textContent];
+  });
+  function render() {
+    document.documentElement.lang = value.language;
+    document.documentElement.dataset.theme = value.theme === 'system' ? (media.matches ? 'light' : 'dark') : value.theme;
+    document.querySelector('meta[name=theme-color]').content = document.documentElement.dataset.theme === 'light' ? '#f6f5f1' : '#141414';
+    for (const [node, attr, original] of staticNodes) {
+      const text = translate(original, value.language);
+      if (attr) node.setAttribute(attr, text);
+      else if (node.tagName === 'H1') {
+        const [one, two] = text.split('\n'); node.replaceChildren(one, document.createElement('br'), two);
+      } else node.textContent = text;
+    }
+    $('language').value = value.language;
+    $('theme').value = value.theme;
+    $('volume').value = value.volume;
+    $('volumeValue').value = value.volume + '%';
+  }
+  function set(patch) {
+    value = cleanSettings({...value,...patch});
+    try { localStorage.setItem(storageKey, JSON.stringify(value)); } catch {}
+    render();
+    onChange(value);
+  }
+  $('settingsButton').addEventListener('click', () => $('settings').showModal());
+  $('language').addEventListener('change', e => set({language:e.target.value}));
+  $('theme').addEventListener('change', e => set({theme:e.target.value}));
+  $('volume').addEventListener('input', e => set({volume:Number(e.target.value)}));
+  media.addEventListener?.('change', () => { if (value.theme === 'system') render(); });
+  render();
+  return { get value() { return value; }, set, t: input => translate(input, value.language) };
+}

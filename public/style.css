@@ -4,3 +4,21 @@
 dialog{width:min(440px,calc(100% - 32px));padding:16px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}dialog::backdrop{background:#000a}dialog .input-action{margin-top:16px}dialog small{display:block;margin-top:8px;color:var(--muted)}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:760px){#room{grid-template-columns:minmax(0,1fr)}#messages{height:180px}.intro{margin-top:12vh}}@media(max-width:380px){#start .input-action{flex-wrap:wrap}#start input,#start button{width:100%;flex:auto}#presence{max-width:80px;line-height:1.15}.transport{gap:5px}}
 #mute[aria-pressed=true]{text-decoration:line-through;color:var(--muted)}
+
+.header-tools{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{display:block;width:clamp(105px,21vw,156px);height:auto}.brand img.wordmark-on-light{display:none}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f5f1;--panel:#fff;--ink:#181818;--muted:#575653;--line:#c6c5bf;--red:#9d2015}
+:root[data-theme=light] .wordmark-on-dark{display:none}:root[data-theme=light] .brand img.wordmark-on-light{display:block}
+:root[data-theme=light] input:not([type=range]),:root[data-theme=light] select,:root[data-theme=light] aside{background:#fff}
+:root[data-theme=light] button:hover:not(:disabled),:root[data-theme=light] #voice[aria-pressed=true]{background:#ebe9e2}
+:root[data-theme=light] button.primary{color:#fff}:root[data-theme=light] button.primary:hover:not(:disabled){background:#333}
+#placeholder{color:#f4f2ed}#placeholder>span{color:#c5c3bf}
+#placeholder #unlock{background:#f4f2ed;color:#141414;border-color:#f4f2ed}
+:root:lang(en) #messages:empty::before{content:'no messages yet'}
+.settings-row{display:grid;grid-template-columns:1fr minmax(128px,1fr);align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.settings-row label{color:var(--ink);margin:0}
+#settings select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:0;font:inherit;min-height:42px;padding:7px}
+.volume-field{display:flex;align-items:center;gap:8px;min-width:0}
+.volume-field input{width:100%;min-width:0;accent-color:var(--ink)}.volume-field output{min-width:3.4em;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.settings-foot{padding-top:13px;font-size:.875rem}.settings-foot a{color:var(--ink)}
+@media(max-width:530px){header{flex-wrap:wrap;height:auto;min-height:68px;padding-block:8px}.header-tools{gap:6px}#headerActions{gap:6px}#presence{display:none}#settingsButton,#invite{padding-inline:8px}}

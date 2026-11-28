@@ -1,12 +1,23 @@
 import { resolveSource, createPlayer } from './sources.js';
 import { roomPosition, correction } from './sync.js';
 import { createVoice } from './voice.js';
+import { initSettings } from './settings.js';
 const $ = id => document.getElementById(id);
 const roomId = location.pathname.match(/^\/(?:room|r)\/([A-Za-z0-9_-]+)\/?$/)?.[1];
 const tokenKey = id => 'room-member:' + id;
 const get = key => { try { return sessionStorage.getItem(key); } catch { return null; } };
 const put = (key,value) => { try { value == null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key,value); } catch {} };
-const msg = (id, str = '') => { $(id).textContent = str; $(id).hidden = !str; };
+const localized = new Map();
+function label(id, str){localized.set(id,str); $(id).textContent=settings.t(str);}
+const settings=initSettings(()=>{
+  for(const [id,str] of localized) label(id,str);
+  controls(); applyMute();
+  for(const name of document.querySelectorAll('[data-name-label]')) name.textContent=settings.t(name.dataset.nameLabel);
+});
+const tr = value => settings.t(value);
+const msg = (id, str = '') => { label(id,str); $(id).hidden = !str; };
+label('presence','подключение…');
+label('voice','микрофон выкл');
 function stage(title,hint='', unlock=false, overlay=false) {
   msg('stageTitle',title); msg('stageHint',hint);
   $('unlock').hidden=!unlock;
@@ -35,29 +46,29 @@ let ws,state,player,playerReady=false,playerState='',localId,participants=[],clo
 const clockNow=()=>Date.now()+clock;
 const send = data => { if(ws?.readyState!==WebSocket.OPEN)return false; ws.send(JSON.stringify(data)); return true; };
 const voice=createVoice(send,(text,on)=>{
-  msg('voiceStatus',text); $('voice').textContent=on?'микрофон вкл':'микрофон выкл'; $('voice').setAttribute('aria-pressed',String(on));
+  msg('voiceStatus',text); label('voice',on?'микрофон вкл':'микрофон выкл'); $('voice').setAttribute('aria-pressed',String(on));
 });
-let videoMuted=get('video-muted')==='1';
 function applyMute(){
-  $('mute').setAttribute('aria-pressed',String(videoMuted));
-  $('mute').setAttribute('aria-label',videoMuted?'Включить звук видео':'Выключить звук видео');
-  try{player?.setMuted ? player.setMuted(videoMuted) : player?.setVolume?.(videoMuted?0:1);}catch{}
+  const {muted,volume}=settings.value;
+  $('mute').setAttribute('aria-pressed',String(muted));
+  $('mute').setAttribute('aria-label',tr(muted?'Включить звук видео':'Выключить звук видео'));
+  try{player?.setVolume?.(player?.setMuted ? volume/100 : muted?0:volume/100);player?.setMuted?.(muted);}catch{}
 }
 function controls(){
   const enabled=Boolean(playerReady && state?.source && ws?.readyState===WebSocket.OPEN);
   $('toggle').disabled=!enabled; $('seek').disabled=!enabled || !Number($('seek').max);
-  $('toggle').textContent=state?.playing?'пауза':'играть';
-  $('toggle').setAttribute('aria-label',state?.playing?'Пауза':'Воспроизвести');
+  label('toggle',state?.playing?'пауза':'играть');
+  $('toggle').setAttribute('aria-label',tr(state?.playing?'Пауза':'Воспроизвести'));
 }
 function chat(m){
   const row=document.createElement('li'), name=document.createElement('strong'), body=document.createElement('span');
-  name.textContent=m.senderId===localId?'ты':m.name||'гость'; body.textContent=m.text||'';
+  if(m.senderId===localId||!m.name){name.dataset.nameLabel=m.senderId===localId?'ты':'гость';name.textContent=tr(name.dataset.nameLabel);}else name.textContent=m.name; body.textContent=m.text||'';
   row.append(name,body); $('messages').append(row);
   while($('messages').childElementCount>80)$('messages').firstChild.remove();
   $('messages').scrollTop=$('messages').scrollHeight;
 }
 function setPresence(p){
-  participants=p; $('presence').textContent=p.length+' в комнате';
+  participants=p; label('presence',p.length+' в комнате');
   voice.setPeers(localId,p.map(x=>x.id));
 }
 function update(next) {
@@ -155,7 +166,7 @@ function connect() {
   socket.addEventListener('close',async e=>{
     if(ws!==socket)return;
     clearInterval(pingTimer); controls();
-    if(e.code===4001){$('presence').textContent='комната открыта в другой вкладке';return;}
+    if(e.code===4001){label('presence','комната открыта в другой вкладке');return;}
     if(e.code===1006 && retry>=1){
       try {
         const lookup=await fetch('/api/rooms/'+roomId,{cache:'no-store',signal:AbortSignal.timeout(2500)});
@@ -164,9 +175,9 @@ function connect() {
       if(ws!==socket)return;
     }
     if(e.code===4404 || roomGone){
-      roomGone=true; $('presence').textContent='комната закрыта'; msg('roomError','Комната уже закрыта. Создай новую на главной.');return;
+      roomGone=true; label('presence','комната закрыта'); msg('roomError','Комната уже закрыта. Создай новую на главной.');return;
     }
-    $('presence').textContent='переподключение…';
+    label('presence','переподключение…');
     retryTimer=setTimeout(connect, Math.min(7500,400*2**Math.min(retry++,5)));
   });
 }
@@ -221,7 +232,7 @@ $('unlock').addEventListener('click',()=>{
 $('seek').addEventListener('input',()=>{dragging=true;});
 $('seek').addEventListener('change',()=>{dragging=false; control('seek',Number($('seek').value));});
 $('seek').addEventListener('blur',()=>{dragging=false;});
-$('mute').addEventListener('click',()=>{videoMuted=!videoMuted;put('video-muted',videoMuted?'1':'0');applyMute();});
+$('mute').addEventListener('click',()=>{settings.set({muted:!settings.value.muted});});
 applyMute();
 $('fullscreen').addEventListener('click',()=>{
   if(document.fullscreenElement)void document.exitFullscreen?.();
@@ -240,7 +251,7 @@ $('chat').addEventListener('submit',e=>{
 });
 $('voice').addEventListener('click',()=>void voice.toggle());
 document.addEventListener('keydown',e=>{
-  if(e.code==='Space' && !e.repeat && !e.target.closest?.('input,button,textarea,[contenteditable],dialog') && !$('toggle').disabled){
+  if(e.code==='Space' && !e.repeat && !e.target.closest?.('input,button,textarea,select,[contenteditable],dialog') && !$('toggle').disabled){
     e.preventDefault();$('toggle').click();
   }
 });

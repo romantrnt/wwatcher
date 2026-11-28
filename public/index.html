@@ -7,7 +7,7 @@
 <script src="/vendor/hls.js" defer></script><script src="/app.js" type="module"></script>
 </head>
 <body>
-<header><a class="brand" href="/">wwatcher<span></span></a><div id="headerActions" hidden><span id="presence">подключение…</span><button id="invite" type="button">пригласить</button></div></header>
+<header><a class="brand" href="/"><img class="wordmark-on-dark" src="/wordmark-dark.svg" alt="wwatcher"><img class="wordmark-on-light" src="/wordmark-light.svg" alt="wwatcher"></a><div class="header-tools"><div id="headerActions" hidden><span id="presence">подключение…</span><button id="invite" type="button">пригласить</button></div><button id="settingsButton" type="button" aria-haspopup="dialog">настройки</button></div></header>
 <main>
 <section id="home">
 <div class="intro">
@@ -44,5 +44,12 @@
 </section>
 </main>
 <dialog id="share"><form method="dialog"><div class="aside-top"><h2>ссылка на комнату</h2><button aria-label="Закрыть">×</button></div></form><div class="input-action"><input id="inviteLink" readonly aria-label="Ссылка на комнату"><button id="copy" class="primary" type="button">копировать</button></div><small id="copyResult" aria-live="polite"></small></dialog>
+<dialog id="settings" aria-labelledby="settingsTitle">
+<form method="dialog" class="aside-top"><h2 id="settingsTitle">настройки</h2><button aria-label="Закрыть">×</button></form>
+<div class="settings-row"><label for="language">язык</label><select id="language"><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select></div>
+<div class="settings-row"><label for="theme">тема</label><select id="theme"><option value="system">системная</option><option value="dark">тёмная</option><option value="light">светлая</option></select></div>
+<div class="settings-row"><label for="volume">громкость видео</label><div class="volume-field"><input id="volume" type="range" min="0" max="100" value="100"><output for="volume" id="volumeValue">100%</output></div></div>
+<div class="settings-foot"><a id="releaseLink" href="https://github.com/romantrnt/wwatcher/releases" target="_blank" rel="noopener noreferrer">сборки и обновления</a></div>
+</dialog>
 </body>
 </html>
