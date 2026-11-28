@@ -1,6 +1,6 @@
 # room protocol
 
-Start `node server/index.mjs`. Default bind `127.0.0.1:8787`; set `HOST=0.0.0.0` only behind a configured HTTPS reverse proxy, or deliberately for LAN testing. The server does not download or proxy media.
+Start `node server/index.mjs`. Default bind `127.0.0.1:8787`; set `HOST=0.0.0.0` only behind a configured HTTPS reverse proxy, or deliberately for LAN testing. Each browser loads media from its source except for the bounded public Google Drive relay.
 
 ## HTTP
 

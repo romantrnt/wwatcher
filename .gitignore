@@ -2,3 +2,11 @@ node_modules/
 public/vendor/
 dist/
 *.log
+
+# Local room secrets and app signing artifacts
+.env
+rooms.json
+rooms.json.*.tmp
+*.p12
+*.jks
+*.keystore
