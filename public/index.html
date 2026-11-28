@@ -1,92 +1,121 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ece9f8"><meta name="description" content="Смотреть видео вместе по одной ссылке.">
-<title>wwatcher</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=stereo-1">
-<script src="/vendor/hls.js" defer></script><script src="/app.js?v=gate-1" type="module"></script>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#222831">
+ <meta name="description" content="Смотреть видео вместе по одной ссылке.">
+ <title>wwatcher</title>
+ <link rel="icon" href="/watchmark.svg" type="image/svg+xml">
+ <link rel="stylesheet" href="/style.css?v=meeting-1">
+ <link rel="stylesheet" href="/knowns-action.css?v=1">
+ <link rel="stylesheet" href="/ambient-ascii.css?v=1">
+ <script type="module" src="/ambient-ascii.js?v=1"></script>
+ <script src="/vendor/hls.js" defer></script><script src="/app.js?v=meeting-1" type="module"></script>
 </head>
 <body>
-<header>
- <a class="brand" href="/" aria-label="wwatcher"><span class="brand-sign" aria-hidden="true"><i></i><i></i></span><span>wwatcher</span></a>
- <div class="header-tools"><div id="headerActions" hidden><span id="nowSource" hidden></span><span id="presence" class="sr-only">подключение…</span><button id="invite" type="button">пригласить</button></div><button id="settingsButton" type="button" aria-haspopup="dialog">настройки</button></div>
-</header>
-<main>
-<section id="home" data-source="idle">
- <div class="admission">
-   <div class="home-title"><h1><span lang="ru" data-ui-lang="ru">Что смотрим?</span><span lang="en" data-ui-lang="en">What are we watching?</span></h1><img class="stereo-grid" src="/stereo-dots.svg" alt="" width="80" height="50"></div>
-   <form id="start" novalidate>
-     <div class="admission-field">
-       <label for="firstUrl">видео или приглашение</label>
-       <div class="link-launcher">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 6.6l2-2a3.6 3.6 0 1 1 5 5l-4.1 4.2a3.6 3.6 0 0 1-5.1 0m-.8 3.6-2 2a3.6 3.6 0 1 1-5-5l4.1-4.2a3.6 3.6 0 0 1 5.1 0"/></svg>
-        <input id="firstUrl" type="text" inputmode="url" placeholder="вставь ссылку" autocomplete="off" spellcheck="false" aria-describedby="launcherHint">
-        <button class="primary" type="submit" aria-label="Открыть ссылку" id="launch"><span>открыть</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
-       </div>
-     </div>
-     <div class="admission-actions">
-       <p id="launcherHint" aria-live="polite">YouTube · Rutube · VK Видео · файлы</p>
-       <button type="submit" form="start" id="emptyRoom">пустая комната</button>
-     </div>
-   </form>
-   <p id="homeError" class="error" role="alert" hidden></p>
- </div>
+ <header class="mast">
+  <a class="identity" href="/" aria-label="wwatcher"><img src="/watchmark.svg" width="30" height="30" alt="">wwatcher</a>
+  <span id="presence" class="sr-only">подключение…</span>
+  <button id="settingsButton" type="button" aria-haspopup="dialog">настройки</button>
+ </header>
+ <main>
+  <section id="home" class="entry" data-source="idle">
+   <canvas id="ambientAscii" aria-hidden="true"></canvas>
+   <div id="homeChoice">
+    <h1><span class="ru">Смотреть вместе</span><span class="en">Watch together</span></h1>
+    <p class="entry-sub"><span class="ru">Одно видео, общая пауза. Просто отправь ссылку.</span><span class="en">One video, shared controls. Just send a link.</span></p>
+    <nav class="routes">
+     <div id="createAction"><button id="hostChoice" class="primary fallback-create" type="button"><span class="ru">Создать комнату</span><span class="en">Create your room</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+    <p class="account-note"><span class="ru">Без аккаунта</span><span class="en">No account needed</span></p>
+     <button id="guestChoice" class="text-button" type="button" aria-controls="guestEntry"><span class="ru">Войти по ссылке</span><span class="en">Join by link</span></button>
+    </nav>
+    <p id="homeError" class="error" role="alert" hidden></p>
+   </div>
+   <section id="guestEntry" class="entry-task" hidden>
+    <button id="guestBack" type="button" class="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span class="ru">Назад</span><span class="en">Back</span></button>
+    <h1><span class="ru">Войти по ссылке</span><span class="en">Join by link</span></h1>
+    <form id="joinForm" novalidate>
+     <label for="joinUrl"><span class="ru">Ссылка-приглашение</span><span class="en">Invitation link</span></label>
+     <input id="joinUrl" type="text" inputmode="url" placeholder="https://…" autocomplete="off" spellcheck="false" aria-describedby="joinError">
+     <p id="joinError" class="error" role="alert" hidden></p>
+     <div class="task-actions"><button class="primary" id="joinSubmit" type="submit"><span class="ru">Открыть комнату</span><span class="en">Open room</span></button></div>
+    </form>
+   </section>
+  </section>
 
-</section>
-<section id="room" hidden>
- <div class="room-view"><div id="viewingSurface">
- <div id="screen">
-  <div id="player"></div>
-  <div id="placeholder">
-    <img class="room-dots" src="/stereo-dots.svg" alt="" width="150" height="95">
-    <strong id="stageTitle">добавь видео</strong><span id="stageHint"></span>
-    <button id="unlock" class="primary" type="button" hidden>включить видео</button><button id="pickSource" class="primary" type="button" hidden>выбрать источник</button>
-    <div id="sourceRecovery" hidden><button id="retryVideo" type="button">повторить</button><a id="openOriginal" target="_blank" rel="noopener noreferrer">открыть оригинал</a></div>
-  </div>
- </div>
- <div class="transport">
-   <button id="toggle" disabled aria-label="Воспроизвести" title="Пробел">играть</button>
-   <span id="time">0:00</span><input id="seek" type="range" min="0" max="0" step="0.1" value="0" disabled aria-label="Позиция видео"><span id="duration">0:00</span>
-   <button id="mute" aria-label="Выключить звук видео" aria-pressed="false" title="Звук видео"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="sound" d="M15 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="slash" d="m16 10 4 4m0-4-4 4"/></svg></button>
-   <button id="cinema" type="button" aria-pressed="false" aria-label="Кинозал" title="Кинозал"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/></svg></button>
-   <button id="resync" type="button" disabled aria-label="Синхронизировать видео" title="Синхронизировать видео"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6"/></svg></button>
-   <button id="fullscreen" aria-label="Во весь экран" title="Во весь экран"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button>
- </div>
- </div>
- <p id="playbackNote" aria-live="polite" hidden></p><p id="roomError" class="error" role="alert" hidden></p>
- </div>
- <aside id="roomCompanion">
- <nav class="room-tools" aria-label="Панель комнаты"><div class="panel-heading"><span id="panelTitle">комната</span><span id="roomOnline" role="status"></span></div><div class="panel-actions">
-   <button id="chooseVideo" type="button" aria-haspopup="dialog">+ видео</button>
-   <button id="showChat" type="button" aria-controls="roomDrawer" aria-expanded="false">чат</button>
-   <button id="showPeople" type="button" aria-controls="roomDrawer" aria-expanded="false"><span>люди</span><span id="roomPeopleCount"></span></button>
-   <button id="showQueue" type="button" aria-controls="roomDrawer" aria-expanded="false">очередь</button>
-   <button id="voice" type="button" aria-pressed="false">микрофон выкл</button>
- </div></nav>
- <p id="voiceStatus" aria-live="polite" hidden></p>
-<dialog id="roomDrawer" aria-labelledby="drawerTitle">
- <form method="dialog" class="aside-top"><h2 id="drawerTitle">чат</h2><button aria-label="Закрыть">×</button></form>
- <section id="chatView" hidden><ol id="messages" aria-live="polite" aria-label="Сообщения"></ol><form id="chat" class="input-action"><label class="sr-only" for="message">сообщение</label><input id="message" placeholder="сообщение" maxlength="500" required autocomplete="off"><button aria-label="Отправить сообщение">отпр.</button></form></section>
- <section id="roomPeople" aria-labelledby="roomPeopleTitle" hidden><h2 class="sr-only" id="roomPeopleTitle">участники</h2><ol id="peopleList"></ol><label id="hostModeLabel" hidden><input id="hostOnly" type="checkbox"> <span>только ведущий управляет видео</span></label></section>
- <section id="queuePanel" aria-labelledby="queueTitle" hidden><h2 class="sr-only" id="queueTitle">очередь</h2><div class="aside-top"><button id="queueAddVideo" type="button">добавить</button><button id="queueNext" type="button" disabled>следующее</button></div><label id="autoplayLabel" hidden><input id="autoplayNext" type="checkbox"> <span>автоматически включать следующее</span></label><p id="queueEmpty">добавь следующее видео по ссылке</p><ol id="queueList"></ol></section>
-</dialog>
- </aside>
-</section>
-</main>
-<dialog id="sourceDialog" aria-labelledby="sourceTitle">
-<form method="dialog" class="aside-top"><h2 id="sourceTitle">видео в комнате</h2><button aria-label="Закрыть">×</button></form>
-<form id="sourceForm"><label for="sourceUrl">сменить видео</label><div class="input-action"><input id="sourceUrl" type="url" placeholder="https://…" autocomplete="off" required><button class="primary" type="submit" name="open">открыть</button><button type="submit" name="queue">в очередь</button></div></form>
-<p id="sourceError" class="error" role="alert" hidden></p>
-</dialog>
-<dialog id="share"><form method="dialog"><div class="aside-top"><h2>ссылка на комнату</h2><button aria-label="Закрыть">×</button></div></form><div class="input-action"><input id="inviteLink" readonly aria-label="Ссылка на комнату"><button id="copy" class="primary" type="button">копировать</button></div><button id="nativeShare" type="button" hidden>поделиться</button><small id="copyResult" aria-live="polite"></small></dialog>
-<dialog id="settings" aria-labelledby="settingsTitle">
-<form method="dialog" class="aside-top"><h2 id="settingsTitle">настройки</h2><button aria-label="Закрыть">×</button></form>
-<div class="settings-tiles"><div class="settings-row setting-card"><span id="languageLabel">язык</span><div class="choice-bar" role="group" aria-labelledby="languageLabel" id="language"><button type="button" value="ru" lang="ru">Русский</button><button type="button" value="en" lang="en">English</button></div></div>
-<div class="settings-row setting-card"><span id="themeLabel">тема</span><div class="choice-bar" role="group" aria-labelledby="themeLabel" id="theme"><button type="button" value="system">системная</button><button type="button" value="dark">тёмная</button><button type="button" value="light">светлая</button></div></div>
-</div><div class="settings-desk"><div class="settings-row"><label for="volume">громкость видео</label><div class="volume-field"><input id="volume" type="range" min="0" max="100" value="100"><output for="volume" id="volumeValue">100%</output></div></div>
-<div class="settings-row"><label for="voiceVolume">громкость голоса</label><div class="volume-field"><input id="voiceVolume" type="range" min="0" max="100" value="100"><output for="voiceVolume" id="voiceVolumeValue">100%</output></div></div>
-<div class="settings-row"><label for="nickname">имя в комнате</label><input id="nickname" maxlength="32" autocomplete="off" placeholder="зритель"></div>
-</div><div class="settings-foot"><a id="releaseLink" href="https://github.com/romantrnt/wwatcher/releases" target="_blank" rel="noopener noreferrer">сборки и обновления</a></div>
-</dialog>
+   <div id="joinGate" class="guest-gate" hidden>
+    <h2 id="joinGateTitle"><span class="ru">Тебя пригласили в комнату</span><span class="en">You're invited to watch together</span></h2>
+    <p id="gateError" class="error" role="status" aria-live="polite"></p>
+    <button id="enterRoom" class="primary" type="button" disabled><span class="ru">Войти и смотреть</span><span class="en">Join and watch</span></button>
+    <a id="joinGateHome" href="/"><span class="ru">На главную</span><span class="en">Back to home</span></a>
+   </div>
+  <section id="room" hidden>
+   <div class="room-top">
+    <div><h1 id="panelTitle">комната</h1><span id="nowSource" hidden></span></div>
+    <div id="headerActions" hidden><span id="roomOnline" role="status"></span><button id="invite" type="button">пригласить</button></div>
+   </div>
+   <div id="viewingSurface">
+    <div id="screen">
+     <div id="player"></div>
+     <div id="placeholder">
+      <div class="paired-track" aria-hidden="true"><i></i><i></i></div>
+      <strong id="stageTitle">добавь видео</strong><span id="stageHint"></span>
+      <button id="unlock" type="button" class="primary" hidden>включить видео</button>
+      <button id="pickSource" type="button" class="primary" hidden>выбрать источник</button>
+      <div id="sourceRecovery" hidden><button id="retryVideo" type="button">повторить</button><a id="openOriginal" target="_blank" rel="noopener noreferrer">открыть оригинал</a></div>
+     </div>
+    </div>
+    <div class="transport">
+     <div class="current-time"><span id="time">0:00</span><input id="seek" type="range" min="0" max="0" step="0.1" value="0" disabled aria-label="Позиция видео"><span id="duration">0:00</span></div>
+     <div class="player-actions">
+      <button id="toggle" disabled aria-label="Воспроизвести" title="Пробел">играть</button>
+      <button id="mute" aria-label="Выключить звук видео" aria-pressed="false" title="Звук видео"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="sound" d="M15 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="slash" d="m16 10 4 4m0-4-4 4"/></svg></button>
+      <button id="cinema" type="button" aria-pressed="false" aria-label="Кинозал" title="Кинозал"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/></svg></button>
+      <button id="resync" type="button" disabled aria-label="Синхронизировать видео" title="Синхронизировать видео"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6"/></svg></button>
+      <button id="fullscreen" aria-label="Во весь экран" title="Во весь экран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button>
+     </div>
+    </div>
+   </div>
+   <p id="playbackNote" aria-live="polite" hidden></p>
+   <p id="roomError" class="error" role="alert" hidden></p>
+   <div id="roomCompanion">
+    <nav class="room-tools" aria-label="Панель комнаты">
+     <button id="showQueue" type="button" aria-controls="roomDrawer" aria-expanded="false">очередь</button>
+     <button id="showChat" type="button" aria-controls="roomDrawer" aria-expanded="false">чат</button>
+     <button id="showPeople" type="button" aria-controls="roomDrawer" aria-expanded="false"><span>люди</span><span id="roomPeopleCount"></span></button>
+     <button id="voice" type="button" aria-pressed="false">микрофон выкл</button>
+     <button id="chooseVideo" type="button" aria-haspopup="dialog">+ видео</button>
+    </nav>
+    <p id="voiceStatus" aria-live="polite" hidden></p>
+    <dialog id="roomDrawer" aria-labelledby="drawerTitle">
+     <form method="dialog" class="dialog-head"><h2 id="drawerTitle">чат</h2><button class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button></form>
+     <section id="chatView" hidden><ol id="messages" aria-live="polite" aria-label="Сообщения"></ol><form id="chat" class="input-action"><label class="sr-only" for="message">сообщение</label><input id="message" placeholder="сообщение" maxlength="500" required autocomplete="off"><button aria-label="Отправить сообщение">отпр.</button></form></section>
+     <section id="roomPeople" aria-labelledby="roomPeopleTitle" hidden><h2 class="sr-only" id="roomPeopleTitle">участники</h2><ol id="peopleList"></ol><label id="hostModeLabel" hidden><input id="hostOnly" type="checkbox"><span>только ведущий управляет видео</span></label></section>
+     <section id="queuePanel" aria-labelledby="queueTitle" hidden><h2 class="sr-only" id="queueTitle">очередь</h2><div class="queue-actions"><button id="queueAddVideo" type="button">добавить</button><button id="queueNext" type="button" disabled>следующее</button></div><label id="autoplayLabel" hidden><input id="autoplayNext" type="checkbox"><span>автоматически включать следующее</span></label><p id="queueEmpty">добавь следующее видео по ссылке</p><ol id="queueList"></ol></section>
+    </dialog>
+   </div>
+  </section>
+ </main>
+
+ <dialog id="sourceDialog" aria-labelledby="sourceTitle">
+  <form method="dialog" class="dialog-head"><h2 id="sourceTitle">видео в комнате</h2><button class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button></form>
+  <form id="sourceForm"><label for="sourceUrl">сменить видео</label><div class="input-action"><input id="sourceUrl" type="url" placeholder="https://…" autocomplete="off" required><button class="primary" type="submit" name="open">открыть</button><button type="submit" name="queue">в очередь</button></div></form>
+  <p id="sourceError" class="error" role="alert" hidden></p>
+ </dialog>
+ <dialog id="share">
+  <form method="dialog" class="dialog-head"><h2>ссылка на комнату</h2><button class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button></form>
+  <div class="input-action"><input id="inviteLink" readonly aria-label="Ссылка на комнату"><button id="copy" class="primary" type="button">копировать</button></div>
+  <button id="nativeShare" type="button" hidden>поделиться</button><small id="copyResult" aria-live="polite"></small>
+ </dialog>
+ <dialog id="settings" aria-labelledby="settingsTitle">
+  <form method="dialog" class="dialog-head"><h2 id="settingsTitle">настройки</h2><button class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button></form>
+  <div class="setting"><span id="languageLabel">язык</span><div class="segmented" role="group" aria-labelledby="languageLabel" id="language"><button type="button" value="ru" lang="ru">Русский</button><button type="button" value="en" lang="en">English</button></div></div>
+  <div class="setting"><span id="themeLabel">тема</span><div class="segmented" role="group" aria-labelledby="themeLabel" id="theme"><button type="button" value="system">системная</button><button type="button" value="dark">тёмная</button><button type="button" value="light">светлая</button></div></div>
+  <div class="setting"><label for="volume">громкость видео</label><div class="setting-range"><input id="volume" type="range" min="0" max="100" value="100"><output for="volume" id="volumeValue">100%</output></div></div>
+  <div class="setting"><label for="voiceVolume">громкость голоса</label><div class="setting-range"><input id="voiceVolume" type="range" min="0" max="100" value="100"><output for="voiceVolume" id="voiceVolumeValue">100%</output></div></div>
+  <div class="setting"><label for="nickname">имя в комнате</label><input id="nickname" maxlength="32" autocomplete="off" placeholder="зритель"></div>
+  <a id="releaseLink" href="https://github.com/romantrnt/wwatcher/releases" target="_blank" rel="noopener noreferrer">сборки и обновления</a>
+ </dialog>
 </body>
 </html>
