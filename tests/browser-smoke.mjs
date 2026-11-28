@@ -1,6 +1,6 @@
 /* Run: PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node tests/browser-smoke.mjs */
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {mkdir,mkdtemp,readFile,rm} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -129,6 +129,17 @@ try{
   for(const p of [a,b])await p.waitForFunction(()=>!document.querySelector('#toggle').disabled && document.querySelector('video').currentTime<1);
   await a.locator('#toggle').click();
   for(const p of [a,b])await p.waitForFunction(()=>document.querySelector('video').currentTime>1);
+  if(process.env.WWATCHER_PLAYING_SHOTS){
+    const target=process.env.WWATCHER_PLAYING_SHOTS;
+    await mkdir(target,{recursive:true});
+    for(const [p,name] of [[a,'desktop'],[b,'phone']]){
+      await p.locator('#showChat').click();
+      assert(await p.locator('#roomDrawer').isVisible());
+      await p.waitForFunction(()=>!document.querySelector('video').paused);
+      await p.screenshot({path:join(target,'playing-'+name+'.png')});
+      await p.keyboard.press('Escape');
+    }
+  }
   await b.locator('#mute').click();
   assert.equal(await b.locator('video').evaluate(v=>v.muted),true);
   assert.equal(await a.locator('video').evaluate(v=>v.muted),false);
