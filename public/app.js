@@ -1,9 +1,9 @@
 import { normalizePeerMix } from './voice-mix.js';
 import { resolveSource, createPlayer } from './sources.js';
 import { roomPosition, correction } from './sync.js';
-import { createVoice } from './voice.js?v=studio-1';
-import { initSettings } from './settings.js?v=studio-1';
-import { initSourcePicker } from './source-picker.js?v=pixel-1';
+import { createVoice } from './voice.js?v=studio-2';
+import { initSettings } from './settings.js?v=studio-2';
+import { initSourcePicker } from './source-picker.js?v=studio-2';
 const $ = id => document.getElementById(id);
 const roomId = location.pathname.match(/^\/(?:room|r)\/([A-Za-z0-9_-]+)\/?$/)?.[1];
 const tokenKey = id => 'room-member:' + id;
@@ -87,6 +87,15 @@ function setPresence(p){
   participants=p; label('presence',p.length+' в комнате');
   voice.setPeers(localId,p.map(x=>x.id));renderPeople();
 }
+const dockViews={showChat:'chatView',showPeople:'roomPeople',showQueue:'queuePanel'};
+function showRoomPanel(selected){
+  for(const [button,view] of Object.entries(dockViews)){
+    $(button).setAttribute('aria-pressed',String(button===selected));
+    $(view).hidden=button!==selected;
+  }
+  if(selected==='showChat')$('messages').scrollTop=$('messages').scrollHeight;
+}
+for(const button of Object.keys(dockViews))$(button).addEventListener('click',()=>showRoomPanel(button));
 let peopleDrawKey='';
 const mixKey='wwatcher-mix:'+roomId;
 const peerMix=new Map();

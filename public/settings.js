@@ -13,7 +13,9 @@ export function cleanSettings(raw) {
 }
 
 const english = {
-  'смотрим\nвместе.': 'watch\ntogether.',
+  'смотрим вместе':'watch together',
+  'Одна ссылка на комнату. Один момент в видео.':'One room link. One shared timeline.',
+  'Панель комнаты':'Room panel', 'люди':'people',
   'выбери видео. скинь ссылку. смотри вместе.': 'pick a video, share a link and watch together.',
   'смотрим':'now watching',
   'источник':'source', 'VK Видео':'VK Video', 'Прямая ссылка':'Direct link',
@@ -85,7 +87,7 @@ export function initSettings(onChange) {
   const staticNodes = [
     ['.intro h1'], ['.intro > p'], ['#start label'], ['#start button'], ['#settingsButton'], ['#invite'],
     ['#unlock'], ['#pickSource'], ['#retryVideo'], ['#openOriginal'], ['#nativeShare'], ['#cinema','aria-label'], ['#cinema','title'], ['#resync','aria-label'], ['#resync','title'], ['#sourceForm label'], ['#sourceForm button[name=open]'], ['#sourceForm button[name=queue]'], ['#queueTitle'], ['#watchTitle'], ['#queueNext'], ['#queueEmpty'], ['#autoplayLabel span'],
-    ['#roomPeopleTitle'], ['#hostModeLabel span'], ['label[for=nickname]'], ['#nickname','placeholder'], ['aside h2'], ['#chat label'], ['#chat button'],
+    ['#roomPeopleTitle'], ['#showChat'], ['#showPeople span:first-child'], ['#showQueue'], ['.dock-views','aria-label'], ['#hostModeLabel span'], ['label[for=nickname]'], ['#nickname','placeholder'], ['#chat label'], ['#chat button'],
     ['#share h2'], ['#copy'], ['#settingsTitle'], ['#languageLabel'], ['#themeLabel'],
     ['label[for=volume]'], ['label[for=voiceVolume]'], ['#theme button[value=system]'], ['#theme button[value=dark]'], ['#theme button[value=light]'],
     ['#releaseLink'], ['#toggle','title'], ['#seek','aria-label'], ['#mute','title'], ['#fullscreen','title'],
@@ -93,7 +95,7 @@ export function initSettings(onChange) {
     ['#share button[aria-label]','aria-label'], ['#settings button[aria-label]','aria-label'], ['#inviteLink','aria-label'],
   ].map(([selector, attr]) => {
     const node = document.querySelector(selector);
-    return [node, attr, selector === '.intro h1' ? 'смотрим\nвместе.' : attr ? node.getAttribute(attr) : node.textContent];
+    return [node, attr, attr ? node.getAttribute(attr) : node.textContent];
   });
   function render() {
     document.documentElement.lang = value.language;

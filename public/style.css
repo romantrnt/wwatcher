@@ -194,3 +194,34 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
  #settings .settings-row:has(.choice-bar){grid-template-columns:minmax(0,1fr);gap:5px}
  #settings .choice-bar{width:100%}
 }
+
+/* One projection, one dock. The source form stays reachable no matter which dock page is open. */
+#home{max-width:1000px;margin-top:clamp(12px,7vh,74px)}
+#home .entry-frame{min-height:350px;grid-template-columns:minmax(0,1.28fr) minmax(0,.72fr)}
+#home h1{font-size:clamp(2.55rem,4.8vw,4.65rem);line-height:.97;margin-bottom:10px;letter-spacing:-.075em;text-wrap:balance}
+#home .intro>p{margin-bottom:23px;max-width:46ch}
+#start .source-picker{margin:17px 0 0}
+#start .source-picker-list{grid-template-columns:repeat(5,minmax(0,1fr))}
+#start .source-picker-list button{min-height:60px;padding:5px;display:grid;justify-items:center;align-content:center;text-align:center;gap:3px;font-size:.68rem}
+#start .source-picker-list button:nth-child(5){grid-column:auto}
+#start .source-picker-list .source-glyph{width:26px;height:26px}
+#room .room-sidebar{padding:0;overflow:hidden}
+.room-dock{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:8px;border-bottom:1px solid var(--line)}
+.dock-views{display:flex;gap:2px;align-items:center}
+.dock-views button{padding-inline:7px;border-color:transparent;min-height:37px;flex:none;font-size:.83rem;background:transparent}
+.dock-views [aria-pressed=true]{background:var(--bg);border-color:var(--line);color:var(--ink)}
+#roomPeopleCount{float:none;margin-inline-start:4px;font-size:.69rem}
+#voice{font-size:.78rem;padding-inline:7px;min-height:37px}
+#voiceStatus{padding:8px 12px 0}
+#room #roomPeople,#room .dock-view{padding:8px 11px 11px;margin:0;border:0}
+#room .queue-panel .aside-top{justify-content:flex-end}
+#room #messages{height:clamp(170px,26vw,335px)}
+#room.cinema #messages{height:125px}
+@media(max-width:760px){
+ #home .entry-frame{min-height:0}
+ #home h1{font-size:clamp(2.65rem,10vw,4.5rem)}
+ #home .projection{max-height:145px}
+ #home .projection>svg{max-height:145px}
+ #room #messages{height:135px}
+}
+@media(max-width:430px){#start .source-picker-list button{font-size:.65rem;line-height:1.05;padding:4px 2px}}

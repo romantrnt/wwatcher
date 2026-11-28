@@ -27,8 +27,8 @@ export function initSourcePicker(form, translate) {
   hint.className='source-picker-hint';
   hint.id=form.id+'-source-tip';
   input.setAttribute('aria-describedby',hint.id);
-  form.prepend(group);
-  form.append(hint);
+  if(form.id==='start')form.append(hint,group);
+  else {form.prepend(group);form.append(hint);}
   let selection=null, preferSelection=false;
   const home=form.id==='start' ? form.closest('#home') : null;
   const buttons=sources.map(source=>{
