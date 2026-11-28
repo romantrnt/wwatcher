@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { cleanSettings, translate } from '../public/settings.js';
 
 test('preferences reject malformed values and clamp local volume', () => {
-  assert.deepEqual(cleanSettings(null), {language:'ru', theme:'system', volume:100, muted:false});
-  assert.deepEqual(cleanSettings({language:'en', theme:'light', volume:151, muted:true}),
-    {language:'en', theme:'light', volume:100, muted:true});
+  assert.deepEqual(cleanSettings(null), {language:'ru', theme:'system', volume:100, muted:false, nickname:''});
+  assert.deepEqual(cleanSettings({language:'en', theme:'light', volume:151, muted:true, nickname:''}),
+    {language:'en', theme:'light', volume:100, muted:true, nickname:''});
   assert.deepEqual(cleanSettings({language:'fr', theme:'broken', volume:-11, muted:1}),
-    {language:'ru', theme:'system', volume:0, muted:false});
+    {language:'ru', theme:'system', volume:0, muted:false, nickname:''});
   assert.equal(cleanSettings({volume:'42'}).volume,100);
 });
 

@@ -53,14 +53,14 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
     const state=r.state.playing
       ? {...r.state,position:r.state.position+Math.max(0,(r.savedAt-r.state.updatedAt)/1000),updatedAt:now(),playing:false,version:r.state.version+1}
       : r.state;
-    rooms.set(r.id,{...r,state,members:new Map(r.members.map(m=>[m.token,{...m,ws:null}])),driveTickets:new Map(),driveRate:{start:now(),count:0}});
+    rooms.set(r.id,{...r,hostId:r.hostId??r.members[0]?.id,state:{...state,queue:Array.isArray(state.queue)?state.queue.slice(0,20):[],hostOnly:state.hostOnly===true},members:new Map(r.members.map(m=>[m.token,{...m,ws:null}])),driveTickets:new Map(),driveRate:{start:now(),count:0}});
   }
   let dirty=false, persistTimer, saving=Promise.resolve(), persistFault=false;
   function persist(){
     if(!storage||!dirty)return saving;
     dirty=false;
-    const snapshot=[...rooms.values()].map(({id,lastActivity,state,chat,members})=>({
-      id,lastActivity,state,chat:[...chat],savedAt:now(),members:[...members.values()].map(({id,name,token})=>({id,name,token})),
+    const snapshot=[...rooms.values()].map(({id,lastActivity,state,chat,members,hostId})=>({
+      id,hostId,lastActivity,state,chat:[...chat],savedAt:now(),members:[...members.values()].map(({id,name,token})=>({id,name,token})),
     }));
     saving=saving.then(()=>storage.write(snapshot)).then(()=>{persistFault=false;},e=>{
       persistFault=true; if(!dirty)dirty=true; console.error('wwatcher: room storage write failed',e.code||e.name);
@@ -100,9 +100,9 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
       if (limit && now() - limit.start < 60_000) limit.count++;
       else creationLimits.set(ip, { start: now(), count: 1 });
       if (rooms.size >= maxRooms) return json(res, 503, { error: 'Сейчас нет свободных комнат. Попробуйте позже.' });
-      const roomId = id(), memberToken = id();
-      const room = { id: roomId, members: new Map(), lastActivity: now(), chat: [], driveTickets: new Map(), driveRate:{start:now(),count:0}, state: { source: null, sourceVersion: 0, playing: false, position: 0, updatedAt: now(), version: 0 } };
-      room.members.set(memberToken, { id: id(), token: memberToken, name: 'зритель', ws: null });
+      const roomId = id(), memberToken = id(), hostId = id();
+      const room = { id: roomId, hostId, members: new Map(), lastActivity: now(), chat: [], driveTickets: new Map(), driveRate:{start:now(),count:0}, state: { queue: [], hostOnly: false, source: null, sourceVersion: 0, playing: false, position: 0, updatedAt: now(), version: 0 } };
+      room.members.set(memberToken, { id: hostId, token: memberToken, name: 'зритель', ws: null });
       rooms.set(roomId, room); changed();
       req.resume();
       return json(res, 201, { roomId, memberToken, roomUrl: `/r/${roomId}` });
@@ -178,7 +178,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
       ws.isAlive = true;
       ws.on('pong', () => { ws.isAlive = true; });
       room.lastActivity = now();
-      send(ws, { type: 'welcome', clientId: member.id, memberToken: member.token, roomId: room.id, state: room.state, participants: participants(room), chat: room.chat, serverTime: now() });
+      send(ws, { type: 'welcome', clientId: member.id, memberToken: member.token, roomId: room.id, hostId: room.hostId, state: room.state, participants: participants(room), chat: room.chat, serverTime: now() });
       presence(room);
       let messageCount = 0, windowStart = now();
       ws.on('message', (raw, binary) => {
@@ -208,13 +208,60 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
           const data = validDescription ? { description: { type: description.type, sdp: description.sdp } } : { candidate: candidate === null ? null : { candidate: candidate.candidate, sdpMid: typeof candidate.sdpMid === 'string' ? candidate.sdpMid.slice(0, 100) : null, sdpMLineIndex: Number.isInteger(candidate.sdpMLineIndex) ? candidate.sdpMLineIndex : null } };
           send(target.ws, { type: 'rtc', fromId: member.id, data }); return;
         }
-        if (msg.type === 'set-source') {
-          let source; try { source = validateSource(msg.source); } catch (e) { error('bad_source', e.message); return; }
+        const isHost = member.id === room.hostId;
+        const canControl = !room.state.hostOnly || isHost;
+        const denied = () => error('host_only', 'Плеером управляет ведущий.');
+        const saveState = (patch, reason = msg.type) => {
+          room.state = {...room.state, ...patch, version: room.state.version + 1};
+          changed(); broadcast(room, stateMessage(room, reason, member.id));
+        };
+        const runSource = (source, queue = room.state.queue, playing = false) => {
           room.driveTickets.clear();
-          room.state = { source, sourceVersion: room.state.sourceVersion + 1, playing: false, position: 0, updatedAt: now(), version: room.state.version + 1 };
-          changed(); broadcast(room, stateMessage(room, 'set-source', member.id)); return;
+          saveState({source, queue, playing, position:0, updatedAt:now(), sourceVersion:room.state.sourceVersion+1});
+        };
+        if (msg.type === 'room-controls') {
+          if (!isHost) return denied();
+          if (typeof msg.hostOnly !== 'boolean') return error('bad_mode', 'Неизвестный режим управления.');
+          saveState({hostOnly:msg.hostOnly}); return;
+        }
+        if (msg.type === 'set-source' || msg.type === 'queue-add') {
+          if (!canControl) return denied();
+          let source; try { source = validateSource(msg.source); } catch (e) { error('bad_source', e.message); return; }
+          if (msg.type === 'set-source' || !room.state.source) runSource(source);
+          else {
+            if (room.state.queue.length >= 20) return error('queue_full', 'В очереди уже двадцать видео.');
+            saveState({queue:[...room.state.queue,{id:id(),source,addedBy:member.id}]});
+          }
+          return;
+        }
+        if (msg.type === 'queue-remove' || msg.type === 'queue-play' || msg.type === 'queue-next' || msg.type === 'source-ended') {
+          const queue = room.state.queue;
+          if (msg.type === 'source-ended') {
+            if (msg.sourceVersion !== room.state.sourceVersion || !room.state.playing) return;
+            // In host-only rooms a viewer cannot advance or pause via an ended message.
+            if (!canControl) return;
+            if (!Number.isFinite(msg.position) || msg.position < 0 || msg.position > 31_536_000) return;
+            const current=room.state.position+Math.max(0,(now()-room.state.updatedAt)/1000);
+            if (Math.abs(current-msg.position)>3) return;
+            if (queue.length) runSource(queue[0].source,queue.slice(1),true);
+            else saveState({playing:false,position:msg.position,updatedAt:now()});
+            return;
+          }
+          if (msg.type !== 'queue-remove' && msg.sourceVersion !== room.state.sourceVersion) {
+            send(ws, stateMessage(room, 'stale-source', member.id)); return;
+          }
+          const idx = msg.type === 'queue-next' ? (queue.length ? 0 : -1) : queue.findIndex(entry=>entry.id===msg.id);
+          if (idx<0) return error('queue_missing', 'Этого видео уже нет в очереди.');
+          if (msg.type === 'queue-remove') {
+            if (!isHost && (!canControl || queue[idx].addedBy!==member.id)) return denied();
+          } else if (!canControl) return denied();
+          const remainder=queue.filter((_,i)=>i!==idx);
+          if (msg.type === 'queue-remove') saveState({queue:remainder});
+          else runSource(queue[idx].source,remainder,true);
+          return;
         }
         if (['play', 'pause', 'seek'].includes(msg.type)) {
+          if (!canControl) return denied();
           if (!room.state.source) { error('no_source', 'Сначала выберите видео'); return; }
           if (msg.sourceVersion !== room.state.sourceVersion) { send(ws, stateMessage(room, 'stale-source', member.id)); return; }
           if (!Number.isFinite(msg.position) || msg.position < 0 || msg.position > 31_536_000) { error('bad_position', 'Некорректная позиция видео'); return; }

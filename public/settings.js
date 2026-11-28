@@ -1,4 +1,4 @@
-const defaults = { language: 'ru', theme: 'system', volume: 100, muted: false };
+const defaults = { language: 'ru', theme: 'system', volume: 100, muted: false, nickname: '' };
 
 export function cleanSettings(raw) {
   const x = raw && typeof raw === 'object' ? raw : {};
@@ -6,7 +6,8 @@ export function cleanSettings(raw) {
     language: x.language === 'en' ? 'en' : defaults.language,
     theme: ['system', 'dark', 'light'].includes(x.theme) ? x.theme : defaults.theme,
     volume: typeof x.volume === 'number' && Number.isFinite(x.volume) ? Math.max(0, Math.min(100, Math.round(x.volume))) : defaults.volume,
-    muted: x.muted === true
+    muted: x.muted === true,
+    nickname: typeof x.nickname === 'string' ? x.nickname.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0,32) : ''
   };
 }
 
@@ -15,6 +16,11 @@ const english = {
   'вставь ссылку на видео и отправь другу ссылку на комнату.': 'paste a video link and share the room with a friend.',
   'ссылка на видео': 'video link', 'создать комнату': 'create room',
   'настройки': 'settings', 'язык': 'language', 'тема': 'theme', 'системная': 'system', 'тёмная': 'dark', 'светлая': 'light',
+  'имя в комнате':'display name', 'зритель':'viewer', 'участники':'people', 'ведущий':'host',
+  'только ведущий управляет видео':'only the host controls video', 'Плеером управляет ведущий.':'Only the host controls video.',
+  'очередь':'queue', 'в очередь':'add to queue', 'следующее':'next', 'смотреть':'play', 'убрать':'remove',
+  'добавь следующее видео по ссылке':'add the next video by link', 'В очереди уже двадцать видео.':'The queue already has twenty videos.',
+  'Этого видео уже нет в очереди.':'This video is no longer in the queue.',
   'громкость видео': 'video volume', 'сборки и обновления': 'downloads and updates',
   'подключение…': 'connecting…', 'переподключение…': 'reconnecting…',
   'комната открыта в другой вкладке': 'room open in another tab', 'комната закрыта': 'room closed',
@@ -69,7 +75,8 @@ export function initSettings(onChange) {
   const media = matchMedia('(prefers-color-scheme: light)');
   const staticNodes = [
     ['.intro h1'], ['.intro > p'], ['#start label'], ['#start button'], ['#settingsButton'], ['#invite'],
-    ['#unlock'], ['#sourceForm label'], ['#sourceForm button'], ['aside h2'], ['#chat label'], ['#chat button'],
+    ['#unlock'], ['#sourceForm label'], ['#sourceForm button[name=open]'], ['#sourceForm button[name=queue]'], ['#queueTitle'], ['#queueNext'], ['#queueEmpty'],
+    ['#roomPeopleTitle'], ['#hostModeLabel span'], ['label[for=nickname]'], ['#nickname','placeholder'], ['aside h2'], ['#chat label'], ['#chat button'],
     ['#share h2'], ['#copy'], ['#settingsTitle'], ['label[for=language]'], ['label[for=theme]'],
     ['label[for=volume]'], ['#theme option[value=system]'], ['#theme option[value=dark]'], ['#theme option[value=light]'],
     ['#releaseLink'], ['#toggle','title'], ['#seek','aria-label'], ['#mute','title'], ['#fullscreen','title'],
@@ -93,6 +100,7 @@ export function initSettings(onChange) {
     $('language').value = value.language;
     $('theme').value = value.theme;
     $('volume').value = value.volume;
+    if(document.activeElement!==$('nickname')) $('nickname').value = value.nickname;
     $('volumeValue').value = value.volume + '%';
   }
   function set(patch) {
@@ -106,6 +114,7 @@ export function initSettings(onChange) {
   $('theme').addEventListener('change', e => set({theme:e.target.value}));
   $('volume').addEventListener('input', e => set({volume:Number(e.target.value)}));
   media.addEventListener?.('change', () => { if (value.theme === 'system') render(); });
+  $('nickname').addEventListener('change', e => {set({nickname:e.target.value}); e.target.value=value.nickname;});
   render();
   return { get value() { return value; }, set, t: input => translate(input, value.language) };
 }

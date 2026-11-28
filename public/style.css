@@ -22,3 +22,12 @@ dialog{width:min(440px,calc(100% - 32px));padding:16px;border:1px solid var(--li
 .volume-field input{width:100%;min-width:0;accent-color:var(--ink)}.volume-field output{min-width:3.4em;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 .settings-foot{padding-top:13px;font-size:.875rem}.settings-foot a{color:var(--ink)}
 @media(max-width:530px){header{flex-wrap:wrap;height:auto;min-height:68px;padding-block:8px}.header-tools{gap:6px}#headerActions{gap:6px}#presence{display:none}#settingsButton,#invite{padding-inline:8px}}
+
+.queue-panel{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
+.queue-panel p,#peopleList{color:var(--muted);font-size:.9rem}#queueList,#peopleList{list-style:none;padding:0;margin:6px 0}
+#queueList li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:6px 0;min-width:0}
+#queueList li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#queueList button{font-size:.8rem;padding-inline:8px}#roomPeople{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+#roomPeople summary{cursor:pointer;color:var(--muted)}#hostModeLabel{display:flex;align-items:center;gap:6px;margin:6px 0 0}
+#hostModeLabel input{min-height:0;accent-color:var(--ink)}#nickname{width:100%;min-width:0}
+@media(max-width:450px){#sourceForm .input-action{flex-wrap:wrap}#sourceUrl{flex-basis:100%}}

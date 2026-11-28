@@ -43,3 +43,10 @@ Client messages:
 - Same-origin browser HTTP/WS only. `ALLOWED_ORIGINS` is an exact comma-separated allowlist for additional frontend/native wrapper origins; do not set wildcards. Non-browser clients with no Origin can connect with an invite.
 - IP limits use the TCP peer (not untrusted forwarded headers). Behind one reverse proxy, all users share that quota until an explicit trusted-proxy policy is added.
 - HTTPS/WSS required outside local development. Do not expose this process directly as an internet deployment without TLS, upstream traffic limits, and the intended origin configuration.
+
+## Queue and control modes
+
+- `welcome.hostId` is the identity of the room creator. It is not a credential. `state.queue` contains up to twenty `{id,source,addedBy}` entries. `state.hostOnly` defaults to false.
+- `queue-add` validates a source. In an empty room it selects that source; otherwise it appends it without changing the playhead. `queue-play` selects by ID, and `queue-next` consumes the head. Both require the current `sourceVersion`. `queue-remove` is available to the host and, in shared mode, to the participant that added the item.
+- The host can send `room-controls` with a boolean `hostOnly`. Disabled guest controls are also rejected at the server. `source-ended` checks the source generation and proximity to the reported end, and can advance the head only as an authorized controller.
+- Mutations are all broadcast, including queue edits. Host, preferences for shared control, and queue survive server restarts. Nickname, language, theme, and volume are local web preferences; no account is created.

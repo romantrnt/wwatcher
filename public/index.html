@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141414"><meta name="description" content="Смотреть видео вместе по одной ссылке.">
-<title>wwatcher</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
-<script src="/vendor/hls.js" defer></script><script src="/app.js" type="module"></script>
+<title>wwatcher</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?v=room-2">
+<script src="/vendor/hls.js" defer></script><script src="/app.js?v=room-2" type="module"></script>
 </head>
 <body>
 <header><a class="brand" href="/"><img class="wordmark-on-dark" src="/wordmark-dark.svg" alt="wwatcher"><img class="wordmark-on-light" src="/wordmark-light.svg" alt="wwatcher"></a><div class="header-tools"><div id="headerActions" hidden><span id="presence">подключение…</span><button id="invite" type="button">пригласить</button></div><button id="settingsButton" type="button" aria-haspopup="dialog">настройки</button></div></header>
@@ -32,10 +32,12 @@
 <button id="fullscreen" aria-label="Во весь экран" title="Во весь экран">⛶</button>
 </div>
 <p id="playbackNote" aria-live="polite" hidden></p>
-<form id="sourceForm"><label for="sourceUrl">сменить видео</label><div class="input-action"><input id="sourceUrl" type="url" placeholder="https://…" autocomplete="off" required><button class="primary">открыть</button></div></form>
+<form id="sourceForm"><label for="sourceUrl">сменить видео</label><div class="input-action"><input id="sourceUrl" type="url" placeholder="https://…" autocomplete="off" required><button class="primary" name="open">открыть</button><button name="queue">в очередь</button></div></form>
+<section id="queuePanel" class="queue-panel" aria-labelledby="queueTitle"><div class="aside-top"><h2 id="queueTitle">очередь</h2><button id="queueNext" type="button" disabled>следующее</button></div><p id="queueEmpty">добавь следующее видео по ссылке</p><ol id="queueList"></ol></section>
 <p id="roomError" class="error" role="alert" hidden></p>
 </div>
 <aside>
+<details id="roomPeople"><summary id="roomPeopleTitle">участники</summary><ol id="peopleList"></ol><label id="hostModeLabel" hidden><input id="hostOnly" type="checkbox"> <span>только ведущий управляет видео</span></label></details>
 <div class="aside-top"><h2>чат</h2><button id="voice" aria-pressed="false" type="button">микрофон выкл</button></div>
 <p id="voiceStatus" aria-live="polite" hidden></p>
 <ol id="messages" aria-live="polite" aria-label="Сообщения"></ol>
@@ -49,6 +51,7 @@
 <div class="settings-row"><label for="language">язык</label><select id="language"><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select></div>
 <div class="settings-row"><label for="theme">тема</label><select id="theme"><option value="system">системная</option><option value="dark">тёмная</option><option value="light">светлая</option></select></div>
 <div class="settings-row"><label for="volume">громкость видео</label><div class="volume-field"><input id="volume" type="range" min="0" max="100" value="100"><output for="volume" id="volumeValue">100%</output></div></div>
+<div class="settings-row"><label for="nickname">имя в комнате</label><input id="nickname" maxlength="32" autocomplete="off" placeholder="зритель"></div>
 <div class="settings-foot"><a id="releaseLink" href="https://github.com/romantrnt/wwatcher/releases" target="_blank" rel="noopener noreferrer">сборки и обновления</a></div>
 </dialog>
 </body>
