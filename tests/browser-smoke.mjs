@@ -33,6 +33,11 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/
 try{
   const one=await browser.newContext({viewport:{width:1220,height:900}});
   const two=await browser.newContext({viewport:{width:375,height:812},isMobile:true,hasTouch:true});
+  for(const context of [one,two]) await context.addInitScript(()=>{
+    const sockets=window.testRoomSockets=[], calls=window.testVoiceCalls=[];
+    window.WebSocket=class extends window.WebSocket {constructor(...args){super(...args);sockets.push(this);}};
+    window.RTCPeerConnection=class extends window.RTCPeerConnection {constructor(...args){super(...args);calls.push(this);}};
+  });
   const a=await one.newPage(),b=await two.newPage();
   const errors=[];
   for(const p of [a,b])p.on('pageerror',e=>errors.push(e.message));
@@ -78,6 +83,19 @@ try{
   await a.waitForFunction(()=>document.querySelector('#voice').getAttribute('aria-pressed')==='true');
   await b.waitForFunction(()=>document.querySelector('audio')?.srcObject?.getAudioTracks().length===1);
   await a.waitForFunction(()=>document.querySelector('#voiceStatus').textContent==='голос подключён');
+  await b.locator('#voice').click();
+  const voiceFlow=async p=>p.waitForFunction(async()=>{
+    const pc=window.testVoiceCalls.at(-1);
+    if(pc?.connectionState!=='connected')return false;
+    const stats=[...(await pc.getStats()).values()];
+    return stats.some(s=>s.type==='inbound-rtp'&&s.kind==='audio'&&s.packetsReceived>3)
+      && stats.some(s=>s.type==='outbound-rtp'&&s.kind==='audio'&&s.packetsSent>3);
+  },null,{timeout:15000});
+  await Promise.all([a,b].map(voiceFlow));
+  await b.evaluate(()=>window.testRoomSockets.at(-1).close());
+  await b.waitForFunction(()=>window.testRoomSockets.length>1&&window.testRoomSockets.at(-1).readyState===WebSocket.OPEN);
+  await Promise.all([a,b].map(voiceFlow));
+  await b.locator('#voice').click();
   await a.locator('#sourceUrl').fill('http://media.example:'+mediaPort+'/vod.m3u8');
   await a.locator('#sourceForm button[name=open]').click();
   for(const p of [a,b])await p.waitForFunction(()=>!document.querySelector('#toggle').disabled && document.querySelector('video').currentTime<1);
@@ -129,7 +147,7 @@ try{
   assert.equal(await b.locator('#volume').inputValue(),'37');
   assert.equal(await b.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   assert.deepEqual(errors,[]);
-  console.log('OK: 2 Chromium contexts; create/invite, late join, play/pause, seek, reload, chat, mobile width, test-microphone RTC, HLS source switch, local mute and persisted language/theme/volume.');
+  console.log('OK: 2 Chromium contexts; create/invite, late join, play/pause, seek, reload, chat, mobile width, two-way test-mic RTP and voice reconnect, HLS source switch, local mute and persisted language/theme/volume.');
 } finally {
   await browser.close();
   await new Promise(r=>{media.close(r);media.closeAllConnections();});
