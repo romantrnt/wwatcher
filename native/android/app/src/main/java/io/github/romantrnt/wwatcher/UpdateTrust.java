@@ -1,6 +1,6 @@
 package io.github.romantrnt.wwatcher;
 final class UpdateTrust {
- static final String PUBLIC_KEY_B64 = "";
+ static final String PUBLIC_KEY_B64 = "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAlIVLG5K4WKJZfgTsJVzWSwZh9sYjODqaosZFT/v+95NlSJxiPNBAs5jM4Tu+6ynCp4wEX6BSHb0k2joQp5jeo5DHgOSJvL8kX0AGHJXld3lxFU90AjOmpzR9+BwvfVhihorB8Uib4/1gE2Y2aQpw1OOjLJ6NhbL+J7bEogfe71xY3A5b2cpJGi1R/yN0361dGHJ8b8j20pOX1IUMBRT3ZX+tWj+blEBEef59m4BsVQU+J96DtfKtoDML5fj5jdYV9JdG24eMNhhvouAPy+3jKceah4686p6acRgPx4m8H8Yud7tdYBBa5F0CluHIvt5rDyBMhSFjvI8GUY/krxjy9aAMmvcFTYAGpkFlyCVcaUp3GtlGZOdCo0siYSdDB9YxsWYRaIoABGhE9fbplwXMvtypQ8XaRf9T6xsg3quyzHUpuR4LyNOtsnB7wppJzUgY7tMU13X0waKauY7V/w6SekHBiOCYMx10AirkcJkyhuXQ357tDAX5ihMtmw9/U+GHAgMBAAE=";
  static final String APK_CERT_SHA256 = "322c7c3fe73c6cdb7477c10e7e8b6245be24350a5e6a45f138619fa1bdeecf71";
  private UpdateTrust() {}
 }

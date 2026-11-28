@@ -12,7 +12,7 @@ import org.json.JSONObject;
 
 final class Releases {
  static final String ORIGIN = "https://github.com/romantrnt/wwatcher/releases";
- static final String BUILD_TAG = "v0.1.0-rc.1";
+ static final String BUILD_TAG = "v0.2.0-rc.1";
  private static final String API = "https://api.github.com/repos/romantrnt/wwatcher/releases?per_page=30";
  private static final Pattern TAG = Pattern.compile("v?(0|[1-9]\\d{0,7})\\.(0|[1-9]\\d{0,7})\\.(0|[1-9]\\d{0,7})(?:-(alpha|beta|rc)\\.(0|[1-9]\\d{0,7}))?");
  static int[] version(String tag) {

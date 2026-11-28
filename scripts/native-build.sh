@@ -9,9 +9,11 @@ case "${1:-}" in
   cd "$root/native/android"
   : "${ANDROID_HOME:?Set ANDROID_HOME to an Android SDK with platform 35 and build-tools 35.0.0}"
   : "${JAVA_HOME:?Set JAVA_HOME to JDK 17 or 21}"
+  version="$(sed -n "s/.*versionName '\([0-9][0-9.]*\)'.*/\1/p" app/build.gradle)"
+  [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Cannot determine Android version' >&2; exit 1; }
   task=assembleDebug
   source_apk=app/build/outputs/apk/debug/app-debug.apk
-  output_apk=wwatcher-0.1.0-android-debug.apk
+  output_apk=wwatcher-${version}-android-debug.apk
   if [[ "$variant" != android ]]; then
     task=assembleRelease
     if [[ "$variant" == android-release ]]; then
@@ -25,11 +27,11 @@ for name in sys.argv[1:]:
   raise SystemExit('Signing files must be owned by the current user and have permissions 600: ' + name)
 PY
       source_apk=app/build/outputs/apk/release/app-release.apk
-      output_apk=wwatcher-0.1.0-android-release.apk
+      output_apk=wwatcher-${version}-android-release.apk
     else
       unset WWATCHER_ANDROID_KEYSTORE WWATCHER_ANDROID_PASSWORD_FILE WWATCHER_ANDROID_KEY_PASSWORD_FILE
       source_apk=app/build/outputs/apk/release/app-release-unsigned.apk
-      output_apk=wwatcher-0.1.0-android-release-unsigned.apk
+      output_apk=wwatcher-${version}-android-release-unsigned.apk
     fi
   fi
   if [[ -x ./gradlew ]]; then ./gradlew --no-daemon "$task"; else gradle --no-daemon "$task"; fi

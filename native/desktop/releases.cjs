@@ -1,6 +1,6 @@
 const ORIGIN = 'https://github.com/romantrnt/wwatcher/releases';
 const API = 'https://api.github.com/repos/romantrnt/wwatcher/releases?per_page=30';
-const BUILD_TAG = 'v0.1.0-rc.1';
+const BUILD_TAG = 'v0.2.0-rc.1';
 const TAG = /^v?(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})(?:-(alpha|beta|rc)\.(0|[1-9]\d{0,7}))?$/;
 function version(tag) {
   const m = typeof tag === 'string' && TAG.exec(tag);
