@@ -43,6 +43,14 @@ try{
     await page.locator('#peopleList .peer-mute').waitFor();
     await fit();await shot('room-people');
     await page.keyboard.press('Escape');assert(!(await page.locator('#roomDrawer').isVisible()));
+    await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:base.origin});
+    await page.locator('#invite').click();
+    await page.locator('#copy').click();
+    await page.waitForFunction(()=>document.querySelector('#copy').dataset.copy==='done');
+    assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),page.url());
+    assert.equal(await page.locator('#copy').evaluate(x=>x===document.activeElement),true);
+    await shot('invite-copied');
+    await page.keyboard.press('Escape');
     await page.locator('#chooseVideo').click();
     await page.locator('#sourceDialog').waitFor();
     assert.equal(await page.locator('#sourceUrl').evaluate(x=>x===document.activeElement),true);

@@ -437,11 +437,34 @@ $('nativeShare').addEventListener('click',async()=>{
   try{await navigator.share({title:'wwatcher 🍿',url:$('inviteLink').value});}
   catch(e){if(e.name!=='AbortError')msg('copyResult','скопируй выделенную ссылку');}
 });
-$('invite').addEventListener('click',()=>{$('inviteLink').value=location.origin+location.pathname;msg('copyResult');$('share').showModal();});
-$('copy').addEventListener('click',async()=>{
-  $('inviteLink').select();
-  try{await navigator.clipboard.writeText($('inviteLink').value);msg('copyResult','ссылка скопирована');}
-  catch{msg('copyResult','скопируй выделенную ссылку');}
+const copyButton=$('copy'), shareDialog=$('share');
+let copyGeneration=0;
+function copyState(mode){
+  copyButton.dataset.copy=mode;
+  copyButton.setAttribute('aria-busy',String(mode==='working'));
+  copyButton.setAttribute('aria-disabled',String(mode==='working'));
+}
+$('invite').addEventListener('click',()=>{
+  copyGeneration++;
+  copyState('idle');
+  $('inviteLink').value=location.origin+location.pathname;
+  msg('copyResult');
+  shareDialog.showModal();
+});
+copyButton.addEventListener('click',async()=>{
+  if(copyButton.dataset.copy==='working')return;
+  const generation=++copyGeneration;
+  copyState('working');
+  try{
+    await navigator.clipboard.writeText($('inviteLink').value);
+    if(generation!==copyGeneration||!shareDialog.open)return;
+    copyState('done');msg('copyResult','ссылка скопирована');
+  }catch{
+    if(generation!==copyGeneration||!shareDialog.open)return;
+    copyState('idle');
+    $('inviteLink').focus();$('inviteLink').select();
+    msg('copyResult','скопируй выделенную ссылку');
+  }
 });
 $('chat').addEventListener('submit',e=>{
   e.preventDefault();const text=$('message').value.trim();
