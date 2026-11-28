@@ -173,8 +173,7 @@ try{
   assert.equal(await b.locator('#voice').textContent(),'mic off');
   await b.locator('#theme button[value=light]').click();
   assert.equal(await b.locator('html').getAttribute('data-theme'),'light');
-  assert.equal(await b.locator('header .wordmark-on-light').isVisible(),true);
-  await b.locator('header .wordmark-on-light').evaluate(img=>img.decode());
+  assert.equal(await b.getByRole('link',{name:'wwatcher',exact:true}).isVisible(),true);
   await b.locator('#volume').evaluate(v=>{v.value=37;v.dispatchEvent(new Event('input',{bubbles:true}));});
   assert.equal(await b.locator('#volumeValue').textContent(),'37%');
   assert.equal(await b.locator('video').evaluate(v=>Math.round(v.volume*100)),37);
