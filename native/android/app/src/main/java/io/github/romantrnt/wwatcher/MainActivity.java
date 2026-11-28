@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.os.SystemClock;
 import android.provider.Settings;
 import java.io.File;
@@ -190,7 +191,10 @@ public class MainActivity extends Activity {
     return;
    }
    Uri uri=new Uri.Builder().scheme("content").authority(getPackageName()+".updates").appendPath(stagedUpdate.getName()).build();
-   Intent install=new Intent(Intent.ACTION_INSTALL_PACKAGE).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+   Intent install=new Intent(Intent.ACTION_INSTALL_PACKAGE).setDataAndType(uri,"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+   ResolveInfo installer=getPackageManager().resolveActivity(install,PackageManager.MATCH_SYSTEM_ONLY|PackageManager.MATCH_DEFAULT_ONLY);
+   if(installer==null || installer.activityInfo==null) throw new IllegalStateException("No system installer");
+   install.setClassName(installer.activityInfo.packageName,installer.activityInfo.name);
    install.putExtra(Intent.EXTRA_RETURN_RESULT,true);
    startActivityForResult(install,UPDATE_INSTALL);
   }catch(Exception e){clearStaged();Toast.makeText(this,"Не удалось открыть установщик Android",Toast.LENGTH_LONG).show();}
