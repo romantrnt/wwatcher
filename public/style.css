@@ -26,6 +26,7 @@ button:disabled{opacity:.49;cursor:not-allowed}
 button:not(:disabled):hover{background:var(--line)}
 button:not(:disabled):active{transform:translateY(1px)}
 button[aria-expanded=true],button[aria-pressed=true]{background:var(--signal);color:var(--signal-ink)}
+button:is([aria-expanded=true],[aria-pressed=true]):not(:disabled):hover{background:var(--signal);color:var(--signal-ink)}
 button.primary,#invite{background:var(--accent);color:var(--accent-ink)}
 button.primary:not(:disabled):hover,#invite:hover{background:var(--accent);filter:brightness(.92)}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
@@ -170,3 +171,6 @@ dialog[open]:modal{animation:arrive 180ms cubic-bezier(.17,.8,.3,1) both}
 }
 @media (max-width:390px){#sourceForm .input-action{flex-wrap:wrap}#sourceForm .input-action input{flex:1 0 100%}.admission-actions{flex-wrap:wrap}#launch{min-width:88px;padding:0 9px;gap:4px}.brand{font-size:17px}.header-tools button{padding:0 8px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+.person-info{display:grid;gap:1px;min-width:0}
+.person-info small{display:block;color:var(--muted);font-size:12px}

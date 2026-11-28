@@ -41,6 +41,15 @@ try{
     await page.locator('#showPeople').click();
     await page.waitForFunction(()=>document.querySelectorAll('#peopleList li').length===2);
     await page.locator('#peopleList .peer-mute').waitFor();
+    const selectedContrast=await page.locator('#showPeople').evaluate(el=>{
+      const lum=value=>{
+        const [r,g,b]=value.match(/[0-9.]+/g).slice(0,3).map(v=>{const x=Number(v)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;});
+        return .2126*r+.7152*g+.0722*b;
+      };
+      const style=getComputedStyle(el), v=[lum(style.color),lum(style.backgroundColor)].sort((a,b)=>b-a);
+      return (v[0]+.05)/(v[1]+.05);
+    });
+    assert(selectedContrast>=4.5,`selected controls contrast ${selectedContrast.toFixed(2)}:1 at ${w}px`);
     await fit();await shot('room-people');
     await page.keyboard.press('Escape');assert(!(await page.locator('#roomDrawer').isVisible()));
     await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:base.origin});
