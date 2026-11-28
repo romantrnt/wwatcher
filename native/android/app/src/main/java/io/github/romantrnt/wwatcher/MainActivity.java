@@ -7,6 +7,8 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.os.SystemClock;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import java.io.File;
 import android.net.Uri;
@@ -25,6 +27,13 @@ public class MainActivity extends Activity {
  private long settingsShownAt;
  private boolean failed;
  private boolean updating;
+ private boolean checkingUpdates, userRequestedCheck;
+ private Updates.Candidate availableUpdate;
+ private String updateResult="";
+ private TextView updateNotice;
+ private Button updateCheck,updateDownload;
+ private final Handler updateHandler=new Handler(Looper.getMainLooper());
+ private final Runnable startupCheck=()->checkForUpdates(true);
  private File stagedUpdate;
  private static final int UPDATE_PERMISSION=48, UPDATE_INSTALL=49;
  private String server = "";
@@ -81,6 +90,8 @@ public class MainActivity extends Activity {
   });
   String saved=validate(getSharedPreferences(PREF,MODE_PRIVATE).getString("server",""));
   connect(saved==null ? OFFICIAL : saved, false);
+  if(!UpdateTrust.PUBLIC_KEY_B64.isEmpty() && (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)==0)
+   updateHandler.postDelayed(startupCheck,UpdateDiscovery.DELAY_MS);
  }
  private void finishMic(boolean allow) { if(pendingMic!=null) { if(allow && ownOrigin(pendingMic.getOrigin())) pendingMic.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else pendingMic.deny(); pendingMic=null; } }
  @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results) { super.onRequestPermissionsResult(code,permissions,results); if(code==7) finishMic(results.length>0 && results[0]==PackageManager.PERMISSION_GRANTED); }
@@ -119,42 +130,60 @@ public class MainActivity extends Activity {
   custom.addView(input);custom.addView(button("подключиться",v->{String url=validate(input.getText().toString());if(url==null){input.setError("Нужен HTTPS-адрес");return;}settings.dismiss();connect(url,true);}));content.addView(custom);
   content.addView(label("сборки и обновления",20));
   content.addView(label("Установлена версия "+Releases.BUILD_TAG.substring(1),15));
-  TextView result=label("",15);result.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-  Button download=button("скачать обновление",v->{});download.setVisibility(View.GONE);
-  Button check=button("проверить",v->{});
-  check.setOnClickListener(v->{
-   if(updating) return;
-   check.setEnabled(false);download.setVisibility(View.GONE);result.setText("Проверяем выпуски…");
-   new Thread(()->{
-    Releases.Result found=null;Updates.Candidate candidate=null;boolean ok=false;
-    try {
-     found=Releases.check();
-     if(found!=null && found.newer){
-      int floor=getSharedPreferences(PREF,MODE_PRIVATE).getInt("update_floor",0);
-      candidate=Updates.check(found.tag,getApplicationContext(),floor);
-      storeUpdateFloor(candidate.code);
-     }
-     ok=true;
-    } catch(Exception ignored){}
-    final boolean success=ok;final Releases.Result release=found;final Updates.Candidate verified=candidate;
-    runOnUiThread(()->{
-     if(isDestroyed() || settingsShownAt!=opened || settings==null || !settings.isShowing()) return;
-     check.setEnabled(true);
-     if(!success) result.setText("Не удалось подтвердить обновление. Открой список сборок или повтори позже.");
-     else if(release==null) result.setText("Нет подходящей сборки для Android.");
-     else if(!release.newer) result.setText("У вас актуальная сборка.");
-     else {
-      result.setText("Доступна проверенная версия "+verified.tag.substring(1)+".");
-      download.setVisibility(View.VISIBLE);
-      download.setOnClickListener(x->downloadUpdate(verified,opened,result,check,download));
-     }
-    });
-   },"wwatcher-release-check").start();
+  updateNotice=label("",15);updateNotice.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+  updateDownload=button("скачать обновление",v->{
+   if(availableUpdate!=null && !checkingUpdates)downloadUpdate(availableUpdate,opened,updateNotice,updateCheck,updateDownload);
   });
-  content.addView(check);content.addView(button("все сборки",v->browser(Releases.ORIGIN)));content.addView(result);content.addView(download);
+  updateCheck=button("проверить",v->checkForUpdates(false));
+  content.addView(updateCheck);content.addView(button("все сборки",v->browser(Releases.ORIGIN)));content.addView(updateNotice);content.addView(updateDownload);
   settings=new AlertDialog.Builder(this).setView(scroll).setNegativeButton("закрыть",null).create();
   settings.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
-  settings.show();
+  settings.show();renderUpdateStatus();
+ }
+ private void renderUpdateStatus(){
+  if(settings==null || !settings.isShowing() || updateNotice==null || updating) return;
+  String hint=UpdateDiscovery.availableHint(getSharedPreferences(PREF,MODE_PRIVATE).getString("update_available",""),Releases.BUILD_TAG);
+  String text=checkingUpdates && userRequestedCheck ? "Проверяем выпуски…" : updateResult;
+  if(text.isEmpty() && !hint.isEmpty()) text="Последняя проверка нашла версию "+hint.replaceFirst("^v","")+". Проверь ещё раз для загрузки.";
+  updateNotice.setText(text);
+  updateCheck.setEnabled(!checkingUpdates || !userRequestedCheck);
+  updateDownload.setEnabled(!checkingUpdates);
+  updateDownload.setVisibility(availableUpdate==null ? View.GONE : View.VISIBLE);
+ }
+ private void checkForUpdates(boolean automatic) {
+  if(isFinishing() || isDestroyed() || updating || stagedUpdate!=null) return;
+  if(checkingUpdates) {
+   if(!automatic){userRequestedCheck=true;renderUpdateStatus();}
+   return;
+  }
+  android.content.SharedPreferences prefs=getSharedPreferences(PREF,MODE_PRIVATE);
+  long now=System.currentTimeMillis();
+  if(automatic && !UpdateDiscovery.shouldDiscover(prefs.getLong("update_check_at",0),prefs.getString("update_check_build",""),Releases.BUILD_TAG,now))return;
+  prefs.edit().putLong("update_check_at",now).putString("update_check_build",Releases.BUILD_TAG).apply();
+  checkingUpdates=true;userRequestedCheck=!automatic;renderUpdateStatus();
+  new Thread(()->{
+   Releases.Result found=null;Updates.Candidate candidate=null;boolean ok=false;
+   try {
+    found=Releases.check();
+    if(found!=null && found.newer){
+     candidate=Updates.check(found.tag,getApplicationContext(),prefs.getInt("update_floor",0));
+     storeUpdateFloor(candidate.code);
+    }
+    prefs.edit().putString("update_available",candidate==null ? "" : candidate.tag).apply();
+    ok=true;
+   }catch(Exception ignored){}
+   final boolean success=ok;final Releases.Result release=found;final Updates.Candidate verified=candidate;
+   runOnUiThread(()->{
+    if(isDestroyed() || isFinishing())return;
+    checkingUpdates=false;
+    if(!success){if(userRequestedCheck)updateResult="Не удалось подтвердить обновление. Открой список сборок или повтори позже.";}
+    else {
+     availableUpdate=verified;
+     updateResult=verified!=null?"Доступна проверенная версия "+verified.tag.substring(1)+".":release==null?"Нет подходящей сборки для Android.":"У вас актуальная сборка.";
+    }
+    userRequestedCheck=false;renderUpdateStatus();
+   });
+  },"wwatcher-release-check").start();
  }
  private void storeUpdateFloor(int code) {
   synchronized (MainActivity.class) {
@@ -208,5 +237,5 @@ public class MainActivity extends Activity {
  @Override public boolean onCreateOptionsMenu(Menu menu) {menu.add("Настройки приложения");return true;}
  @Override public boolean onOptionsItemSelected(MenuItem item) {showSettings(null);return true;}
  @Override public void onBackPressed() {if(fullscreen!=null)closeFullscreen();else if(web.canGoBack() && !failed)web.goBack();else showSettings(null);}
- @Override protected void onDestroy() {if(settings!=null)settings.dismiss();finishMic(false);web.destroy();super.onDestroy();}
+ @Override protected void onDestroy() {updateHandler.removeCallbacks(startupCheck);if(settings!=null)settings.dismiss();finishMic(false);web.destroy();super.onDestroy();}
 }

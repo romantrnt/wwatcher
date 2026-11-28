@@ -8,8 +8,15 @@ if (p.get('failed')) {
   set('connection', 'Не удалось открыть сервер. Проверь соединение или выбери другой адрес.');
   $('retry').hidden = !$('address').value;
 }
-if (p.get('result')) set('result', p.get('result'));
-$('download').hidden = p.get('download') !== '1';
+function renderUpdate({result,available,download}) {
+  set('result',result);
+  $('updateBadge').hidden=!available;
+  $('download').hidden=!download;
+  $('check').disabled=false;
+  $('download').disabled=false;
+}
+renderUpdate({result:p.get('result'),available:p.get('badge')==='1',download:p.get('download')==='1'});
+addEventListener('wwatcher-update-status',event=>renderUpdate(event.detail));
 $('custom').open = p.get('custom') === '1';
 $('official').onclick = () => go('official');
 $('retry').onclick = () => document.querySelector('form').requestSubmit();

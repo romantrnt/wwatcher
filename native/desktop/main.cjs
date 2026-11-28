@@ -5,11 +5,12 @@ const {fileURLToPath} = require('node:url');
 const {validUrl,sameOrigin} = require('./policy.cjs');
 const {BUILD_TAG,ORIGIN,checkRelease} = require('./releases.cjs');
 const {checkSigned,downloadVerified,verifyFile,replaceAppImage} = require('./update.cjs');
+const {DELAY_MS,shouldDiscover,availableHint}=require('./discovery.cjs');
 const OFFICIAL = 'https://170.168.16.240/';
 const setupFile = path.join(__dirname, 'setup.html');
 const prefs = {nodeIntegration:false, contextIsolation:true, sandbox:true, webSecurity:true};
 let win, panel, baseUrl, chosenUrl, failed = false, navigation = 0;
-let pendingRelease, releaseResult, checking = false;
+let pendingRelease, releaseResult, discovery, checking, installing = false;
 const fsp = fs.promises;
 function configPath() { return path.join(app.getPath('userData'),'server.json'); }
 function loadConfig() { try { return validUrl(JSON.parse(fs.readFileSync(configPath(),'utf8')).url); } catch { return null; } }
@@ -22,7 +23,7 @@ async function external(url) {
 }
 function setup(target, custom = false) {
   if (!target || target.isDestroyed()) return;
-  target.loadFile(setupFile, {query:{version:BUILD_TAG,address:chosenUrl||'',custom:custom?'1':'0',failed:failed?'1':'',result:releaseResult||'',download:pendingRelease?'1':'0'}}).catch(() => {});
+  target.loadFile(setupFile, {query:{version:BUILD_TAG,address:chosenUrl||'',custom:custom?'1':'0',failed:failed?'1':'',result:updateStatus().result,download:pendingRelease?'1':'0',badge:updateStatus().available?'1':'0'}}).catch(() => {});
 }
 function openSettings() {
   if (failed) { setup(win); return; }
@@ -47,8 +48,55 @@ function connect(url, persist = false) {
     failed = true; baseUrl = null; setup(win);
   });
 }
+function updateStatus() {
+  const hint=availableHint(discovery,BUILD_TAG);
+  return {
+    result:releaseResult || (hint ? 'Последняя проверка нашла версию '+hint.replace(/^v/,'')+'. Проверь ещё раз для загрузки.' : ''),
+    available:Boolean(pendingRelease||hint),download:Boolean(pendingRelease)
+  };
+}
 function redraw(target) {
-  if (!target.isDestroyed() && exactSetup(target.webContents.getURL())) setup(target);
+  if (!target || target.isDestroyed() || !exactSetup(target.webContents.getURL())) return;
+  // Send only display data, and do not navigate/reload the settings document.
+  target.webContents.executeJavaScript("if(location.protocol==='file:') dispatchEvent(new CustomEvent('wwatcher-update-status',{detail:" + JSON.stringify(updateStatus()) + '}))').catch(()=>{});
+}
+function refreshSettings() {redraw(win);redraw(panel);}
+function discoveryPath() {return path.join(app.getPath('userData'),'update-check.json');}
+function loadDiscovery() {try{return JSON.parse(fs.readFileSync(discoveryPath(),'utf8'));}catch{return undefined;}}
+async function recordDiscovery(value) {
+  discovery=value;
+  await fsp.mkdir(app.getPath('userData'),{recursive:true,mode:0o700});
+  const tmp=await fsp.mkdtemp(path.join(app.getPath('userData'),'.check-'));
+  try {
+    const f=path.join(tmp,'check.json');
+    await fsp.writeFile(f,JSON.stringify(value),{mode:0o600});
+    await fsp.rename(f,discoveryPath());
+  } finally {await fsp.rm(tmp,{recursive:true,force:true});}
+}
+async function performCheck() {
+  const now=Date.now();
+  // Record the attempt before using the network, so repeated short launches are rate-limited too.
+  await recordDiscovery({at:now,build:BUILD_TAG,available:availableHint(discovery,BUILD_TAG)});
+  const release=await checkRelease(process.platform,BUILD_TAG);
+  if(release?.newer) {
+    const signed=await checkSigned(release.tag,process.platform,{floor:await floor()});
+    await remember(signed.code);
+    await recordDiscovery({at:now,build:BUILD_TAG,available:signed.tag});
+    pendingRelease=signed;
+    return 'Доступна проверенная версия '+signed.tag.slice(1)+'.';
+  }
+  await recordDiscovery({at:now,build:BUILD_TAG,available:null});
+  pendingRelease=undefined;
+  return release ? 'У вас актуальная сборка.' : 'Нет подходящей сборки для этого устройства.';
+}
+async function findUpdates(automatic) {
+  if(installing || process.arch!=='x64' || !['linux','win32'].includes(process.platform)) return;
+  if(automatic && !shouldDiscover(discovery,BUILD_TAG)) return;
+  if(!checking) checking=performCheck();
+  const attempt=checking;
+  try {releaseResult=await attempt;}
+  catch {if(!automatic) releaseResult='Не удалось подтвердить обновление. Повтори позже или открой список сборок.';}
+  finally {if(checking===attempt) checking=undefined;refreshSettings();}
 }
 function floorPath() {return path.join(app.getPath('userData'),'update-floor.json');}
 async function floor() {
@@ -73,6 +121,7 @@ async function installUpdate(target,candidate) {
       const backup=await replaceAppImage(staged.file,candidate.asset,process.env.APPIMAGE||'');
       releaseResult='Обновление установлено. Закрой и заново открой приложение.';
       pendingRelease=undefined;
+      await recordDiscovery({at:Date.now(),build:BUILD_TAG,available:null}).catch(()=>{});
       await dialog.showMessageBox(target,{type:'info',message:releaseResult,detail:'Резервная копия: '+backup});
     } else {
       await verifyFile(staged.file,candidate.asset);
@@ -97,26 +146,18 @@ async function command(target, url) {
     case 'connect': { const chosen = validUrl(u.searchParams.get('url')); if (chosen) connect(chosen,true); break; }
     case 'releases': await shell.openExternal(ORIGIN).catch(() => {}); break;
     case 'download':
-      if (checking || !pendingRelease) return;
-      checking=true;
-      try {await installUpdate(target,pendingRelease);} finally {checking=false;redraw(target);}
+      if (installing || checking || !pendingRelease) {redraw(target);return;}
+      installing=true;
+      try {await installUpdate(target,pendingRelease);} finally {installing=false;refreshSettings();}
       break;
     case 'check':
-      if (checking) return;
-      checking=true; pendingRelease=undefined;
-      try {
-        const release = process.arch === 'x64' ? await checkRelease(process.platform,BUILD_TAG) : null;
-        if(!release) releaseResult='Нет подходящей сборки для этого устройства.';
-        else if(!release.newer) releaseResult='У вас актуальная сборка.';
-        else {
-          pendingRelease=await checkSigned(release.tag,process.platform,{floor:await floor()});
-          await remember(pendingRelease.code);
-          releaseResult='Доступна проверенная версия '+pendingRelease.tag.slice(1)+'.';
-        }
-      } catch {
-        pendingRelease=undefined;
-        releaseResult='Не удалось подтвердить обновление. Повтори позже или открой список сборок.';
-      } finally {checking=false;redraw(target);}
+      if(installing) {redraw(target);return;}
+      if(process.arch!=='x64' || !['linux','win32'].includes(process.platform)) {
+        releaseResult='Нет подходящей сборки для этого устройства.';
+        redraw(target);return;
+      }
+      await findUpdates(false);
+
 
   }
 }
@@ -152,6 +193,8 @@ app.whenReady().then(() => {
   win.webContents.on('did-navigate',(_event,url,code) => {
     if (own(url) && code >= 500) { failed = true; baseUrl = null; setup(win); }
   });
+  discovery=loadDiscovery();
   connect(validUrl(process.env.WWATCHER_URL||'')||loadConfig()||OFFICIAL);
+  if(app.isPackaged) setTimeout(()=>findUpdates(true),DELAY_MS).unref();
 });
 app.on('window-all-closed',() => app.quit());

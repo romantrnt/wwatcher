@@ -32,6 +32,7 @@
       "wordmark-light.svg",
       "releases.cjs",
       "update.cjs",
+      "discovery.cjs",
       "update-public.pem"
     ],
     "linux": {

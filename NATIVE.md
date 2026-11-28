@@ -67,7 +67,9 @@ node scripts/native-checksums.cjs
 
 ## Signed native updates
 
-Open the native settings and choose “проверить”. The client queries the official GitHub Releases list, then verifies the exact release's signed `update-manifest.txt` against a release public key embedded in the app. No background polling, download, or installation happens without a user action. A chosen custom room server cannot change update URLs or the pinned key.
+Packaged native clients check release **metadata only** about 15 seconds after launch, at most once per installed version per 12 hours under normal clock conditions. Android debug builds and APKs with no embedded update key skip that startup check. A verified result is shown quietly in native settings; it does not open an installer, interrupt video, or replace a settings form. A saved badge after a restart is a notice, not authorization to install from stale data. “проверить” checks on demand independently of the cooldown. No installer binary downloads or installation happen until requested.
+
+The client queries the official GitHub Releases list and verifies the exact release's signed `update-manifest.txt` against a release public key embedded in the app. A chosen custom room server cannot change update URLs or the pinned key.
 
 Release metadata only selects a candidate. A newer version and increasing build code, the current release channel, an authenticated replay floor, exact fixed official asset links, bounded HTTPS redirects, signed byte count and SHA256 must all pass. Builds made without the dedicated update public key fail closed and offer the manual release list. The GitHub account and TLS do not replace the manifest signature. Stable builds do not offer prereleases. No security bypass or silent updater is implemented.
 

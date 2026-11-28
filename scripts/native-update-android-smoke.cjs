@@ -44,10 +44,16 @@ public final class Verify {
   }
   try{Updates.verify(Files.readAllBytes(p.resolve("ok")),"v0.1.0-rc.3",1,1,"v0.1.0-rc.1",key);throw new AssertionError("tag mismatch");}
   catch(SecurityException rejected){}
-  System.out.println("Android verifier: accepted Node-signed fixture; rejected tampering, schema errors, rollback, replay and tag mismatch.");
+  long now=1700000000000L;
+  if(UpdateDiscovery.shouldDiscover(now,"v0.1.0","v0.1.0",now))throw new AssertionError("cooldown");
+  if(!UpdateDiscovery.shouldDiscover(now,"v0.1.0","v0.2.0",now))throw new AssertionError("new build cooldown");
+  if(!UpdateDiscovery.shouldDiscover(now-UpdateDiscovery.INTERVAL_MS,"v0.1.0","v0.1.0",now))throw new AssertionError("expired cooldown");
+  if(!UpdateDiscovery.availableHint("v0.1.0-rc.2","v0.1.0-rc.1").equals("v0.1.0-rc.2"))throw new AssertionError("verified update notice");
+  if(!UpdateDiscovery.availableHint("v0.2.0-rc.1","v0.1.0").isEmpty())throw new AssertionError("stable channel");
+  System.out.println("Android verifier: accepted Node-signed fixture; rejected tampering, schema errors, rollback, replay and tag mismatch. Discovery cooldown and channel policy passed.");
  }
 }
 `);
- execFileSync(path.join(JAVA_HOME,'bin/javac'),['--release','17','-cp',jar,'-d',tmp,...['Updates.java','UpdateTrust.java','Releases.java'].map(f=>path.join(java,f)),path.join(tmp,'Verify.java')],{stdio:'inherit'});
+ execFileSync(path.join(JAVA_HOME,'bin/javac'),['--release','17','-cp',jar,'-d',tmp,...['Updates.java','UpdateTrust.java','Releases.java','UpdateDiscovery.java'].map(f=>path.join(java,f)),path.join(tmp,'Verify.java')],{stdio:'inherit'});
  execFileSync(path.join(JAVA_HOME,'bin/java'),['-cp',tmp+path.delimiter+jar,'io.github.romantrnt.wwatcher.Verify',tmp],{stdio:'inherit'});
 }finally{fs.rmSync(tmp,{recursive:true,force:true});}
