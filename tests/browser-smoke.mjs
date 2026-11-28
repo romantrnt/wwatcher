@@ -38,8 +38,13 @@ try{
   for(const p of [a,b])p.on('pageerror',e=>errors.push(e.message));
   const origin='http://127.0.0.1:'+roomPort;
   const video='http://media.example:'+mediaPort+'/test.mp4';
-  await a.goto(origin);await a.locator('#firstUrl').fill(video);
-  await a.locator('#start button').click();
+  await a.goto(origin);
+  await a.locator('#start button[data-source=rutube]').click();
+  assert.equal(await a.locator('#firstUrl').getAttribute('placeholder'),'https://rutube.ru/video/…');
+  await a.locator('#firstUrl').fill(video);
+  assert.equal(await a.locator('#start button[data-source=direct]').getAttribute('aria-pressed'),'true');
+  assert.equal(await a.locator('#start button[data-source=rutube]').getAttribute('aria-pressed'),'false');
+  await a.locator('#start button[type=submit]').click();
   await a.waitForURL(/\/r\//);
   await a.waitForFunction(()=>!document.querySelector('#toggle').disabled);
   await a.locator('#toggle').click();
@@ -86,6 +91,7 @@ try{
   await b.locator('#language').selectOption('en');
   assert.equal(await b.locator('html').getAttribute('lang'),'en');
   assert.equal(await b.locator('#settingsTitle').textContent(),'settings');
+  assert.equal(await b.locator('#sourceForm [data-source=direct]').textContent(),'Direct link');
   assert.equal(await b.locator('#voice').textContent(),'mic off');
   await b.locator('#theme').selectOption('light');
   assert.equal(await b.locator('html').getAttribute('data-theme'),'light');

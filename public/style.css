@@ -31,3 +31,12 @@ dialog{width:min(440px,calc(100% - 32px));padding:16px;border:1px solid var(--li
 #roomPeople summary{cursor:pointer;color:var(--muted)}#hostModeLabel{display:flex;align-items:center;gap:6px;margin:6px 0 0}
 #hostModeLabel input{min-height:0;accent-color:var(--ink)}#nickname{width:100%;min-width:0}
 @media(max-width:450px){#sourceForm .input-action{flex-wrap:wrap}#sourceUrl{flex-basis:100%}}
+
+.source-picker{margin:0 0 15px}.source-picker-label{display:block;color:var(--muted);font-size:.82rem;margin-bottom:7px}
+.source-picker-list{display:flex;gap:5px;flex-wrap:wrap}
+.source-picker-list button{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:7px 10px;font-size:.84rem;font-weight:570}
+.source-picker-list button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.source-glyph{width:23px;height:23px;display:inline-block;flex:none;background:currentColor;mask:var(--icon) center/contain no-repeat}
+.glyph-youtube{--icon:url('/icons/youtube.svg')}.glyph-rutube{--icon:url('/icons/rutube.svg')}.glyph-vk{--icon:url('/icons/vk.svg')}.glyph-drive{--icon:url('/icons/drive.svg')}.glyph-link{--icon:url('/icons/link.svg')}
+.source-picker-hint{display:block;margin-top:6px;color:var(--muted);font-size:.82rem}
+@media(max-width:530px){.source-picker-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.source-picker-list button{justify-content:flex-start;white-space:normal;line-height:1.1;padding:5px 6px;gap:5px;text-align:left}.source-glyph{width:20px;height:20px}}

@@ -2,6 +2,7 @@ import { resolveSource, createPlayer } from './sources.js';
 import { roomPosition, correction } from './sync.js';
 import { createVoice } from './voice.js';
 import { initSettings } from './settings.js';
+import { initSourcePicker } from './source-picker.js';
 const $ = id => document.getElementById(id);
 const roomId = location.pathname.match(/^\/(?:room|r)\/([A-Za-z0-9_-]+)\/?$/)?.[1];
 const tokenKey = id => 'room-member:' + id;
@@ -12,10 +13,12 @@ function label(id, str){localized.set(id,str); $(id).textContent=settings.t(str)
 const settings=initSettings(next=>{
   if(lastNickname!==next.nickname){lastNickname=next.nickname;send({type:'rename',name:lastNickname});}
   for(const [id,str] of localized) label(id,str);
-  controls(); applyMute();renderQueue(true);renderPeople();
+  controls(); applyMute();renderQueue(true);renderPeople();renderFirstSource();renderRoomSource();
   for(const name of document.querySelectorAll('[data-name-label]')) name.textContent=settings.t(name.dataset.nameLabel);
 });
 const tr = value => settings.t(value);
+const renderFirstSource=initSourcePicker($('start'),tr);
+const renderRoomSource=initSourcePicker($('sourceForm'),tr);
 const msg = (id, str = '') => { label(id,str); $(id).hidden = !str; };
 label('presence','подключение…');
 label('voice','микрофон выкл');
@@ -60,7 +63,8 @@ const canControl=()=>!state?.hostOnly || localId===hostId;
 function controls(){
   const enabled=Boolean(canControl() && playerReady && state?.source && ws?.readyState===WebSocket.OPEN);
   $('sourceForm').querySelectorAll('button').forEach(b=>{b.disabled=!canControl();});
-  $('sourceUrl').disabled=!canControl();
+  const field=$('sourceUrl');
+  if(field.disabled===canControl()){field.disabled=!canControl();renderRoomSource();}
   $('toggle').disabled=!enabled; $('seek').disabled=!enabled || !Number($('seek').max);
   label('toggle',state?.playing?'пауза':'играть');
   $('toggle').setAttribute('aria-label',tr(state?.playing?'Пауза':'Воспроизвести'));
@@ -125,7 +129,7 @@ async function load(source, version) {
   player?.destroy(); player=null; playerReady=false; readyBlocked=false; playerState=''; endedVersion=-1;
   $('player').replaceChildren(); controls();
   if(!source){ stage('добавь видео','вставь ссылку под плеером'); return;}
-  $('sourceUrl').value=source.url;
+  $('sourceUrl').value=source.url;renderRoomSource();
   stage('загружаем видео',''); msg('roomError');
   const host=document.createElement('div'); $('player').append(host);
   try {

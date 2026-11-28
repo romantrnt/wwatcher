@@ -14,6 +14,9 @@ export function cleanSettings(raw) {
 const english = {
   'смотрим\nвместе.': 'watch\ntogether.',
   'вставь ссылку на видео и отправь другу ссылку на комнату.': 'paste a video link and share the room with a friend.',
+  'источник':'source', 'VK Видео':'VK Video', 'Прямая ссылка':'Direct link',
+  'нужен открытый доступ к файлу':'the file must be publicly accessible',
+  'вставь ссылку на ролик':'paste a video link', 'MP4, WebM или HLS':'MP4, WebM or HLS',
   'ссылка на видео': 'video link', 'создать комнату': 'create room',
   'настройки': 'settings', 'язык': 'language', 'тема': 'theme', 'системная': 'system', 'тёмная': 'dark', 'светлая': 'light',
   'имя в комнате':'display name', 'зритель':'viewer', 'участники':'people', 'ведущий':'host',
