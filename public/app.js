@@ -30,6 +30,7 @@ function renderFirstSource(){
 const renderRoomSource=initSourcePicker($('sourceForm'),tr);
 const msg = (id, str = '') => { label(id,str); $(id).hidden = !str; };
 label('presence','подключение…');
+label('roomOnline','подключение…');
 label('voice','микрофон выкл');
 function stage(title,hint='', unlock=false, overlay=false) {
   msg('stageTitle',title); msg('stageHint',hint);
@@ -45,26 +46,40 @@ function checkedSource(input) {
   if (!s.syncable) throw new Error(s.reason || 'Эту ссылку нельзя синхронизировать.');
   return {type:s.type,url:s.url,...(s.id ? {id:s.id} : {}), ...(s.title ? {title:s.title} : {})};
 }
+const launcher=$('start'), launchButton=$('launch'), emptyButton=$('emptyRoom');
+let launching=false;
+function setLaunchBusy(busy){
+  launching=busy;
+  launcher.setAttribute('aria-busy',String(busy));
+  // Keep the focused primary action focused while denying repeated activation.
+  launchButton.setAttribute('aria-disabled',String(busy));
+  emptyButton.setAttribute('aria-disabled',String(busy));
+  $('home').dataset.launch=busy?'working':'idle';
+}
 $('firstUrl').addEventListener('input',()=>{msg('homeError');renderFirstSource();});
 renderFirstSource();
 $('start').addEventListener('submit',async e=>{
-  e.preventDefault();msg('homeError');
+  e.preventDefault();if(launching)return;msg('homeError');
   const empty=e.submitter?.id==='emptyRoom';
   const link=empty?'':$('firstUrl').value.trim();
   if(!empty && !link){msg('homeError','Вставь ссылку на видео.');$('firstUrl').focus();return;}
   const path=invitationPath(link,location.origin);
-  if(path){location.assign(path);return;}
-  const button=e.submitter||$('launch');button.disabled=true;
+  if(path){setLaunchBusy(true);location.assign(path);return;}
+  setLaunchBusy(true);
   try{
     const source=link?checkedSource(link):null;
-    const res=await fetch('/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const res=await fetch('/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(10000)});
     if(!res.ok)throw new Error('Не удалось создать комнату. Попробуй ещё раз.');
     const created=await res.json();
     put(tokenKey(created.roomId),created.memberToken);
     if(source)put('initial:'+created.roomId,JSON.stringify(source));
     location.assign(created.roomUrl);
-  }catch(err){msg('homeError',err.message);}finally{button.disabled=false;}
+    }catch(err){
+    msg('homeError',err.name==='TimeoutError'?'Не удалось создать комнату. Попробуй ещё раз.':err.message);
+    setLaunchBusy(false);
+  }
 });
+window.addEventListener('pageshow',e=>{if(e.persisted)setLaunchBusy(false);});
 let lastTurnRefresh=0;
 let ws,state,player,playerReady=false,playerState='',localId,hostId,participants=[],clock=0,rtt=Infinity,retry=0,retryTimer,pingTimer,loadSeq=0,loadedVersion=-1,readyBlocked=false,lastApply=0,dragging=false, endedVersion=-1,endedTimer=0,roomGone=false;
 const clockNow=()=>Date.now()+clock;
