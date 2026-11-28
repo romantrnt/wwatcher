@@ -6,6 +6,8 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.SystemClock;
+import android.provider.Settings;
+import java.io.File;
 import android.net.Uri;
 import android.os.Bundle;
 import android.net.http.SslError;
@@ -21,6 +23,9 @@ public class MainActivity extends Activity {
  private AlertDialog settings;
  private long settingsShownAt;
  private boolean failed;
+ private boolean updating;
+ private File stagedUpdate;
+ private static final int UPDATE_PERMISSION=48, UPDATE_INSTALL=49;
  private String server = "";
  private PermissionRequest pendingMic;
  private View fullscreen;
@@ -33,6 +38,7 @@ public class MainActivity extends Activity {
  private boolean ownOrigin(Uri u) { Uri base=Uri.parse(server); return "https".equals(u.getScheme()) && base.getHost()!=null && base.getHost().equalsIgnoreCase(u.getHost()) && port(base)==port(u); }
  @Override public void onCreate(Bundle state) {
   super.onCreate(state);
+  pruneUpdates();
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
   web=new WebView(this);
   chrome=new StudioChrome(this,web,()->showSettings(null));
@@ -113,21 +119,34 @@ public class MainActivity extends Activity {
   content.addView(label("сборки и обновления",20));
   content.addView(label("Установлена версия "+Releases.BUILD_TAG.substring(1),15));
   TextView result=label("",15);result.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-  Button download=button("открыть загрузку",v->{});download.setVisibility(View.GONE);
+  Button download=button("скачать обновление",v->{});download.setVisibility(View.GONE);
   Button check=button("проверить",v->{});
   check.setOnClickListener(v->{
+   if(updating) return;
    check.setEnabled(false);download.setVisibility(View.GONE);result.setText("Проверяем выпуски…");
    new Thread(()->{
-    Releases.Result found=null;boolean ok=false;
-    try {found=Releases.check();ok=true;} catch(Exception ignored){}
-    final boolean success=ok;final Releases.Result release=found;
+    Releases.Result found=null;Updates.Candidate candidate=null;boolean ok=false;
+    try {
+     found=Releases.check();
+     if(found!=null && found.newer){
+      int floor=getSharedPreferences(PREF,MODE_PRIVATE).getInt("update_floor",0);
+      candidate=Updates.check(found.tag,getApplicationContext(),floor);
+      storeUpdateFloor(candidate.code);
+     }
+     ok=true;
+    } catch(Exception ignored){}
+    final boolean success=ok;final Releases.Result release=found;final Updates.Candidate verified=candidate;
     runOnUiThread(()->{
      if(isDestroyed() || settingsShownAt!=opened || settings==null || !settings.isShowing()) return;
      check.setEnabled(true);
-     if(!success) result.setText("Не удалось проверить выпуски. Открой список сборок или повтори позже.");
+     if(!success) result.setText("Не удалось подтвердить обновление. Открой список сборок или повтори позже.");
      else if(release==null) result.setText("Нет подходящей сборки для Android.");
      else if(!release.newer) result.setText("У вас актуальная сборка.");
-     else {result.setText("Доступна версия "+release.tag.replaceFirst("^v","")+". Установка вручную.");download.setOnClickListener(x->browser(release.download));download.setVisibility(View.VISIBLE);}
+     else {
+      result.setText("Доступна проверенная версия "+verified.tag.substring(1)+".");
+      download.setVisibility(View.VISIBLE);
+      download.setOnClickListener(x->downloadUpdate(verified,opened,result,check,download));
+     }
     });
    },"wwatcher-release-check").start();
   });
@@ -135,6 +154,52 @@ public class MainActivity extends Activity {
   settings=new AlertDialog.Builder(this).setView(scroll).setNegativeButton("закрыть",null).create();
   settings.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
   settings.show();
+ }
+ private void storeUpdateFloor(int code) {
+  synchronized (MainActivity.class) {
+   android.content.SharedPreferences prefs=getSharedPreferences(PREF,MODE_PRIVATE);
+   if(code<prefs.getInt("update_floor",0) || !prefs.edit().putInt("update_floor",code).commit()) throw new SecurityException("Cannot record a lower authenticated update code");
+  }
+ }
+ private void pruneUpdates(){
+  File[] files=new File(getCacheDir(),Updates.DIRECTORY).listFiles();
+  if(files!=null) for(File f:files) if(f.getName().matches("wwatcher-[A-Za-z0-9_-]+\\.apk") && System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
+ }
+ private void downloadUpdate(Updates.Candidate candidate,long opened,TextView status,Button check,Button download){
+  if(updating || stagedUpdate!=null) return;
+  updating=true;check.setEnabled(false);download.setEnabled(false);status.setText("Скачиваем и проверяем подпись…");
+  new Thread(()->{
+   File f=null;try{f=Updates.download(candidate,getApplicationContext());}catch(Exception ignored){}
+   final File verified=f;
+   runOnUiThread(()->{
+    updating=false;check.setEnabled(true);download.setEnabled(true);
+    if(isDestroyed() || isFinishing() || settingsShownAt!=opened || settings==null || !settings.isShowing()){if(verified!=null)verified.delete();return;}
+    if(verified==null){status.setText("Не удалось проверить APK. Текущая версия сохранена.");return;}
+    stagedUpdate=verified;
+    status.setText("APK проверен. Установку нужно подтвердить в Android.");
+    installPending(true);
+   });
+  },"wwatcher-update-download").start();
+ }
+ private void installPending(boolean openPermission){
+  if(stagedUpdate==null) return;
+  try{
+   if(!getPackageManager().canRequestPackageInstalls()){
+    if(!openPermission){ clearStaged();Toast.makeText(this,"Android не разрешил установку",Toast.LENGTH_LONG).show();return; }
+    startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName())),UPDATE_PERMISSION);
+    return;
+   }
+   Uri uri=new Uri.Builder().scheme("content").authority(getPackageName()+".updates").appendPath(stagedUpdate.getName()).build();
+   Intent install=new Intent(Intent.ACTION_INSTALL_PACKAGE).setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+   install.putExtra(Intent.EXTRA_RETURN_RESULT,true);
+   startActivityForResult(install,UPDATE_INSTALL);
+  }catch(Exception e){clearStaged();Toast.makeText(this,"Не удалось открыть установщик Android",Toast.LENGTH_LONG).show();}
+ }
+ private void clearStaged(){if(stagedUpdate!=null){stagedUpdate.delete();stagedUpdate=null;}}
+ @Override protected void onActivityResult(int request,int result,Intent data){
+  super.onActivityResult(request,result,data);
+  if(request==UPDATE_PERMISSION) installPending(false);
+  if(request==UPDATE_INSTALL) clearStaged();
  }
  @Override public boolean onCreateOptionsMenu(Menu menu) {menu.add("Настройки приложения");return true;}
  @Override public boolean onOptionsItemSelected(MenuItem item) {showSettings(null);return true;}

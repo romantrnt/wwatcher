@@ -23,7 +23,7 @@ final class Releases {
    stage==null ? 3 : stage.equals("rc") ? 2 : stage.equals("beta") ? 1 : 0,
    m.group(5)==null ? 0 : Integer.parseInt(m.group(5))};
  }
- private static int compare(int[] a,int[] b) {
+ static int compare(int[] a,int[] b) {
   for(int i=0;i<a.length;i++) if(a[i]!=b[i]) return Integer.compare(a[i],b[i]);
   return 0;
  }

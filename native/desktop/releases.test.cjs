@@ -11,7 +11,7 @@ test('release checks compare numeric components, rc order and stable',()=>{
  assert.ok(compare(version('v0.1.0-rc.10'),version('v0.1.0-rc.9'))>0);
  assert.equal(version('nightly/latest'),null);
  assert.equal(version('v0.01.0'),null);
- const selected=bestRelease([release('v0.1.0-rc.9'),release('v0.1.0-rc.11'),release('v0.1.0')],'linux');
+ const selected=bestRelease([release('v0.1.0-rc.9'),release('v0.1.0-rc.11'),release('v0.1.0')],'linux','v0.1.0-rc.1');
  assert.equal(selected.tag,'v0.1.0'); assert.equal(selected.newer,true);
  assert.equal(bestRelease([release(BUILD_TAG)],'linux').newer,false);
 });

@@ -30,7 +30,9 @@
       "setup.js",
       "wordmark-dark.svg",
       "wordmark-light.svg",
-      "releases.cjs"
+      "releases.cjs",
+      "update.cjs",
+      "update-public.pem"
     ],
     "linux": {
       "category": "AudioVideo",

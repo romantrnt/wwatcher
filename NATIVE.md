@@ -65,16 +65,42 @@ apksigner verify --verbose --print-certs dist/native/wwatcher-0.1.0-android-rele
 node scripts/native-checksums.cjs
 ```
 
-## Downloads and updates
+## Signed native updates
 
-The native settings panel shows the installed build and can query the official public GitHub Releases API on demand. It filters out drafts, wrong-platform assets and any download URL outside the official repository. Stable builds do not offer prereleases; prerelease builds also check subsequent prereleases. No credentials are sent and there is no background polling. If GitHub is unreachable or rate-limited, use “все сборки”.
+Open the native settings and choose “проверить”. The client queries the official GitHub Releases list, then verifies the exact release's signed `update-manifest.txt` against a release public key embedded in the app. No background polling, download, or installation happens without a user action. A chosen custom room server cannot change update URLs or the pinned key.
 
-A newer compatible build opens its official asset in the system browser. The app does not install or execute updates. Check the release’s published SHA256SUMS; for an Android upgrade the installed and downloaded APKs must have the same application ID and signing identity, and the new release needs a higher versionCode. Windows builds are unsigned. For an actual release, keep the release tag constants in `native/desktop/releases.cjs` and Android `Releases.java`, platform build versions and the published GitHub tag in sync.
+Release metadata only selects a candidate. A newer version and increasing build code, the current release channel, an authenticated replay floor, exact fixed official asset links, bounded HTTPS redirects, signed byte count and SHA256 must all pass. Builds made without the dedicated update public key fail closed and offer the manual release list. The GitHub account and TLS do not replace the manifest signature. Stable builds do not offer prereleases. No security bypass or silent updater is implemented.
+
+- **Linux:** presses “скачать обновление”, checks the actual file, then asks before atomic replacement of the current AppImage. It preserves an independent backup and requires a manual restart. A symlink, hardlink, read-only location or non-user-controlled directory is not updated; choose manual installation in that case.
+- **Windows:** verifies the portable EXE, then asks before launching it as a separate version. The original EXE remains untouched; the replacement is stored in the per-user update folder and the new app uses the same profile. This is not an in-place Windows installer or an Authenticode signature.
+- **Android:** verifies the APK, the unchanged application ID, the existing release certificate, non-debuggable variant, exact signed version and increasing version code. Then Android asks for per-app sideload permission if needed and shows its own installer confirmation. There is no uninstall/data clear. A debug-signed install does not update to the release APK. Canceling or failing verification leaves the old APK installed.
+
+Clients that predate this updater must install the first updater-aware release manually once. Update-key rotation and APK-key rotation are separate reviewed trust migrations, not a remote setting.
+
+### Create update metadata for a reviewed release
+
+Use a dedicated owner-protected RSA (3072-bit or stronger) manifest key, separate from the existing APK signer. Embed **only** its public key before producing the artifacts, review the public-key diff, and commit the public pin (never the private key). The helper refuses an existing-key change:
+
+```sh
+node scripts/native-update-manifest.cjs pin /path/to/update-public.pem
+```
+
+On each new release, update both desktop/Android `BUILD_TAG`, desktop `CURRENT_CODE` and Android Gradle `versionCode`. Keep the numeric artifact version, Gradle `versionName`, desktop package version and filenames in sync. Build all three clients, sign the production APK with the existing APK key as documented above, and test their upgrade path. Then create and verify the manifest with `JAVA_HOME`, `PATH` and `ANDROID_HOME` set:
+
+```sh
+node scripts/native-update-manifest.cjs sign v0.1.0-rc.2 2 dist/native /owner/private/wwatcher-update.pem
+node scripts/native-update-manifest.cjs verify dist/native
+```
+
+Check that `apksigner` and `aapt` confirm the production APK cert, package, version and non-debuggable status. The command uses the protected private key by file path, refuses overwrite, and verifies the pinned signature and exact hashes. Upload `update-manifest.txt`, the signed APK, Linux AppImage and Windows EXE under the matching GitHub release tag together before promotion. Keep missed or unsupported builds manual rather than advertising a manifest with substitute bytes.
+
+The manifest is one standard Base64 RSA/SHA256 PKCS#1 v1.5 signature line followed by the exact LF-terminated ASCII lines `wwatcher-update-v1`, `tag`, `code`, `linux_size`, `linux_sha256`, `windows_size`, `windows_sha256`, `android_size`, `android_sha256`, in that order. No BOM, duplicate or extra fields. Clients cap manifest at 16 KiB and assets at 512 MiB. Only GitHub and named GitHub release-CDN domains may serve update content. Signed metadata can still be withheld; there is no revocation service or silent key rotation.
 
 ## Checks and CI
 
 ```sh
 npm test --prefix native/desktop
+node scripts/native-update-android-test.cjs # needs JAVA_HOME and ANDROID_HOME
 node --check native/desktop/main.cjs
 node scripts/native-checksums.cjs
 (cd dist/native && sha256sum -c SHA256SUMS)

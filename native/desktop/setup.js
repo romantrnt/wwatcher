@@ -15,7 +15,7 @@ $('official').onclick = () => go('official');
 $('retry').onclick = () => document.querySelector('form').requestSubmit();
 $('check').onclick = () => { $('check').disabled = true; set('result', 'Проверяем выпуски…'); go('check'); };
 $('releases').onclick = () => go('releases');
-$('download').onclick = () => go('download');
+$('download').onclick = () => {$('download').disabled=true;set('result','Скачиваем и проверяем подпись…');go('download');};
 document.querySelector('form').onsubmit = e => {
   e.preventDefault();
   try {
