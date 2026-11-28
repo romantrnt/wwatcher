@@ -23,5 +23,5 @@ test('shows only uploaded official downloads for installed platform and channel'
  assert.equal(selected.tag,valid.tag_name);
  assert.equal(bestRelease([fake,pending],'linux'),null);
  assert.equal(bestRelease([valid],'darwin'),null);
- assert.equal(bestRelease([release('v0.1.1','-android-release.apk')],'android').newer,true);
+ assert.equal(bestRelease([release('v0.1.1','-android-release.apk')],'android','v0.1.0').newer,true);
 });

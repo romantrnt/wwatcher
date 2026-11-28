@@ -100,7 +100,7 @@ The manifest is one standard Base64 RSA/SHA256 PKCS#1 v1.5 signature line follow
 
 ```sh
 npm test --prefix native/desktop
-node scripts/native-update-android-test.cjs # needs JAVA_HOME and ANDROID_HOME
+node scripts/native-update-android-smoke.cjs # needs JAVA_HOME and ANDROID_HOME
 node --check native/desktop/main.cjs
 node scripts/native-checksums.cjs
 (cd dist/native && sha256sum -c SHA256SUMS)
