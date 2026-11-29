@@ -1,0 +1,58 @@
+{
+  "passed": true,
+  "scope": "Chromium desktop layout; permanent black video stage, ordinary empty entry. Loading state toggled through presentation-only wwatcher:stage event, not a network playback check.",
+  "checks": [
+    {
+      "theme": "light",
+      "colors": {
+        "inherited": [
+          237,
+          237,
+          239
+        ],
+        "title": [
+          250,
+          250,
+          250
+        ],
+        "hint": [
+          163,
+          163,
+          172
+        ],
+        "background": "rgb(0, 0, 0)"
+      },
+      "loadingLocales": [
+        "ru",
+        "en",
+        "zh"
+      ]
+    },
+    {
+      "theme": "dark",
+      "colors": {
+        "inherited": [
+          237,
+          237,
+          239
+        ],
+        "title": [
+          250,
+          250,
+          250
+        ],
+        "hint": [
+          163,
+          163,
+          172
+        ],
+        "background": "rgb(0, 0, 0)"
+      },
+      "loadingLocales": [
+        "ru",
+        "en",
+        "zh"
+      ]
+    }
+  ]
+}

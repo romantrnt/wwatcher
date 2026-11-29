@@ -371,6 +371,8 @@ function PlayerMenu() {
   ]} trigger={<Button variant="ghost" size="lg" className="player-more" aria-label={text('Другие действия плеера')} icon={<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></svg>}/>}/></span>;
 }
 function DitherStage({ children }: any) {
+  const language = useLanguage();
+  const loadingLabel = language==="zh"?"正在连接视频":language==="en"?"Connecting video":"Подключаем видео";
   const [loading, setLoading] = useState(true);
   const [revealed, setRevealed] = useState(false);
   useEffect(() => {
@@ -379,7 +381,7 @@ function DitherStage({ children }: any) {
     return () => window.removeEventListener("wwatcher:stage", change);
   }, []);
   return <div className="stage-boundary" data-loading={loading || undefined} data-revealed={revealed}>
-    {loading && <div className="stage-skeleton" role="status" aria-label="Загрузка видео">
+    {loading && <div className="stage-skeleton" role="status" aria-label={loadingLabel}>
       <AsciiSkeleton variant="dither" rows={48} width="100%" height="100%" />
       <span><T ru="Подключаем видео" en="Connecting video" /></span>
     </div>}

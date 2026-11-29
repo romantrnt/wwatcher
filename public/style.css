@@ -203,8 +203,9 @@ body:not(.in-room) #settingsButton {display:none;}
 .watch-grid {position:relative;display:grid;--companion-width:320px;grid-template-columns:minmax(0,1fr) var(--companion-width);align-items:start;gap:18px;}
 .watch-main {min-width:0;}
 #viewingSurface {border:1px solid var(--rule);border-radius:12px;background:var(--toolbar);overflow:hidden;}
-#screen {position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;
- --body:#ededef;--dim:#a3a3ac;--foreground:oklch(98.5% 0 0);--muted-foreground:oklch(70.8% 0 0);--card:oklch(18.5% 0 0);--muted:oklch(26.9% 0 0);--primary:oklch(92.2% 0 0);--primary-foreground:oklch(20.5% 0 0);--kn-accent:var(--primary);--kn-accent-foreground:var(--primary-foreground);}
+#screen {position:relative;width:100%;aspect-ratio:16/9;background:#000;color:var(--body);color-scheme:dark;overflow:hidden;
+ /* RGB equivalents keep source colors readable in the dither rasterizer. */
+ --body:#ededef;--dim:#a3a3ac;--foreground:#fafafa;--muted-foreground:#a1a1a1;--card:#131313;--muted:#262626;--primary:#e5e5e5;--primary-foreground:#171717;--kn-accent:var(--primary);--kn-accent-foreground:var(--primary-foreground);}
 .stage-boundary,.stage-reveal {width:100%;height:100%;position:relative;}
 .stage-skeleton {position:absolute;inset:0;overflow:hidden;color:var(--dim);z-index:2;background:#000;pointer-events:none;}
 .stage-skeleton>.ars {position:absolute;inset:0;opacity:.6;font-size:clamp(14px,1.5vw,24px);}

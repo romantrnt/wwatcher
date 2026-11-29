@@ -46,3 +46,9 @@ Knowns: https://ui.knowns.dev/r/ (MIT). ascii-reveal0.3.0: https://github.com/qu
 Product UI: `e7722ec8eb2c71737505c7d3606c217362b0774c`, after native locale/composer fix `d12e648`. Native Back contract is `window.wwatcherUI.back():boolean`; true consumes a UI layer, false permits the native fallback. Keep the native executor's origin-scoped bridge and timeout. The native shell owns connection/update/language settings; media, chat and queue still use the shared renderer. Do not label those surfaces fully native Views.
 
 Fresh web captures and captions: `docs/ui-acceptance/2026-11-29/web-captures.json`. They show the real Chromium renderer and decoded CC0 media on the local candidate, not production or a native package. Latest package locale, full-process host-right persistence, complete Android RTP and physical Windows remain separate checks.
+
+## Stage contrast follow-up
+
+A real Linux AppImage light capture exposed inherited dark ink during the dither reveal of the permanent black video stage. The stage now explicitly inherits its own light foreground and uses RGB equivalents of the same neutral Knowns tokens, which the ASCII rasterizer can parse. The normal stock component geometry is unchanged. `stage-contrast.json` and the empty/loading captures verify both actual themes; the loading status name follows RU/EN/中文. UI loading is toggled through the presentation event for this focused check, not claimed as a network playback test.
+
+The functional executor subsequently confirmed a cold-restart host-role failure in the native candidate. It remains a release blocker owned by that task; no identity/protocol change is included in this design tree. Earlier locale and appearance passes do not establish role persistence.
