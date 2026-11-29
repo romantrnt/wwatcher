@@ -63,7 +63,8 @@ final class NativeStrings {
   {"Не удалось установить обновление. Текущая версия сохранена. Открой список сборок для ручной установки.","Couldn't install the update. Your current version is unchanged. Open the release list to install manually.","无法安装更新，当前版本保持不变。请打开版本列表手动安装。"},
   {"Открыть ссылку в браузере?","Open this link in your browser?","在浏览器中打开此链接？"},
   {"Не удалось сохранить адрес между запусками.","Couldn't save the address for the next launch.","无法保存地址，下次启动应用时请重新输入。"},
-  {"Не удалось подтвердить обновление. Повтори позже или открой список сборок.","Couldn't verify the update. Try again later or open the release list.","无法确认更新，请稍后重试或打开版本列表。"}
+  {"Не удалось подтвердить обновление. Повтори позже или открой список сборок.","Couldn't verify the update. Try again later or open the release list.","无法确认更新，请稍后重试或打开版本列表。"},
+  {"Выбрать язык","Choose language","选择语言"}
  };
  static String translate(String value,String language){
   if(value==null||value.isEmpty()||"ru".equals(language))return value;

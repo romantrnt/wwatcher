@@ -246,5 +246,9 @@
   "Не удалось подтвердить обновление. Повтори позже или открой список сборок.": {
     "en": "Couldn't verify the update. Try again later or open the release list.",
     "zh": "无法确认更新，请稍后重试或打开版本列表。"
+  },
+  "Выбрать язык": {
+    "en": "Choose language",
+    "zh": "选择语言"
   }
 }
