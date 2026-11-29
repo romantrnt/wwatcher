@@ -102,7 +102,8 @@ async function createNative(container, source, options) {
   const emit = reporter(options,get), cleanup=[];
   const listen=(name,fn)=>{video.addEventListener(name,fn);cleanup.push(()=>video.removeEventListener(name,fn));};
   listen('loadedmetadata',r.done); listen('canplay',r.done);
-  for(const [event,state] of [['playing','playing'],['pause','paused'],['ended','ended'],['waiting','buffering'],['seeking','seeking'],['seeked','seeked']]) listen(event,()=>emit(state));
+  for(const [event,state] of [['playing','playing'],['pause','paused'],['ended','ended'],['waiting','buffering'],['seeking','seeking']]) listen(event,()=>emit(state));
+  listen('seeked',()=>emit(video.ended?'ended':'seeked'));
   listen('error',()=>{
     const code=video.error?.code;
     const [message,reason]=code===2 ? ['Сеть прервала загрузку видео. Проверь доступность ссылки.','media_network']

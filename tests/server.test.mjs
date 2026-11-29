@@ -188,3 +188,18 @@ test('host can stop autoplay without losing the next queued item', async t => {
   assert.equal(next.playing,true);
   assert.equal(next.autoplay,false);
 });
+test('an overdue ended report after a disconnected interval advances the queue once',async t=>{
+  let now=100000;const {connect,room}=await setup(t,{now:()=>now});
+  const host=await connect(room.memberToken);
+  const direct=name=>({type:'direct',url:`https://media.example/${name}.mp4`});
+  host.send({type:'set-source',source:direct('first')});const first=(await host.next('state')).state;
+  host.send({type:'queue-add',source:direct('second')});await host.next('state');
+  host.send({type:'play',sourceVersion:first.sourceVersion,position:0});await host.next('state');
+  now+=60000;
+  host.send({type:'source-ended',sourceVersion:first.sourceVersion,position:18});
+  const next=(await host.next('state')).state;
+  assert.equal(next.source.url,direct('second').url);assert.equal(next.sourceVersion,first.sourceVersion+1);assert.equal(next.playing,true);assert.equal(next.queue.length,0);
+  host.send({type:'source-ended',sourceVersion:first.sourceVersion,position:18});
+  host.send({type:'request-state'});
+  assert.equal((await host.next('state')).state.sourceVersion,next.sourceVersion);
+});

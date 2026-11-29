@@ -120,3 +120,15 @@ test('Drive uses a room member ticket and same-origin media; failure stays hones
     await assert.rejects(createPlayer({replaceChildren(){}},url),e=>e.code==='drive_room');
   }finally{Object.assign(globalThis,old);}
 });
+test('native seek to an already elapsed end reports ended so the room can advance',async()=>{
+  const {createPlayer}=await import('../public/sources.js');
+  const old=globalThis.document,listeners=new Map(),states=[];
+  const video={style:{},currentTime:18,duration:18,ended:true,addEventListener:(name,fn)=>listeners.set(name,fn),removeEventListener(){},pause(){},removeAttribute(){},load(){},remove(){}};
+  globalThis.document={createElement:()=>video};let p;
+  try{
+    p=await createPlayer({replaceChildren(){}},'https://media.example/end.mp4',{onState:s=>states.push(s)});
+    listeners.get('loadedmetadata')();await p.ready;listeners.get('seeked')();
+    assert.deepEqual(states.at(-1),{state:'ended',position:18,duration:18});
+    video.ended=false;video.currentTime=8;listeners.get('seeked')();assert.equal(states.at(-1).state,'seeked');
+  }finally{p?.destroy();globalThis.document=old;}
+});

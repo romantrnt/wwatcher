@@ -252,7 +252,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
             if (!canControl) return;
             if (!Number.isFinite(msg.position) || msg.position < 0 || msg.position > 31_536_000) return;
             const current=room.state.position+Math.max(0,(now()-room.state.updatedAt)/1000);
-            if (Math.abs(current-msg.position)>3) return;
+            if (current<msg.position-3) return;
             if (queue.length && room.state.autoplay!==false) runSource(queue[0].source,queue.slice(1),true);
             else saveState({playing:false,position:msg.position,updatedAt:now()});
             return;
