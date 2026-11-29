@@ -221,9 +221,26 @@ function PreferenceVolume({id}: {id:'volume'|'voiceVolume'}) {
   useEffect(()=>{const sync=(e:any)=>setValue(e.detail[id]);window.addEventListener('wwatcher:settings',sync);return()=>window.removeEventListener('wwatcher:settings',sync);},[id]);
   return <><input id={id} type="range" min="0" max="100" defaultValue="100" hidden/><Slider value={value} min={0} max={100} step={1} tooltip={false} aria-label={text(id==='volume'?'громкость видео':'громкость голоса')} onValueChange={v=>window.dispatchEvent(new CustomEvent('wwatcher:settings-change',{detail:{[id]:v}}))}/></>;
 }
+/** Native back consumes the nearest UI layer before native history/navigation. No room state is changed. */
+function back():boolean {
+  if(document.querySelector('[data-kn-menu][data-state=open]')){
+    flushSync(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true})));
+    return true;
+  }
+  const dialog=document.querySelector<HTMLDialogElement>('dialog:modal');
+  if(dialog){dialog.close();return true;}
+  if(document.fullscreenElement){void document.exitFullscreen?.();return true;}
+  if(document.getElementById('room')?.classList.contains('cinema')){document.getElementById('cinema')?.click();return true;}
+  const room=document.getElementById('room'),chat=document.getElementById('chatView');
+  if(room&&!room.hidden&&chat?.hidden){document.getElementById('showChat')?.click();return true;}
+  const guest=document.getElementById('guestEntry');
+  if(guest&&!guest.hidden){document.getElementById('guestBack')?.click();return true;}
+  return false;
+}
 (globalThis as any).wwatcherUI = {
   buttonClass,
   openDialog,
+  back,
   mountAvatar: (node:HTMLElement, label:string) => {
     const root = createRoot(node);
     root.render(<Avatar label={label} size="md" shape="square" hue="#dedede" decorative />);
