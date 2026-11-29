@@ -11,7 +11,7 @@ const artifact = process.argv[2];
 if (!artifact) throw Error('Usage: node scripts/native-smoke.cjs /absolute/path/to/wwatcher.AppImage [evidence-dir]');
 const output = path.resolve(process.argv[3] || 'dist/native/verification');
 async function until(fn) {
-  const deadline = Date.now() + 30000;
+  const deadline = Date.now() + (process.env.WWATCHER_SMOKE_WINE==='1'?90000:30000);
   while (Date.now() < deadline) { try { const value = await fn(); if(value) return value; } catch {} await delay(200); }
   throw Error('Timed out waiting for native client');
 }
@@ -24,12 +24,23 @@ async function until(fn) {
   await new Promise(r => server.listen(0,'127.0.0.1',r));
   const live = process.env.WWATCHER_SMOKE_URL;
   const url = live || `http://127.0.0.1:${server.address().port}/room/native-smoke`;
-  const child = spawn(path.resolve(artifact), ['--appimage-extract-and-run',`--user-data-dir=${profile}`,'--remote-debugging-port=0'], {env:{...process.env, WWATCHER_URL:'http://127.0.0.1:1/'},detached:true,stdio:['ignore','pipe','pipe']});
+  const wine=process.env.WWATCHER_SMOKE_WINE==='1';
+  const platform=wine?'windows-wine':'linux';
+  const profileArg=wine?'Z:'+profile.replaceAll('/','\\'):profile;
+  let debugPort=0;
+  if(wine){
+    const probe=createServer();
+    await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(0,'127.0.0.1',resolve);});
+    debugPort=probe.address().port;
+    await new Promise(resolve=>probe.close(resolve));
+  }
+  const launchArgs=[...(wine?[path.resolve(artifact),'--disable-gpu']:['--appimage-extract-and-run']),`--user-data-dir=${profileArg}`,`--remote-debugging-port=${debugPort}`];
+  const child = spawn(wine?'wine':path.resolve(artifact), launchArgs, {env:{...process.env, WWATCHER_URL:'http://127.0.0.1:1/'},detached:true,stdio:['ignore','pipe','pipe']});
   let log = '';
   for(const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{log+=chunk;});
   let ws;
   try {
-    const port = await until(() => /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/.exec(log)?.[1]);
+    const port = debugPort || await until(() => /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/.exec(log)?.[1]);
     const target = await until(async()=> (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t=>t.type==='page'));
     ws = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject;});
@@ -41,7 +52,7 @@ async function until(fn) {
     if(process.env.WWATCHER_SMOKE_TAG) assert.equal(await evaluate("new URL(location.href).searchParams.get('version')"),process.env.WWATCHER_SMOKE_TAG);
     assert.equal(await evaluate("typeof require + '/' + typeof process"),'undefined/undefined');
     const screenshot=await call('Page.captureScreenshot',{format:'png'});
-    await fs.writeFile(path.join(output,'linux-setup.png'),Buffer.from(screenshot.data,'base64'));
+    await fs.writeFile(path.join(output,`${platform}-setup.png`),Buffer.from(screenshot.data,'base64'));
     await evaluate("document.querySelector('input').value='http://example.com'; document.querySelector('form').requestSubmit()");
     await until(()=>evaluate("document.querySelector('#error')?.textContent.includes('HTTPS')"));
     await evaluate(`document.querySelector('input').value=${JSON.stringify(url)}; document.querySelector('form').requestSubmit()`);
@@ -55,12 +66,12 @@ async function until(fn) {
     assert.equal(await evaluate("typeof require + '/' + typeof process"),'undefined/undefined');
     assert.equal(JSON.parse(await fs.readFile(path.join(profile,'server.json'),'utf8')).url,url);
     const roomShot=await call('Page.captureScreenshot',{format:'png'});
-    await fs.writeFile(path.join(output,'linux-room.png'),Buffer.from(roomShot.data,'base64'));
-    await fs.writeFile(path.join(output,'linux-smoke.json'),JSON.stringify({artifact:path.basename(artifact),clientHint:process.env.WWATCHER_SMOKE_CLIENT||null,userAgent:await evaluate('navigator.userAgent'),time:new Date().toISOString(),checks:['AppImage entry point launches with sandbox','setup screen renders','public HTTP URL rejected','loopback room form submission navigates','URL saved in disposable profile','remote page has no Node globals'],limits:[live ? 'local running backend only; no public HTTPS, playback or microphone test' : 'loopback fixture only; no public backend, playback or microphone test','not Android or Windows runtime verification','native keyboard shortcut not verified by this CDP smoke']},null,2)+'\n');
-    console.log('PASS: AppImage launch, setup, validation, room navigation, persistence, Node isolation.');
+    await fs.writeFile(path.join(output,`${platform}-room.png`),Buffer.from(roomShot.data,'base64'));
+    await fs.writeFile(path.join(output,`${platform}-smoke.json`),JSON.stringify({artifact:path.basename(artifact),clientHint:process.env.WWATCHER_SMOKE_CLIENT||null,userAgent:await evaluate('navigator.userAgent'),time:new Date().toISOString(),checks:[wine?'Portable EXE entry point launches under Wine':'AppImage entry point launches with sandbox','setup screen renders','public HTTP URL rejected','loopback room form submission navigates','URL saved in disposable profile','remote page has no Node globals'],limits:[live ? 'local running backend only; no public HTTPS, playback or microphone test' : 'loopback fixture only; no public backend, playback or microphone test',wine?'Wine only; not physical Windows or Android verification':'not Android or Windows runtime verification','native keyboard shortcut not verified by this CDP smoke']},null,2)+'\n');
+    console.log(`PASS: ${platform} launch, setup, validation, room navigation, persistence, Node isolation.`);
   } finally {
     ws?.close(); try{process.kill(-child.pid,'SIGTERM');}catch{} server.close(); server.closeAllConnections();
-    await fs.writeFile(path.join(output,'linux-launch.log'),log);
+    await fs.writeFile(path.join(output,`${platform}-launch.log`),log);
     await fs.rm(profile,{recursive:true,force:true});
   }
 })().catch(e=>{console.error(e);process.exitCode=1;});

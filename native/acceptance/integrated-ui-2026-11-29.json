@@ -1,0 +1,93 @@
+{
+  "sourceSHA": "f3d5c9aa7908d57d2808e5d82d207c7d84f2402e",
+  "candidateOnly": true,
+  "published": false,
+  "packagingOverrides": {
+    "version": "0.2.3",
+    "androidCode": 5,
+    "windowsCompression": "store",
+    "updateChannelUnchanged": "v0.2.0-rc.1"
+  },
+  "assets": {
+    "linux": {
+      "bytes": 148988864,
+      "sha256": "23a97d1c36e67064d19aa49d511e3cb89ba177cf5ee3794fd189bb82bb189a54",
+      "name": "wwatcher-0.2.3-linux-x86_64.AppImage"
+    },
+    "win32": {
+      "bytes": 399957867,
+      "sha256": "8971521a98db0ad8d4bf43c91667681bfb61501757f77717313ed64cc7fb5c8d",
+      "name": "wwatcher-0.2.3-win-x64.exe"
+    },
+    "android": {
+      "bytes": 5513210,
+      "sha256": "8e64cac179aacf66ba0edfdef9f787a3c8d19c324081bae1563a6861bf888495",
+      "name": "wwatcher-0.2.3-android-release.apk"
+    }
+  },
+  "smoke": {
+    "linux": {
+      "artifact": "wwatcher-0.2.3-linux-x86_64.AppImage",
+      "clientHint": "desktop",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) wwatcher-desktop/0.2.3 Chrome/156.0.8078.109 Electron/45.5.0 Safari/537.36 wwatcher/desktop",
+      "time": "2026-11-29T03:43:15.238Z",
+      "checks": [
+        "AppImage entry point launches with sandbox",
+        "setup screen renders",
+        "public HTTP URL rejected",
+        "loopback room form submission navigates",
+        "URL saved in disposable profile",
+        "remote page has no Node globals"
+      ],
+      "limits": [
+        "loopback fixture only; no public backend, playback or microphone test",
+        "not Android or Windows runtime verification",
+        "native keyboard shortcut not verified by this CDP smoke"
+      ]
+    },
+    "windowsWine": {
+      "artifact": "wwatcher-0.2.3-win-x64.exe",
+      "clientHint": "desktop",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) wwatcher-desktop/0.2.3 Chrome/156.0.8078.109 Electron/45.5.0 Safari/537.36 wwatcher/desktop",
+      "time": "2026-11-29T03:50:03.343Z",
+      "checks": [
+        "Portable EXE entry point launches under Wine",
+        "setup screen renders",
+        "public HTTP URL rejected",
+        "loopback room form submission navigates",
+        "URL saved in disposable profile",
+        "remote page has no Node globals"
+      ],
+      "limits": [
+        "loopback fixture only; no public backend, playback or microphone test",
+        "Wine only; not physical Windows or Android verification",
+        "native keyboard shortcut not verified by this CDP smoke"
+      ]
+    }
+  },
+  "android": {
+    "emulatorAPI": 35,
+    "physical": false,
+    "productionSignerUnchanged": "322c7c3fe73c6cdb7477c10e7e8b6245be24350a5e6a45f138619fa1bdeecf71",
+    "installedAsUpgrade": true,
+    "nativeBarAndBottomSheetRendered": true,
+    "remoteFrontend": "existing production frontend; merged frontend not yet tested on Android"
+  },
+  "updater": {
+    "checks": [
+      "unsigned and modified metadata rejected before download",
+      "authenticated replay floor rejects older candidate",
+      "real AppImage atomically replaced; original backup and profile marker preserved",
+      "linux: real artifact staging passed; corrupted bytes rejected and cleaned",
+      "win32: real artifact staging passed; corrupted bytes rejected and cleaned",
+      "android: real artifact staging passed; corrupted bytes rejected and cleaned"
+    ],
+    "transport": "fixture HTTPS responses; ephemeral in-memory manifest key; production pin unchanged"
+  },
+  "remaining": [
+    "physical Android and Windows",
+    "merged Android frontend, locale persistence and daily room UX",
+    "external trusted HTTPS, cross-network voice, VPN and TURN relay",
+    "latest designer UI changes not included in these candidate packages"
+  ]
+}
