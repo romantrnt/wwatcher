@@ -1,0 +1,36 @@
+name: Native Qt Windows runtime
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_run:
+        description: Successful native Qt Windows build run
+        required: true
+        default: '46254185644'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-window:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - name: Download the existing compiled candidate
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_RUN: ${{ inputs.artifact_run }}
+        run: gh run download $env:ARTIFACT_RUN --repo $env:GITHUB_REPOSITORY --name wwatcher-native-qt-windows-candidate --dir dist/native/qt-windows
+      - name: One normal Windows launch and native Play
+        shell: pwsh
+        run: ./scripts/native-qt-windows-check.ps1 -Application "$PWD/dist/native/qt-windows/wwatcher.exe"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-qt-windows-runtime
+          path: dist/native/qt-windows-check/
+          if-no-files-found: warn
