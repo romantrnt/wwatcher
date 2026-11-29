@@ -34,6 +34,19 @@ public final class UpdateAcceptance extends Instrumentation {
   Bundle result=new Bundle();
   try {
    Context context=getTargetContext();
+   if("room-contract".equals(options.getString("mode"))) {
+    RoomContract contract=new RoomContract(context);
+    String request="{\"version\":1,\"requestId\":\"android_1\",\"type\":\"playPause\",\"sourceVersion\":0}";
+    require(contract.parse("request",request)!=null,"Valid room request rejected");
+    require(contract.parse("request",request.replace("playPause","executeJavaScript"))==null,"Unknown command accepted");
+    require(contract.parse("request",request.replace("\"sourceVersion\":0","\"sourceVersion\":-2"))==null,"Invalid source version accepted");
+    require(contract.parse("request",request.replace("}",",\"script\":\"arbitrary\"}"))==null,"Extra command parameter accepted");
+    require(contract.parse("request","{\"version\":1,\"requestId\":\"zh_1\",\"type\":\"chat\",\"text\":\"一起观看\"}")!=null,"Unicode plaintext rejected");
+    require(contract.parse("snapshot","{\"version\":1,\"token\":\"forbidden\"}")==null,"Unbounded snapshot accepted");
+    require(contract.parse("request","[".repeat(1000)+"]".repeat(1000))==null,"Excessive nesting accepted");
+    result.putString("checks","Packaged room schema rejects unknown commands, extra fields, invalid versions and nesting; Unicode plaintext accepted; no Activity or network opened");
+    finish(Activity.RESULT_OK,result);return;
+   }
    if("ui-cdp".equals(options.getString("mode"))) {
     require(android.os.Build.PRODUCT.contains("sdk"),"Disposable emulator required");
     runOnMainSync(()->android.webkit.WebView.setWebContentsDebuggingEnabled(true));
