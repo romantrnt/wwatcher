@@ -244,6 +244,25 @@ public class MainActivity extends Activity {
  }
  @Override public boolean onCreateOptionsMenu(Menu menu) {menu.add("Настройки приложения");return true;}
  @Override public boolean onOptionsItemSelected(MenuItem item) {showSettings(null);return true;}
- @Override public void onBackPressed() {if(fullscreen!=null)closeFullscreen();else if(web.canGoBack() && !failed)web.goBack();else showSettings(null);}
+ private long backRequest;
+ private void nativeBack() {if(web.canGoBack() && !failed)web.goBack();else showSettings(null);}
+ @Override public void onBackPressed() {
+  if(fullscreen!=null){closeFullscreen();return;}
+  if(settings!=null && settings.isShowing()){settings.dismiss();return;}
+  String url=web.getUrl();
+  if(failed || url==null || !ownOrigin(Uri.parse(url))){nativeBack();return;}
+  final long request=++backRequest;
+  // Only the configured HTTPS renderer may consume Back; never grant it native privileges.
+  web.postDelayed(()->{
+   if(backRequest!=request)return;
+   ++backRequest;
+   if(!isFinishing() && !isDestroyed() && url.equals(web.getUrl()))nativeBack();
+  },600);
+  web.evaluateJavascript("Boolean(window.wwatcherUI && typeof window.wwatcherUI.back==='function' && window.wwatcherUI.back())",result->{
+   if(backRequest!=request)return;
+   ++backRequest;
+   if(!isFinishing() && !isDestroyed() && url.equals(web.getUrl()) && !"true".equals(result))nativeBack();
+  });
+ }
  @Override protected void onDestroy() {updateHandler.removeCallbacks(startupCheck);if(settings!=null)settings.dismiss();finishMic(false);web.destroy();super.onDestroy();}
 }
