@@ -13,3 +13,13 @@ Acceptance on the c7e49985 UI/server baseline with this identity overlay and reb
 - Android process restoration remains pending its coordinated test window; desktop results are not Android evidence. The latest renderer-only stage/CSS work must be preserved during integration and npm run build:knowns must regenerate active assets after merging these functional hunks.
 
 Evidence: tests/evidence/identity-2026-11-29.json. Runners: identity-browser-functional.mjs and desktop-identity-functional.mjs. Run them only against an isolated server/profile and record the tested base plus identity overlay. These tests never operate on the user's interactive preview or profile.
+
+## Legacy rollout migration regression
+
+On exact integrated source `5144ca00dc187112284975f4af6920107049a12c`, `identity-legacy-migration-functional.mjs` passed an isolated real Chromium lifecycle regression. Its legacy document is a fixture served by the own HTTP server, with a real authenticated WS and only the old sessionStorage member key. It starts with no durable credential. An ordinary reload into the real updated frontend retains host authority and automatically persists that initial token after welcome. Normal close/new browser process (fresh sessionStorage) then restores the same host.
+
+The opposite order is explicitly tested: close the legacy process before the updated frontend reload. With no durable credential, the updated frontend shows the ordinary invitation gate; a manual rejoin creates a guest, without automatic host promotion. No native credential store, token export, server role reassignment or product change is involved. Test profiles are destroyed at cleanup; results contain no bearer values.
+
+Release ordering therefore matters: serve the identity-enabled frontend, normally reload it while the old client/room session is still alive, confirm migration, and only then update/restart the native client. A credential already destroyed before this step cannot be recovered by this fix. This is frontend/store migration regression evidence, not acceptance of a published APK upgrade or preserved native profile marker. Those require their own native-device/package pass. The user's existing AVD/profile was not touched.
+
+Evidence: `tests/evidence/legacy-migration-5144-2026-11-29.json`; full local clean log `/home/khugardin/Documents/wwatcher-functional-checks/migration-5144/final.log`. The initial intercepted-HTML fixture hit Chromium Local Network Access classification; serving it over the real own HTTP server resolved the fixture issue without disabling security. Standard ignored HLS vendor generation was performed before the final clean run. All five migration checks passed, with no page errors.

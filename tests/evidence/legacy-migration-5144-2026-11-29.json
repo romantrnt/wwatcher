@@ -1,0 +1,13 @@
+{
+  "candidate": "5144ca00dc187112284975f4af6920107049a12c",
+  "scope": "Legacy SS-only fixture -> actual updated web frontend -> normal Chromium process restart; not APK marker acceptance",
+  "checks": [
+    "live legacy document holds host in sessionStorage only, with no durable credential",
+    "ordinary reload of updated frontend keeps host and persists the initial session-only token after welcome",
+    "normal close and new process with empty sessionStorage restore migrated host automatically",
+    "closing legacy process before frontend reload leaves no durable credential and shows ordinary invitation gate",
+    "manual rejoin without lost credential creates a guest; no automatic host promotion"
+  ],
+  "errors": [],
+  "status": "passed"
+}
