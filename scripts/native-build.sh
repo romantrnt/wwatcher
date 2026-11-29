@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
+node "$root/scripts/native-room-schema.mjs"
 case "${1:-}" in
  linux) cd "$root/native/desktop"; npm ci --no-audit --no-fund; npm run build:linux ;;
  windows) cd "$root/native/desktop"; npm ci --no-audit --no-fund; npm run build:win ;;
