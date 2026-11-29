@@ -1,0 +1,172 @@
+{
+  "sourceSHA": "ca34d71bbc9a3c51ca9f1116ce0ec24dbdadf8bb",
+  "version": "0.2.6",
+  "androidCode": 8,
+  "testFixture": true,
+  "published": false,
+  "supersededForFinalUiByP2": true,
+  "artifacts": [
+    {
+      "file": "wwatcher-0.2.6-android-release.apk",
+      "bytes": 28001729,
+      "sha256": "2a0390bb1e00a6b1743d7be491e482670083779fb6d63610f31560d2a2fd39d3"
+    },
+    {
+      "file": "wwatcher-0.2.6-linux-x86_64.AppImage",
+      "bytes": 149993124,
+      "sha256": "187e491ab4a2c9ed83c9b744e490782cb3a3aece48ce3b614186f9605772a6a7"
+    },
+    {
+      "file": "wwatcher-0.2.6-win-x64.exe",
+      "bytes": 401734092,
+      "sha256": "7778e2623e9a530e6fac1288603c89ddb812b2a26210d3e83f008c3bf260870b"
+    }
+  ],
+  "android": {
+    "sourceSHA": "ca34d71bbc9a3c51ca9f1116ce0ec24dbdadf8bb",
+    "version": "0.2.6",
+    "code": 8,
+    "package": "io.github.romantrnt.wwatcher",
+    "debuggable": false,
+    "releaseSignerSHA256": "322c7c3fe73c6cdb7477c10e7e8b6245be24350a5e6a45f138619fa1bdeecf71",
+    "samePublishedSigner": true,
+    "sha256": "2a0390bb1e00a6b1743d7be491e482670083779fb6d63610f31560d2a2fd39d3",
+    "bytes": 28001729,
+    "androidTestSignerMatches": true,
+    "installed": false,
+    "runtimeVerified": false,
+    "published": false
+  },
+  "linuxPackage": {
+    "sourceSHA": "ca34d71bbc9a3c51ca9f1116ce0ec24dbdadf8bb",
+    "scope": "Actual AppImage on isolated authenticated Xvfb; own profile/backend",
+    "checks": [
+      "Main room UI is local file workspace without Node globals; engine reached native home snapshot",
+      "Native empty create reaches room; persistent queue/chat controls; draft survives snapshots; actual room chat roundtrip",
+      "Own-origin engine remains separate and stage-only; native main UI remains local across room navigation",
+      "Native source form and explicit Play drive existing engine; actual HTTPS MP4 decoded frames",
+      "Native Pause and pointer seek control the real media element while remaining paused; native presentation catches up"
+    ],
+    "errors": [],
+    "media": {
+      "ready": 4,
+      "frames": 6,
+      "position": 0.063938
+    },
+    "engineBackground": [
+      {
+        "ready": 0,
+        "paused": true,
+        "hasSource": false
+      }
+    ],
+    "layouts": [
+      {
+        "width": 1280,
+        "height": 820,
+        "rootOverflow": false,
+        "chatRight": 1280,
+        "composerBottom": 674
+      },
+      {
+        "width": 800,
+        "height": 600,
+        "rootOverflow": false,
+        "chatRight": 800,
+        "composerBottom": 454
+      }
+    ],
+    "compositeCapture": "Isolated authenticated Xvfb X11 screen capture of the actual app window",
+    "geometry": {
+      "window": {
+        "x": 80,
+        "y": 40,
+        "width": 800,
+        "height": 600
+      },
+      "content": [
+        800,
+        600
+      ],
+      "display": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900
+      }
+    },
+    "status": "passed"
+  },
+  "windowsWine": {
+    "sourceSHA": "ca34d71bbc9a3c51ca9f1116ce0ec24dbdadf8bb",
+    "platform": "actual portable Windows EXE under Wine11/private Xvfb; not physical Windows",
+    "checks": [
+      "Actual portable EXE opens local isolated workspace, creates room and sends chat",
+      "Windows Electron decoder plays real HTTPS MP4; native workspace Pause and pointer Seek confirmed",
+      "Native ru survives normal close/new process and host authority retained",
+      "Native en survives normal close/new process and host authority retained",
+      "Native zh survives normal close/new process and host authority retained"
+    ],
+    "errors": [],
+    "physicalWindows": false,
+    "media": {
+      "ready": 1,
+      "frames": 31,
+      "paused": true
+    },
+    "locales": [
+      {
+        "code": "ru",
+        "domLang": "ru",
+        "queueHeading": "Очередь\n0"
+      },
+      {
+        "code": "en",
+        "domLang": "en",
+        "queueHeading": "Queue\n0"
+      },
+      {
+        "code": "zh",
+        "domLang": "zh",
+        "queueHeading": "待播\n0"
+      }
+    ],
+    "status": "passed"
+  },
+  "windowsAuthenticodeSigned": false,
+  "windowsCertificateTableBytes": 0,
+  "updateChecks": [
+    "unsigned and modified metadata rejected before download",
+    "authenticated replay floor rejects older candidate",
+    "real AppImage atomically replaced; original backup and profile marker preserved",
+    "linux: real artifact staging passed; corrupted bytes rejected and cleaned",
+    "win32: real artifact staging passed; corrupted bytes rejected and cleaned",
+    "android: real artifact staging passed; corrupted bytes rejected and cleaned"
+  ],
+  "updateTrust": "Production pin unchanged; published baseline verified, new payload tests use ephemeral in-memory manifest key",
+  "qa": {
+    "backendPort": 19846,
+    "httpsOrigin": "https://10.0.2.2:19847/",
+    "sourceSHA": "ca34d71bbc9a3c51ca9f1116ce0ec24dbdadf8bb",
+    "publicDeployment": false,
+    "hostTrustChanged": false,
+    "manual19840Changed": false
+  },
+  "remaining": [
+    "Frozen P2 inspector/drafts/a11y acceptance and final packages",
+    "Android installed room/IME/Back/rotation/RTP needs explicit manual emulator handoff",
+    "Physical Android/Windows and cross-network/VPN/TURN not verified"
+  ],
+  "screenshots": [
+    {
+      "file": "native/acceptance/screenshots/windows-room-026-wine-en.png",
+      "sha256": "3bf13238f110bbc4bf96f4cab93547882a62e369dc2cb8e1ce55d79b891de00e",
+      "scope": "Actual portable EXE under Wine/private Xvfb; not physical Windows"
+    },
+    {
+      "file": "native/acceptance/screenshots/windows-room-026-wine-zh.png",
+      "sha256": "118bf1634ca319322f5f1ca7bf2f9b9296647c8a0795563368102e6bebde02b8",
+      "scope": "Actual portable EXE under Wine/private Xvfb; not physical Windows"
+    }
+  ]
+}
