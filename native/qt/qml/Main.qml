@@ -141,7 +141,7 @@ ApplicationWindow {
         objectName:"ambientLayer"
         anchors.fill:parent
         Rectangle { anchors.fill:parent;color:root.barColor }
-        Image { anchors.fill:parent;source:"qrc:/wwatcher/assets/"+(root.light?"light":"dark")+".webp";fillMode:Image.PreserveAspectCrop;opacity:root.displayLight?0.5:0.7 }
+        Image { anchors.fill:parent;visible:fish.playbackState===MediaPlayer.StoppedState;source:"qrc:/wwatcher/assets/"+(root.light?"light":"dark")+".webp";fillMode:Image.PreserveAspectCrop;opacity:root.displayLight?0.5:0.7 }
         VideoOutput { id:fishOutput;objectName:"ambientVideoOutput";anchors.fill:parent;fillMode:VideoOutput.PreserveAspectCrop;opacity:root.displayLight?0.5:0.7 }
         MediaPlayer {
             id:fish
