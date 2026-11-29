@@ -21,3 +21,7 @@
 #custom label {font-size:12px;color:var(--dim);}
 #updateBadge {display:inline-block;background:var(--raised);border-radius:6px;padding:4px 8px;font-size:12px;}
 @media(max-width:480px){.native-setup{padding:22px 20px;}.native-preferences{flex-direction:column;gap:24px;}.native-preference-nav{width:100%;}.native-preference-nav>div{flex-direction:row!important}.native-preference-content{border-left:0;border-top:1px solid var(--rule);padding:24px 0 0;}}
+
+.native-header-controls{display:flex;align-items:center;gap:10px;}
+.native-header-controls #nativeLanguage{min-width:70px;}
+:root[lang=zh] .native-preference-nav [role=tab]{letter-spacing:0;}

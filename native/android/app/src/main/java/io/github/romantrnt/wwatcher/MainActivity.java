@@ -3,6 +3,7 @@ package io.github.romantrnt.wwatcher;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import android.content.Intent;
@@ -67,7 +68,7 @@ public class MainActivity extends Activity {
     if(!r.isForMainFrame()) return false;
     if(ownOrigin(r.getUrl())) return false;
     if(Releases.ORIGIN.equals(r.getUrl().toString())) { showSettings(null); return true; }
-    if("https".equals(r.getUrl().getScheme()) || "http".equals(r.getUrl().getScheme())) { new AlertDialog.Builder(MainActivity.this).setTitle("Открыть в браузере?").setMessage(r.getUrl().toString()).setNegativeButton("Отмена",null).setPositiveButton("Открыть",(d,w)->{try { startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl())); } catch(Exception ignored){}}).show(); }
+    if("https".equals(r.getUrl().getScheme()) || "http".equals(r.getUrl().getScheme())) { new MaterialAlertDialogBuilder(NativeUi.themed(MainActivity.this)).setTitle(tr("Открыть в браузере?")).setMessage(r.getUrl().toString()).setNegativeButton(tr("Отмена"),null).setPositiveButton(tr("Открыть"),(d,w)->{try { startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl())); } catch(Exception ignored){}}).show(); }
     return true;
    }
    @Override public void onReceivedError(WebView view,WebResourceRequest r,WebResourceError e) {
@@ -86,7 +87,7 @@ public class MainActivity extends Activity {
     runOnUiThread(()->{
      if(!ownOrigin(r.getOrigin()) || !Arrays.equals(r.getResources(),new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}) || pendingMic!=null) { r.deny(); return; }
      pendingMic=r;
-     new AlertDialog.Builder(MainActivity.this).setTitle("Разрешить микрофон?").setMessage("Только для разговора в комнате на "+r.getOrigin()).setNegativeButton("Нет",(d,w)->finishMic(false)).setOnCancelListener(d->finishMic(false)).setPositiveButton("Разрешить",(d,w)->{ if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) finishMic(true); else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 7); }).show();
+     new MaterialAlertDialogBuilder(NativeUi.themed(MainActivity.this)).setTitle(tr("Разрешить микрофон?")).setMessage(tr("Только для разговора в комнате на "+r.getOrigin())).setNegativeButton(tr("Нет"),(d,w)->finishMic(false)).setOnCancelListener(d->finishMic(false)).setPositiveButton(tr("Разрешить"),(d,w)->{ if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) finishMic(true); else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 7); }).show();
     });
    }
    @Override public void onPermissionRequestCanceled(PermissionRequest r) { if(pendingMic==r) pendingMic=null; }
@@ -113,25 +114,34 @@ public class MainActivity extends Activity {
  }
  private void browser(String value) {
   try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(value))); }
-  catch(Exception ignored) { Toast.makeText(this,"Не найден браузер",Toast.LENGTH_SHORT).show(); }
+  catch(Exception ignored) { Toast.makeText(this,tr("Не найден браузер"),Toast.LENGTH_SHORT).show(); }
  }
  private Button button(String label,View.OnClickListener click) {
   return NativeUi.button(this,label,click);
  }
  private TextView label(String text,int size) {return NativeUi.text(this,text,size);}
+ private String tr(String text){return NativeUi.tr(this,text);}
+ private void setUiLanguage(String code,String problem){
+  if(!NativeUi.setLanguage(this,code))return;
+  chrome.refreshLanguage();
+  String loaded=web.getUrl();
+  if(loaded!=null&&ownOrigin(Uri.parse(loaded)))web.evaluateJavascript("if(window.wwatcherUI)window.dispatchEvent(new CustomEvent('wwatcher:settings-change',{detail:{language:"+org.json.JSONObject.quote(code)+"}}));",null);
+  if(settings!=null)settings.dismiss();showSettings(problem);
+ }
  private void showSettings(String problem) {
   if(isFinishing() || isDestroyed()) return;
   if(settings!=null && settings.isShowing()) {if(problem==null) return; settings.dismiss();}
   long opened=SystemClock.elapsedRealtime();settingsShownAt=opened;
   ScrollView scroll=new ScrollView(this);LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(22),dp(22),dp(22),dp(10));scroll.addView(content);
   LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);ImageView mark=NativeUi.wordmark(this);mark.setScaleType(ImageView.ScaleType.FIT_START);head.addView(mark,new LinearLayout.LayoutParams(0,dp(28),1));head.addView(NativeUi.iconButton(this,R.drawable.ic_close_24,"Закрыть",v->settings.dismiss()),new LinearLayout.LayoutParams(dp(48),dp(48)));content.addView(head);
+  content.addView(NativeUi.languageControl(this,code->setUiLanguage(code,problem)));
   content.addView(label("сервер",20));
   if(problem!=null) {content.addView(label(problem,15));content.addView(button("повторить",v->{settings.dismiss();connect(server,false);}));}
   content.addView(button("открыть wwatcher",v->{settings.dismiss();connect(OFFICIAL,true);}));
-  EditText input=NativeUi.input(this);input.setSingleLine();input.setInputType(17);input.setHint("https://…");input.setText(OFFICIAL.equals(server) ? "" : server);input.setContentDescription("Адрес своего сервера или приглашения");
+  EditText input=NativeUi.input(this);input.setSingleLine();input.setInputType(17);input.setHint("https://…");input.setText(OFFICIAL.equals(server) ? "" : server);input.setContentDescription(tr("Адрес своего сервера или приглашения"));
   LinearLayout custom=new LinearLayout(this);custom.setOrientation(LinearLayout.VERTICAL);custom.setVisibility(OFFICIAL.equals(server) ? View.GONE : View.VISIBLE);
   content.addView(button("свой сервер или приглашение",v->custom.setVisibility(custom.getVisibility()==View.VISIBLE ? View.GONE : View.VISIBLE)));
-  custom.addView(input);custom.addView(button("подключиться",v->{String url=validate(input.getText().toString());if(url==null){input.setError("Нужен HTTPS-адрес");return;}settings.dismiss();connect(url,true);}));content.addView(custom);
+  custom.addView(input);custom.addView(button("подключиться",v->{String url=validate(input.getText().toString());if(url==null){input.setError(tr("Нужен HTTPS-адрес"));return;}settings.dismiss();connect(url,true);}));content.addView(custom);
   content.addView(label("сборки и обновления",20));
   content.addView(label("Установлена версия "+Releases.BUILD_TAG.substring(1),15));
   updateNotice=label("",15);updateNotice.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -153,7 +163,7 @@ public class MainActivity extends Activity {
   String hint=UpdateDiscovery.availableHint(getSharedPreferences(PREF,MODE_PRIVATE).getString("update_available",""),Releases.BUILD_TAG);
   String text=checkingUpdates && userRequestedCheck ? "Проверяем выпуски…" : updateResult;
   if(text.isEmpty() && !hint.isEmpty()) text="Последняя проверка нашла версию "+hint.replaceFirst("^v","")+". Проверь ещё раз для загрузки.";
-  updateNotice.setText(text);
+  updateNotice.setText(tr(text));
   updateCheck.setEnabled(!checkingUpdates || !userRequestedCheck);
   updateDownload.setEnabled(!checkingUpdates);
   updateDownload.setVisibility(availableUpdate==null ? View.GONE : View.VISIBLE);
@@ -205,16 +215,16 @@ public class MainActivity extends Activity {
  }
  private void downloadUpdate(Updates.Candidate candidate,long opened,TextView status,Button check,Button download){
   if(updating || stagedUpdate!=null) return;
-  updating=true;check.setEnabled(false);download.setEnabled(false);status.setText("Скачиваем и проверяем подпись…");
+  updating=true;check.setEnabled(false);download.setEnabled(false);status.setText(tr("Скачиваем и проверяем подпись…"));
   new Thread(()->{
    File f=null;try{f=Updates.download(candidate,getApplicationContext());}catch(Exception ignored){}
    final File verified=f;
    runOnUiThread(()->{
     updating=false;check.setEnabled(true);download.setEnabled(true);
     if(isDestroyed() || isFinishing() || settingsShownAt!=opened || settings==null || !settings.isShowing()){if(verified!=null)verified.delete();return;}
-    if(verified==null){status.setText("Не удалось проверить APK. Текущая версия сохранена.");return;}
+    if(verified==null){status.setText(tr("Не удалось проверить APK. Текущая версия сохранена."));return;}
     stagedUpdate=verified;
-    status.setText("APK проверен. Установку нужно подтвердить в Android.");
+    status.setText(tr("APK проверен. Установку нужно подтвердить в Android."));
     installPending(true);
    });
   },"wwatcher-update-download").start();
@@ -223,7 +233,7 @@ public class MainActivity extends Activity {
   if(stagedUpdate==null) return;
   try{
    if(!getPackageManager().canRequestPackageInstalls()){
-    if(!openPermission){ clearStaged();Toast.makeText(this,"Android не разрешил установку",Toast.LENGTH_LONG).show();return; }
+    if(!openPermission){ clearStaged();Toast.makeText(this,tr("Android не разрешил установку"),Toast.LENGTH_LONG).show();return; }
     startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName())),UPDATE_PERMISSION);
     return;
    }
@@ -234,7 +244,7 @@ public class MainActivity extends Activity {
    install.setClassName(installer.activityInfo.packageName,installer.activityInfo.name);
    install.putExtra(Intent.EXTRA_RETURN_RESULT,true);
    startActivityForResult(install,UPDATE_INSTALL);
-  }catch(Exception e){clearStaged();Toast.makeText(this,"Не удалось открыть установщик Android",Toast.LENGTH_LONG).show();}
+  }catch(Exception e){clearStaged();Toast.makeText(this,tr("Не удалось открыть установщик Android"),Toast.LENGTH_LONG).show();}
  }
  private void clearStaged(){if(stagedUpdate!=null){stagedUpdate.delete();stagedUpdate=null;}}
  @Override protected void onActivityResult(int request,int result,Intent data){
@@ -242,7 +252,7 @@ public class MainActivity extends Activity {
   if(request==UPDATE_PERMISSION) installPending(false);
   if(request==UPDATE_INSTALL) clearStaged();
  }
- @Override public boolean onCreateOptionsMenu(Menu menu) {menu.add("Настройки приложения");return true;}
+ @Override public boolean onCreateOptionsMenu(Menu menu) {menu.add(tr("Настройки приложения"));return true;}
  @Override public boolean onOptionsItemSelected(MenuItem item) {showSettings(null);return true;}
  private long backRequest;
  private void nativeBack() {if(web.canGoBack() && !failed)web.goBack();else showSettings(null);}

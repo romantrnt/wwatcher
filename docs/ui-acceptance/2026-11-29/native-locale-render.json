@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "scope": "Chromium renderer of native desktop setup; packaging and Android runtime checked separately",
+  "languages": [
+    "ru",
+    "en",
+    "zh"
+  ],
+  "checks": [
+    "single current language when closed",
+    "Knowns options",
+    "native setup labels",
+    "update notices including version",
+    "no overflow or JS errors"
+  ],
+  "errors": []
+}

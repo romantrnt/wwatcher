@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 const root = fileURLToPath(new URL("..", import.meta.url));
+await import("./build-native-copy.mjs");
 const webBuild = await build({
   entryPoints: { shell: "ui/app.tsx" },
   absWorkingDir: root,

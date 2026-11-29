@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import{createRequire}from'node:module';
+import{nativeText,validNativeLanguage}from'../public/native-copy.js';
+const native=createRequire(import.meta.url)('../native/desktop/native-copy.cjs');
+test('native locale identifiers accept only the three supported language codes',()=>{for(const code of['ru','en','zh'])assert(validNativeLanguage(code));for(const code of[null,undefined,'','constructor','en-US','ru\";alert(1)','__proto__'])assert(!validNativeLanguage(code));});
+test('native setup and installation notices use the selected language',()=>{assert.equal(nativeText('сервер','en'),'Server');assert.equal(nativeText('Язык','zh'),'语言');assert.equal(nativeText('Установлена версия 0.2.4','zh'),'已安装版本 0.2.4');assert.equal(nativeText('Доступна проверенная версия 0.2.4.','en'),'Verified version 0.2.4 is available.');assert.equal(nativeText('https://example.test/r/abc','en'),'https://example.test/r/abc');});
+test('bundled desktop copy preserves language and dynamic values',()=>{for(const lang of['ru','en','zh'])for(const value of['Подключение','Обновления','Проверяем выпуски…','Резервная копия: /tmp/wwatcher-0.2.4.AppImage'])assert.equal(native.translate(value,lang),nativeText(value,lang));});

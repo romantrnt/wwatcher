@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "checks": [
+    "Android UA selected",
+    "join returns home",
+    "provider menu closes before dialog",
+    "source dialog closes",
+    "Queue returns to Chat",
+    "settings sheet closes",
+    "cinema closes",
+    "false preserves native fallback"
+  ],
+  "errors": []
+}

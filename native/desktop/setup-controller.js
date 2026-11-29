@@ -1,7 +1,10 @@
+import {nativeText,validNativeLanguage} from '../../public/native-copy.js';
 const $ = id => document.getElementById(id);
 const p = new URLSearchParams(location.search);
 const go = (action, extra = '') => { location.href = 'wwatcher-config://' + action + extra; };
-const set = (id, text) => { $(id).hidden = !text; $(id).textContent = text || ''; };
+const messages=new Map();
+const set = (id, text) => {messages.set(id,text); $(id).hidden = !text; $(id).textContent = nativeText(text||'',document.documentElement.lang); };
+addEventListener('wwatcher:native-language',event=>{if(!validNativeLanguage(event.detail))return;for(const[id,text]of messages)set(id,text);if(!event.defaultPrevented)go('language','?value='+event.detail);});
 $('version').textContent = (p.get('version') || '0.1.0').replace(/^v/, '');
 $('address').value = p.get('address') || '';
 if (p.get('failed')) {
