@@ -1,0 +1,237 @@
+{
+  "status": "not_verified",
+  "environment": "single-machine Chromium, no account cookies, ordinary TLS",
+  "comparisons": [
+    {
+      "id": "-233135040_456239150",
+      "realExternal": true,
+      "modes": [
+        {
+          "mode": "official-embed",
+          "providerFrames": [
+            {
+              "ready": "complete",
+              "text": "",
+              "events": [
+                {
+                  "origin": "https://vkvideo.ru",
+                  "event": "inited"
+                },
+                {
+                  "origin": "https://vkvideo.ru",
+                  "event": "qualitychange"
+                },
+                {
+                  "origin": "https://vkvideo.ru",
+                  "event": "timeupdate"
+                }
+              ],
+              "videos": []
+            }
+          ],
+          "roomApiEvents": [],
+          "providerHttpStatuses": [
+            200
+          ],
+          "pendingProviderResources": []
+        },
+        {
+          "mode": "wwatcher",
+          "providerFrames": [
+            {
+              "ready": "complete",
+              "text": "Видео недоступно\nНо в VK Видео есть много другого контента —\nвдруг что-то приглянётся\nСмотреть",
+              "events": [],
+              "videos": []
+            }
+          ],
+          "roomApiEvents": [],
+          "providerHttpStatuses": [
+            200
+          ],
+          "pendingProviderResources": []
+        }
+      ]
+    },
+    {
+      "id": "-139800725_456239872",
+      "realExternal": true,
+      "modes": [
+        {
+          "mode": "official-embed",
+          "providerFrames": [
+            {
+              "ready": "complete",
+              "text": "",
+              "events": [
+                {
+                  "origin": "https://vkvideo.ru",
+                  "event": "inited"
+                },
+                {
+                  "origin": "https://vkvideo.ru",
+                  "event": "qualitychange"
+                },
+                {
+                  "origin": "https://vkvideo.ru",
+                  "event": "timeupdate"
+                }
+              ],
+              "videos": []
+            }
+          ],
+          "roomApiEvents": [],
+          "providerHttpStatuses": [
+            200
+          ],
+          "pendingProviderResources": []
+        },
+        {
+          "mode": "wwatcher",
+          "providerFrames": [
+            {
+              "ready": "complete",
+              "text": "Видео недоступно\nНо в VK Видео есть много другого контента —\nвдруг что-то приглянётся\nСмотреть",
+              "events": [],
+              "videos": []
+            }
+          ],
+          "roomApiEvents": [],
+          "providerHttpStatuses": [
+            200
+          ],
+          "pendingProviderResources": []
+        }
+      ]
+    },
+    {
+      "id": "-22822305_456241864",
+      "realExternal": true,
+      "modes": [
+        {
+          "mode": "official-embed",
+          "providerFrames": [
+            {
+              "ready": "complete",
+              "text": "",
+              "events": [
+                {
+                  "origin": "https://vkvideo.ru",
+                  "event": "inited"
+                },
+                {
+                  "origin": "https://vkvideo.ru",
+                  "event": "qualitychange"
+                }
+              ],
+              "videos": []
+            }
+          ],
+          "roomApiEvents": [],
+          "providerHttpStatuses": [
+            200
+          ],
+          "pendingProviderResources": []
+        },
+        {
+          "mode": "wwatcher",
+          "providerFrames": [
+            {
+              "ready": "complete",
+              "text": "Видео недоступно\nНо в VK Видео есть много другого контента —\nвдруг что-то приглянётся\nСмотреть",
+              "events": [],
+              "videos": []
+            }
+          ],
+          "roomApiEvents": [],
+          "providerHttpStatuses": [
+            200
+          ],
+          "pendingProviderResources": []
+        }
+      ]
+    },
+    {
+      "id": "-233135040_456239150",
+      "realExternal": true,
+      "modes": [
+        {
+          "mode": "official-iframe",
+          "providerFrames": [
+            {
+              "ready": "complete",
+              "text": "Видео недоступно\nНо в VK Видео есть много другого контента —\nвдруг что-то приглянётся\nСмотреть",
+              "events": [],
+              "videos": []
+            }
+          ],
+          "roomApiEvents": [],
+          "providerHttpStatuses": [
+            200
+          ],
+          "pendingProviderResources": []
+        },
+        {
+          "mode": "official-sdk",
+          "providerFrames": [
+            {
+              "ready": "complete",
+              "text": "Видео недоступно\nНо в VK Видео есть много другого контента —\nвдруг что-то приглянётся\nСмотреть",
+              "events": [],
+              "videos": []
+            }
+          ],
+          "roomApiEvents": [],
+          "providerHttpStatuses": [
+            200
+          ],
+          "pendingProviderResources": []
+        }
+      ]
+    },
+    {
+      "id": "-139800725_456239872",
+      "realExternal": true,
+      "modes": [
+        {
+          "mode": "official-iframe",
+          "providerFrames": [
+            {
+              "ready": "complete",
+              "text": "Видео недоступно\nНо в VK Видео есть много другого контента —\nвдруг что-то приглянётся\nСмотреть",
+              "events": [],
+              "videos": []
+            }
+          ],
+          "roomApiEvents": [],
+          "providerHttpStatuses": [
+            200
+          ],
+          "pendingProviderResources": []
+        }
+      ]
+    },
+    {
+      "id": "-22822305_456241864",
+      "realExternal": true,
+      "modes": [
+        {
+          "mode": "official-iframe",
+          "providerFrames": [
+            {
+              "ready": "complete",
+              "text": "Видео недоступно\nНо в VK Видео есть много другого контента —\nвдруг что-то приглянётся\nСмотреть",
+              "events": [],
+              "videos": []
+            }
+          ],
+          "roomApiEvents": [],
+          "providerHttpStatuses": [
+            200
+          ],
+          "pendingProviderResources": []
+        }
+      ]
+    }
+  ]
+}

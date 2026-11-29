@@ -45,10 +45,11 @@ If the browser blocks remote autoplay, tap the local play prompt. You will catch
 | --- | --- |
 | MP4, WebM, HLS | Direct links. MP4 and HLS passed the two-browser run. |
 | Google Drive | Public playable files up to 64 MiB; playback and seek passed in two browsers. Private files and download warning pages are not supported. |
-| Rutube | Embedded playback and shared pause/seek passed once; a repeat timed out. |
-| YouTube and VK Video | Official player integrations included. Stable two-viewer playback is not verified yet. Embed permissions still apply. |
+| Rutube | Main video after advertisements passed play/pause/seek/resume in two Chromium clients. Earlier runs were inconsistent. |
+| YouTube | The official example passed play/pause/seek/resume in two Chromium clients. Embed permissions still apply. |
+| VK Video | Official integration included; the latest iframe readiness timed out. Playback remains unverified. |
 
-The room server shares playback state and chat, and coordinates voice connections. Video comes from its source, except for the bounded public Drive relay. Voice is peer to peer; some networks require a TURN server. [Source tests](tests/SOURCES-RESULTS.md) · [Release status](RELEASE.md)
+The room server shares playback state and chat, and coordinates voice connections. Video comes from its source, except for the bounded public Drive relay. Voice is peer to peer; some networks require a TURN server. [Current functional acceptance](tests/FUNCTIONAL-RESULTS-2026-11-29.md) · [Earlier source tests](tests/SOURCES-RESULTS.md) · [Release status](RELEASE.md)
 
 ## downloads
 
@@ -61,3 +62,24 @@ The room server shares playback state and chat, and coordinates voice connection
 [SHA256 checksums](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/SHA256SUMS). Linux was launch-tested. Android and Windows packages were built and checked, but not tested on physical target devices. Windows EXE is unsigned. The room interface supports Russian and English. The first upgrade from 0.1.0 is manual; subsequent releases can be checked inside the app and are verified before installation.
 
 Android launcher: **wwatcher 🍿**. Package ID: `io.github.romantrnt.wwatcher`.
+
+## functional checks
+
+`npm test` runs offline regressions. The current UI scenarios use Chromium, FFmpeg, OpenSSL and an external Playwright module via `PLAYWRIGHT_MODULE`:
+
+```sh
+PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node tests/playback-functional.mjs
+PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node tests/drive-reconnect-functional.mjs
+PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node tests/voice-functional.mjs
+REAL_SOURCES=all PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node tests/sources-live-functional.mjs
+```
+
+The first two use explicit media fixtures and disposable local servers. Voice uses real local WebRTC with fake microphones; it measures RTP in both directions, including new connections after reconnect. `VOICE_SIMULTANEOUS=1` tests concurrent microphone activation. The external-source runner uses real providers and exits nonzero when a case cannot be verified; select a comma-separated provider list to rerun individual cases. Advertisements do not count as the main video. Results and platform limits are recorded in the current acceptance report.
+
+### Discovery and online presence
+
+`GET /api/discovery` returns `{onlineUsers,onlineConnections,publicRooms}` without registering a connection. `GET /api/discovery/events` is SSE (`event: discovery`, same JSON). Keep one EventSource per page and close it when the page leaves. Online counts active browser sessions, not authenticated people: signed HttpOnly SameSite=Lax cookie deduplicates SSE, room WS and repeated tabs on the same origin. Different browsers/devices count separately; cookie-less WS clients fall back to their room-member identity. A replaced member socket is counted once. Clean closes update immediately; abrupt network failures disappear when TCP/WS detects them (room WS ping interval 30 seconds). Metrics are per server process, not a multi-node aggregate. SSE has a 1,000-stream cap, 15-second keepalive and slow-client cutoff; snapshots use no-store.
+
+Rooms default to `state.visibility: "private"`, including saved legacy rooms. `POST /api/rooms` accepts optional JSON `{visibility:"public"|"private",title:string}` (4 KiB body, title limited to 80 characters). Existing empty POST remains valid. Only the room host can send WS `{type:"room-visibility",visibility,title?}`; the confirmed state is broadcast and persisted. Switching private immediately removes discovery metadata; the existing invite mechanism remains usable. Public means discoverable, not a new access-control/password system. Catalog entries exist only while a public room has an active participant: `{id,title,participants,source}`. `source` is null or `{type,title,thumbnailUrl}`; its title is a generic provider label and its thumbnail is a trusted YouTube image or null. Source URLs, signed queries, Drive IDs, chat, queue, member names and tokens are never serialized into discovery. Public room titles are host-selected plain text, which clients must render as text.
+
+Run `node --test tests/discovery.test.mjs` and `PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node tests/discovery-functional.mjs`. The latter checks real local Chromium contexts via existing room creation/join, duplicate tabs and close/reconnect; it sends the publication contract directly because this isolated frontend predates the designer's catalog controls. Actual tile/publish UI acceptance requires the integrated UI candidate. External Android/Windows/network/TURN procedure and current infrastructure blocker: [tests/HTTPS-ACCEPTANCE.md](tests/HTTPS-ACCEPTANCE.md).

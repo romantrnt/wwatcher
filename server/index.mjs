@@ -8,6 +8,7 @@ import { resolveSource } from '../public/sources.js';
 import { createDriveRelay } from './drive.mjs';
 import { openStateFile } from './state.mjs';
 import { configureTurn, turnTicket } from './turn.mjs';
+import {createDiscovery,roomTitle} from './discovery.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../public');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.webp': 'image/webp' };
@@ -54,7 +55,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
     const state=r.state.playing
       ? {...r.state,position:r.state.position+Math.max(0,(r.savedAt-r.state.updatedAt)/1000),updatedAt:now(),playing:false,version:r.state.version+1}
       : r.state;
-    rooms.set(r.id,{...r,hostId:r.hostId??r.members[0]?.id,state:{...state,queue:Array.isArray(state.queue)?state.queue.slice(0,20):[],hostOnly:state.hostOnly===true, autoplay:state.autoplay!==false},members:new Map(r.members.map(m=>[m.token,{...m,ws:null}])),driveTickets:new Map(),driveRate:{start:now(),count:0}});
+    rooms.set(r.id,{...r,hostId:r.hostId??r.members[0]?.id,state:{...state,queue:Array.isArray(state.queue)?state.queue.slice(0,20):[],hostOnly:state.hostOnly===true, autoplay:state.autoplay!==false,visibility:state.visibility==='public'?'public':'private',title:roomTitle(state.title)},members:new Map(r.members.map(m=>[m.token,{...m,ws:null}])),driveTickets:new Map(),driveRate:{start:now(),count:0}});
   }
   let dirty=false, persistTimer, saving=Promise.resolve(), persistFault=false;
   function persist(){
@@ -68,7 +69,9 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
     });
     return saving;
   }
+  let discovery;
   function changed(){
+    discovery?.update();
     if(!storage)return;
     dirty=true;
     if(!persistTimer)persistTimer=setTimeout(()=>{persistTimer=null;void persist();},150);
@@ -80,7 +83,8 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
   const send = (ws, data) => { if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount < 256 * 1024) ws.send(JSON.stringify(data)); };
   const broadcast = (room, data) => { for (const member of room.members.values()) if (member.ws) send(member.ws, data); };
   const participants = (room) => [...room.members.values()].filter(m => m.ws?.readyState === WebSocket.OPEN).map(m => ({ id: m.id, name: m.name }));
-  const presence = (room) => broadcast(room, { type: 'presence', participants: participants(room) });
+  discovery=createDiscovery({rooms,participants});
+  const presence = (room) => {broadcast(room, { type: 'presence', participants: participants(room) });discovery.update();};
   const stateMessage = (room, reason, actorId) => ({ type: 'state', state: room.state, serverTime: now(), reason, actorId });
   function json(res, status, data) { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(data)); }
   const server = http.createServer(async (req, res) => {
@@ -91,10 +95,21 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
     let url;
     try { url = new URL(req.url, 'http://localhost'); }
     catch { return json(res, 400, { error: 'bad_url' }); }
+    const browserIdentity=(url.pathname==='/api/discovery'||url.pathname==='/api/discovery/events'||url.pathname==='/api/rooms'||url.pathname==='/'||url.pathname==='/index.html'||/^\/(?:r|room)\/[A-Za-z0-9_-]{0,80}\/?$/.test(url.pathname))?discovery.identity(req,res):null;
+    if(url.pathname==='/api/discovery'&&req.method==='GET')return json(res,200,discovery.snapshot());
+    if(url.pathname==='/api/discovery/events'&&req.method==='GET'){
+      if(req.headers.origin&&!originAllowed(req.headers.origin,req.headers.host)||req.headers['sec-fetch-site']==='cross-site')return json(res,403,{error:'origin_not_allowed'});
+      if(!discovery.subscribe(req,res,browserIdentity))return json(res,503,{error:'presence_full'});return;
+    }
     if (url.pathname === '/api/health' && req.method === 'GET') return json(res, persistFault ? 503 : 200, { ok: !persistFault });
     if (url.pathname === '/api/rooms' && req.method === 'POST') {
       const origin = req.headers.origin;
       if (origin && !originAllowed(origin, req.headers.host)) return json(res, 403, { error: 'origin_not_allowed' });
+      let payload; const tooLarge=Symbol();
+      try {payload=await new Promise((resolve,reject)=>{let text='',size=0,large=false;req.on('data',chunk=>{size+=chunk.length;if(size>4096){large=true;resolve(tooLarge);}else if(!large)text+=chunk;});req.on('end',()=>{if(large)return;try{resolve(text?JSON.parse(text):{});}catch{reject(new Error('json'));}});req.on('error',reject);});}
+      catch{return json(res,400,{error:'bad_room'});}
+      if(payload===tooLarge)return json(res,413,{error:'room_too_large'});
+      if(!payload||typeof payload!=='object'||Array.isArray(payload)||payload.visibility!==undefined&&!['public','private'].includes(payload.visibility)||payload.title!==undefined&&typeof payload.title!=='string')return json(res,400,{error:'bad_room'});
       const ip = req.socket.remoteAddress;
       const limit = creationLimits.get(ip);
       if (limit && now() - limit.start < 60_000 && limit.count >= 20) return json(res, 429, { error: 'Слишком много комнат. Подождите минуту.' });
@@ -102,7 +117,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
       else creationLimits.set(ip, { start: now(), count: 1 });
       if (rooms.size >= maxRooms) return json(res, 503, { error: 'Сейчас нет свободных комнат. Попробуйте позже.' });
       const roomId = id(), memberToken = id(), hostId = id();
-      const room = { id: roomId, hostId, members: new Map(), lastActivity: now(), chat: [], driveTickets: new Map(), driveRate:{start:now(),count:0}, state: { queue: [], hostOnly: false, autoplay: true, source: null, sourceVersion: 0, playing: false, position: 0, updatedAt: now(), version: 0 } };
+      const room = { id: roomId, hostId, members: new Map(), lastActivity: now(), chat: [], driveTickets: new Map(), driveRate:{start:now(),count:0}, state: { visibility:payload.visibility||'private',title:roomTitle(payload.title),queue: [], hostOnly: false, autoplay: true, source: null, sourceVersion: 0, playing: false, position: 0, updatedAt: now(), version: 0 } };
       room.members.set(memberToken, { id: hostId, token: memberToken, name: 'зритель', ws: null });
       rooms.set(roomId, room); changed();
       req.resume();
@@ -176,6 +191,8 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
       changed();
       if (member.ws) member.ws.close(4001, 'reconnected');
       member.ws = ws;
+      const releasePresence=discovery.track(ws,discovery.identity(req)||`member:${room.id}:${member.id}`,()=>member.ws===ws&&ws.readyState===WebSocket.OPEN);
+      ws.on('close',releasePresence);
       ws.isAlive = true;
       ws.on('pong', () => { ws.isAlive = true; });
       room.lastActivity = now();
@@ -223,6 +240,11 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
           room.driveTickets.clear();
           saveState({source, queue, playing, position:0, updatedAt:now(), sourceVersion:room.state.sourceVersion+1});
         };
+        if(msg.type==='room-visibility'){
+          if(!isHost)return denied();
+          if(!['public','private'].includes(msg.visibility)||msg.title!==undefined&&typeof msg.title!=='string')return error('bad_visibility','Неизвестный режим видимости.');
+          saveState({visibility:msg.visibility,...(msg.title!==undefined?{title:roomTitle(msg.title)}:{})});return;
+        }
         if (msg.type === 'room-controls') {
           if (!isHost) return denied();
           const patch = {};
@@ -252,7 +274,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
             if (!canControl) return;
             if (!Number.isFinite(msg.position) || msg.position < 0 || msg.position > 31_536_000) return;
             const current=room.state.position+Math.max(0,(now()-room.state.updatedAt)/1000);
-            if (Math.abs(current-msg.position)>3) return;
+            if (current<msg.position-3) return;
             if (queue.length && room.state.autoplay!==false) runSource(queue[0].source,queue.slice(1),true);
             else saveState({playing:false,position:msg.position,updatedAt:now()});
             return;
@@ -291,7 +313,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
     for (const [ip, limit] of creationLimits) if (now() - limit.start > 60_000) creationLimits.delete(ip);
   }, 30_000);
   timer.unref();
-  return { server, rooms, async close() { closing = true; clearInterval(timer); for (const ws of wss.clients) ws.terminate(); await new Promise(r => wss.close(r)); await new Promise(r => server.close(r)); clearTimeout(persistTimer); if(storage)dirty=true; await persist(); } };
+  return { server, rooms, async close() { closing = true; discovery.close(); clearInterval(timer); for (const ws of wss.clients) ws.terminate(); await new Promise(r => wss.close(r)); await new Promise(r => server.close(r)); clearTimeout(persistTimer); if(storage)dirty=true; await persist(); } };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

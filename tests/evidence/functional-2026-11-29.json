@@ -1,0 +1,844 @@
+{
+  "date": "2026-11-29",
+  "base": "4d14a110f0b2b8d8ce413e0cff4147a60e0b3dad",
+  "worktree": "/home/khugardin/Documents/wwatcher-playback-check",
+  "checkpoints": [
+    "f9fcd3c5a9c128f79b3db07dc25592fd13f9e428",
+    "d0e404b",
+    "22fd221",
+    "c71d565"
+  ],
+  "unit": {
+    "passed": 60,
+    "failed": 0,
+    "skipped": 5
+  },
+  "realSources": [
+    {
+      "provider": "youtube",
+      "url": "https://www.youtube.com/watch?v=M7lc1UVf-VE",
+      "realExternal": true,
+      "status": "passed",
+      "playing": [
+        [
+          {
+            "time": 2.100553,
+            "duration": 1343.661,
+            "paused": false,
+            "ready": 4,
+            "frames": 68
+          }
+        ],
+        [
+          {
+            "time": 2.182957,
+            "duration": 1343.661,
+            "paused": false,
+            "ready": 4,
+            "frames": 86
+          }
+        ]
+      ],
+      "seek": [
+        10,
+        10
+      ],
+      "resumed": [
+        [
+          {
+            "time": 10.723166,
+            "duration": 1343.661,
+            "paused": false,
+            "ready": 4,
+            "frames": 133
+          }
+        ],
+        [
+          {
+            "time": 10.723887,
+            "duration": 1343.661,
+            "paused": false,
+            "ready": 4,
+            "frames": 151
+          }
+        ]
+      ],
+      "pageErrors": [],
+      "networkSummary": [
+        "127.0.0.1:46491: net::ERR_ABORTED",
+        "googleads.g.doubleclick.net: net::ERR_CONNECTION_CLOSED",
+        "i.ytimg.com: net::ERR_ABORTED",
+        "static.doubleclick.net: net::ERR_CONNECTION_CLOSED",
+        "www.youtube.com: net::ERR_ABORTED",
+        "yt3.ggpht.com: net::ERR_ABORTED"
+      ]
+    },
+    {
+      "provider": "rutube",
+      "url": "https://rutube.ru/video/62e86d1b2150c29bc46d8115604633ef/",
+      "realExternal": true,
+      "status": "passed",
+      "playing": [
+        [
+          {
+            "time": 40.512605,
+            "duration": 644.5799999999999,
+            "paused": false,
+            "ready": 4,
+            "frames": 294
+          }
+        ],
+        [
+          {
+            "time": 40.548306,
+            "duration": 644.5799999999999,
+            "paused": false,
+            "ready": 4,
+            "frames": 257
+          }
+        ]
+      ],
+      "seek": [
+        10,
+        10
+      ],
+      "resumed": [
+        [
+          {
+            "time": 11.119831,
+            "duration": 644.5799999999999,
+            "paused": false,
+            "ready": 4,
+            "frames": 358
+          }
+        ],
+        [
+          {
+            "time": 11.120317,
+            "duration": 644.5799999999999,
+            "paused": false,
+            "ready": 4,
+            "frames": 425
+          }
+        ]
+      ],
+      "pageErrors": [],
+      "networkSummary": [
+        "127.0.0.1:33699: net::ERR_ABORTED",
+        "a.rutube.ru: net::ERR_ABORTED",
+        "banners.adfox.ru: 405",
+        "cdn.vigo.tech: net::ERR_TIMED_OUT",
+        "exchange.buzzoola.com: net::ERR_CONNECTION_CLOSED",
+        "goya.rutube.ru: net::ERR_ABORTED",
+        "mdd.yandex.net: net::ERR_CERT_AUTHORITY_INVALID",
+        "river-m9-mts-381.rtbcdn.ru: net::ERR_ABORTED",
+        "rutube.ru: net::ERR_ABORTED",
+        "www.googletagmanager.com: net::ERR_CONNECTION_CLOSED"
+      ]
+    },
+    {
+      "provider": "vk",
+      "url": "https://vkvideo.ru/video-233135040_456239150",
+      "realExternal": true,
+      "status": "not_verified",
+      "failure": "Источник не ответил. Попробуй открыть его отдельно и проверить доступ.\n\nfalse !== true\n",
+      "pageErrors": [],
+      "networkSummary": [
+        "stats.vk-portal.net: 403",
+        "stats.vk-portal.net: net::ERR_ABORTED"
+      ]
+    },
+    {
+      "provider": "drive",
+      "url": "https://drive.google.com/file/d/1v7T9tGRQznTzXe2TMceW2TA3lni8JZTe/view",
+      "realExternal": true,
+      "status": "passed",
+      "playing": [
+        [
+          {
+            "time": 0.49635,
+            "duration": 5.568,
+            "paused": false,
+            "ready": 4,
+            "frames": 20
+          }
+        ],
+        [
+          {
+            "time": 0.495296,
+            "duration": 5.568,
+            "paused": false,
+            "ready": 4,
+            "frames": 20
+          }
+        ]
+      ],
+      "seek": [
+        1.9,
+        1.9
+      ],
+      "resumed": [
+        [
+          {
+            "time": 2.676167,
+            "duration": 5.568,
+            "paused": false,
+            "ready": 4,
+            "frames": 106
+          }
+        ],
+        [
+          {
+            "time": 2.675478,
+            "duration": 5.568,
+            "paused": false,
+            "ready": 4,
+            "frames": 106
+          }
+        ]
+      ],
+      "pageErrors": [],
+      "networkSummary": [
+        "127.0.0.1:33699: net::ERR_ABORTED"
+      ]
+    },
+    {
+      "provider": "direct",
+      "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+      "realExternal": true,
+      "status": "passed",
+      "playing": [
+        [
+          {
+            "time": 0.760713,
+            "duration": 5.055,
+            "paused": false,
+            "ready": 4,
+            "frames": 28
+          }
+        ],
+        [
+          {
+            "time": 0.759622,
+            "duration": 5.055,
+            "paused": false,
+            "ready": 4,
+            "frames": 28
+          }
+        ]
+      ],
+      "seek": [
+        1.7,
+        1.7
+      ],
+      "resumed": [
+        [
+          {
+            "time": 2.478016,
+            "duration": 5.055,
+            "paused": false,
+            "ready": 4,
+            "frames": 108
+          }
+        ],
+        [
+          {
+            "time": 2.477553,
+            "duration": 5.055,
+            "paused": false,
+            "ready": 4,
+            "frames": 108
+          }
+        ]
+      ],
+      "pageErrors": [],
+      "networkSummary": []
+    },
+    {
+      "provider": "hls",
+      "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+      "realExternal": true,
+      "status": "passed",
+      "playing": [
+        [
+          {
+            "time": 1.191123,
+            "duration": 634.634,
+            "paused": false,
+            "ready": 4,
+            "frames": 41
+          }
+        ],
+        [
+          {
+            "time": 0.504063,
+            "duration": 634.634,
+            "paused": false,
+            "ready": 4,
+            "frames": 20
+          }
+        ]
+      ],
+      "seek": [
+        10,
+        10
+      ],
+      "resumed": [
+        [
+          {
+            "time": 10.740731,
+            "duration": 634.634,
+            "paused": false,
+            "ready": 4,
+            "frames": 69
+          }
+        ],
+        [
+          {
+            "time": 10.740222,
+            "duration": 634.634,
+            "paused": false,
+            "ready": 4,
+            "frames": 93
+          }
+        ]
+      ],
+      "pageErrors": [],
+      "networkSummary": [
+        "127.0.0.1:33699: net::ERR_ABORTED"
+      ]
+    }
+  ],
+  "webFixtures": [
+    {
+      "phase": "http-start-and-late-join",
+      "times": [
+        0.997082,
+        0.99324
+      ]
+    },
+    {
+      "phase": "pause-and-seek"
+    },
+    {
+      "phase": "paused-reload"
+    },
+    {
+      "phase": "websocket-reconnect-and-resume"
+    },
+    {
+      "phase": "shared-queue-next-to-hls"
+    },
+    {
+      "phase": "single-end-advance-to-https"
+    },
+    {
+      "phase": "manual-source-replacement"
+    },
+    {
+      "phase": "return-after-end-while-both-disconnected"
+    },
+    {
+      "phase": "PASS",
+      "fixtureOnly": true,
+      "desktopAppImage": false,
+      "httpsFixture": true,
+      "base": "4d14a110f0b2b8d8ce413e0cff4147a60e0b3dad"
+    }
+  ],
+  "desktopFixtures": [
+    {
+      "phase": "http-start-and-late-join",
+      "times": [
+        1.0132,
+        1.011694
+      ]
+    },
+    {
+      "phase": "pause-and-seek"
+    },
+    {
+      "phase": "paused-reload"
+    },
+    {
+      "phase": "websocket-reconnect-and-resume"
+    },
+    {
+      "phase": "shared-queue-next-to-hls"
+    },
+    {
+      "phase": "single-end-advance-in-desktop"
+    },
+    {
+      "phase": "manual-source-replacement"
+    },
+    {
+      "phase": "return-after-end-while-both-disconnected"
+    },
+    {
+      "phase": "PASS",
+      "fixtureOnly": true,
+      "desktopAppImage": true,
+      "httpsFixture": false,
+      "base": "4d14a110f0b2b8d8ce413e0cff4147a60e0b3dad"
+    }
+  ],
+  "driveReconnectFixture": [
+    {
+      "status": "passed",
+      "fixtureOnly": true,
+      "fileBytes": 3518042,
+      "before": {
+        "time": 1.111,
+        "frames": 7,
+        "buffered": [
+          [
+            0,
+            0.558
+          ]
+        ]
+      },
+      "after": {
+        "time": 1.837811,
+        "frames": 48
+      },
+      "tickets": 2
+    }
+  ],
+  "voiceSequential": [
+    {
+      "phase": "two-way-rtp",
+      "rtp": [
+        {
+          "inbound": [
+            {
+              "packets": 8,
+              "energy": 1.4902070730184487e-10
+            }
+          ],
+          "outbound": [
+            {
+              "packets": 8
+            }
+          ]
+        },
+        {
+          "inbound": [
+            {
+              "packets": 8,
+              "energy": 1.4902070730184487e-10
+            }
+          ],
+          "outbound": [
+            {
+              "packets": 8
+            }
+          ]
+        }
+      ],
+      "host": {
+        "mic": "true",
+        "audio": [
+          {
+            "volume": 1,
+            "muted": false
+          }
+        ],
+        "pcs": [
+          {
+            "state": "connected",
+            "inbound": [
+              {
+                "packets": 58,
+                "energy": 0.17733144081754046
+              }
+            ],
+            "outbound": [
+              {
+                "packets": 58
+              }
+            ],
+            "tracks": [
+              {
+                "kind": "audio",
+                "enabled": true,
+                "state": "live"
+              }
+            ]
+          }
+        ]
+      },
+      "guest": {
+        "mic": "true",
+        "audio": [
+          {
+            "volume": 1,
+            "muted": false
+          }
+        ],
+        "pcs": [
+          {
+            "state": "connected",
+            "inbound": [
+              {
+                "packets": 58,
+                "energy": 0.17733144081754046
+              }
+            ],
+            "outbound": [
+              {
+                "packets": 58
+              }
+            ],
+            "tracks": [
+              null,
+              {
+                "kind": "audio",
+                "enabled": true,
+                "state": "live"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "phase": "peer-gain-and-mute-are-local"
+    },
+    {
+      "phase": "third-peer-default-and-master-composition",
+      "gains": [
+        [
+          0.225,
+          true
+        ],
+        [
+          0.5,
+          false
+        ]
+      ]
+    },
+    {
+      "phase": "voice-reconnect-preserves-peer-mix",
+      "rtp": [
+        {
+          "inbound": [
+            {
+              "packets": 9,
+              "energy": 7.544173307155897e-10
+            }
+          ],
+          "outbound": [
+            {
+              "packets": 9
+            }
+          ]
+        },
+        {
+          "inbound": [
+            {
+              "packets": 9,
+              "energy": 0
+            }
+          ],
+          "outbound": [
+            {
+              "packets": 9
+            }
+          ]
+        }
+      ],
+      "guest": {
+        "mic": "true",
+        "audio": [
+          {
+            "volume": 0.225,
+            "muted": true
+          },
+          {
+            "volume": 0.5,
+            "muted": false
+          }
+        ],
+        "pcs": [
+          {
+            "state": "connected",
+            "inbound": [
+              {
+                "packets": 9,
+                "energy": 0
+              }
+            ],
+            "outbound": [
+              {
+                "packets": 9
+              }
+            ],
+            "tracks": [
+              null,
+              {
+                "kind": "audio",
+                "enabled": true,
+                "state": "live"
+              }
+            ]
+          },
+          {
+            "state": "connected",
+            "inbound": [],
+            "outbound": [
+              {
+                "packets": 10
+              }
+            ],
+            "tracks": [
+              {
+                "kind": "audio",
+                "enabled": true,
+                "state": "live"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "phase": "microphone-stop-and-reenable"
+    },
+    {
+      "phase": "reload-restores-mix-without-auto-enabling-microphone"
+    },
+    {
+      "phase": "simulated-permission-denial-is-recoverable"
+    },
+    {
+      "phase": "PASS",
+      "fakeMicrophones": true,
+      "sameMachine": true,
+      "crossNetwork": false,
+      "physicalDevices": false
+    }
+  ],
+  "voiceSimultaneous": [
+    {
+      "phase": "two-way-rtp",
+      "simultaneous": true,
+      "rtp": [
+        {
+          "inbound": [
+            {
+              "packets": 7,
+              "energy": 7.451035365092243e-11
+            }
+          ],
+          "outbound": [
+            {
+              "packets": 7
+            }
+          ]
+        },
+        {
+          "inbound": [
+            {
+              "packets": 7,
+              "energy": 7.451035365092243e-11
+            }
+          ],
+          "outbound": [
+            {
+              "packets": 7
+            }
+          ]
+        }
+      ],
+      "host": {
+        "mic": "true",
+        "audio": [
+          {
+            "volume": 1,
+            "muted": false
+          }
+        ],
+        "pcs": [
+          {
+            "state": "connected",
+            "inbound": [
+              {
+                "packets": 58,
+                "energy": 0.15733144081754044
+              }
+            ],
+            "outbound": [
+              {
+                "packets": 58
+              }
+            ],
+            "tracks": [
+              null,
+              {
+                "kind": "audio",
+                "enabled": true,
+                "state": "live"
+              }
+            ]
+          }
+        ]
+      },
+      "guest": {
+        "mic": "true",
+        "audio": [
+          {
+            "volume": 1,
+            "muted": false
+          }
+        ],
+        "pcs": [
+          {
+            "state": "connected",
+            "inbound": [
+              {
+                "packets": 58,
+                "energy": 0.15733144081754044
+              }
+            ],
+            "outbound": [
+              {
+                "packets": 58
+              }
+            ],
+            "tracks": [
+              {
+                "kind": "audio",
+                "enabled": true,
+                "state": "live"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "phase": "peer-gain-and-mute-are-local"
+    },
+    {
+      "phase": "third-peer-default-and-master-composition",
+      "gains": [
+        [
+          0.225,
+          true
+        ],
+        [
+          0.5,
+          false
+        ]
+      ]
+    },
+    {
+      "phase": "voice-reconnect-preserves-peer-mix",
+      "rtp": [
+        {
+          "inbound": [
+            {
+              "packets": 9,
+              "energy": 3.725517682546121e-10
+            }
+          ],
+          "outbound": [
+            {
+              "packets": 9
+            }
+          ]
+        },
+        {
+          "inbound": [
+            {
+              "packets": 9,
+              "energy": 0
+            }
+          ],
+          "outbound": [
+            {
+              "packets": 9
+            }
+          ]
+        }
+      ],
+      "guest": {
+        "mic": "true",
+        "audio": [
+          {
+            "volume": 0.225,
+            "muted": true
+          },
+          {
+            "volume": 0.5,
+            "muted": false
+          }
+        ],
+        "pcs": [
+          {
+            "state": "connected",
+            "inbound": [
+              {
+                "packets": 9,
+                "energy": 0
+              }
+            ],
+            "outbound": [
+              {
+                "packets": 9
+              }
+            ],
+            "tracks": [
+              {
+                "kind": "audio",
+                "enabled": true,
+                "state": "live"
+              }
+            ]
+          },
+          {
+            "state": "connected",
+            "inbound": [],
+            "outbound": [
+              {
+                "packets": 10
+              }
+            ],
+            "tracks": [
+              {
+                "kind": "audio",
+                "enabled": true,
+                "state": "live"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "phase": "microphone-stop-and-reenable"
+    },
+    {
+      "phase": "reload-restores-mix-without-auto-enabling-microphone"
+    },
+    {
+      "phase": "simulated-permission-denial-is-recoverable"
+    },
+    {
+      "phase": "PASS",
+      "fakeMicrophones": true,
+      "sameMachine": true,
+      "crossNetwork": false,
+      "physicalDevices": false
+    }
+  ],
+  "limits": [
+    "No physical microphone or physical Android/Windows device",
+    "No cross-network/VPN/TURN runtime acceptance",
+    "Android emulator is stopped; no agreed HTTPS endpoint for these frontend commits",
+    "New designer UI is not merged into this isolated functional base",
+    "Drive keeps the existing 64 MiB and 5-minute ticket limits",
+    "VK readiness timed out; playback is not verified"
+  ]
+}
