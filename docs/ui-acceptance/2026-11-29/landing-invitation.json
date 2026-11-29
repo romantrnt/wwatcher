@@ -1,0 +1,9 @@
+{
+  "passed": true,
+  "scope": "Ordinary Chromium web clicks/tap and Enter",
+  "checks": [
+    "Start watching → Create without video creates private room",
+    "Join a room modal → paste actual invite → Enter preserves navigation",
+    "Invitation gate → Join and watch produces two connected participants"
+  ]
+}

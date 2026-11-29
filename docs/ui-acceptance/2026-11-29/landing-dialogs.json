@@ -1,0 +1,246 @@
+{
+  "passed": true,
+  "scope": "Actual Chromium web UI clicks/keys/taps; client Back UI contract, not packaged native execution",
+  "checks": [
+    {
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "paths": [
+        {
+          "dialogId": "quickStart",
+          "press": {
+            "scale": "0.97",
+            "duration": "0.12s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "property": "background-color, color, box-shadow, scale"
+          },
+          "motion": {
+            "sheet": true,
+            "duration": "0.18s, 0.18s, 0.18s, 0.18s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), ease, ease",
+            "property": "opacity, translate, overlay, display",
+            "backdropDuration": "0.18s, 0.18s, 0.18s"
+          },
+          "fieldId": "quickUrl"
+        },
+        {
+          "dialogId": "guestEntry",
+          "press": {
+            "scale": "0.97",
+            "duration": "0.12s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "property": "background-color, color, box-shadow, scale"
+          },
+          "motion": {
+            "sheet": true,
+            "duration": "0.18s, 0.18s, 0.18s, 0.18s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), ease, ease",
+            "property": "opacity, translate, overlay, display",
+            "backdropDuration": "0.18s, 0.18s, 0.18s"
+          },
+          "fieldId": "joinUrl"
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "paths": [
+        {
+          "dialogId": "quickStart",
+          "press": {
+            "scale": "1",
+            "duration": "1e-05s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "property": "background-color, color, box-shadow, scale"
+          },
+          "motion": {
+            "sheet": true,
+            "duration": "0s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), ease, ease",
+            "property": "opacity, translate, overlay, display",
+            "backdropDuration": "0s"
+          },
+          "fieldId": "quickUrl"
+        },
+        {
+          "dialogId": "guestEntry",
+          "press": {
+            "scale": "1",
+            "duration": "1e-05s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "property": "background-color, color, box-shadow, scale"
+          },
+          "motion": {
+            "sheet": true,
+            "duration": "0s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), ease, ease",
+            "property": "opacity, translate, overlay, display",
+            "backdropDuration": "0s"
+          },
+          "fieldId": "joinUrl"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "paths": [
+        {
+          "dialogId": "quickStart",
+          "press": {
+            "scale": "0.97",
+            "duration": "0.12s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "property": "background-color, color, box-shadow, scale"
+          },
+          "motion": {
+            "sheet": true,
+            "duration": "0.18s, 0.18s, 0.18s, 0.18s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), ease, ease",
+            "property": "opacity, translate, overlay, display",
+            "backdropDuration": "0.18s, 0.18s, 0.18s"
+          },
+          "fieldId": "quickUrl"
+        },
+        {
+          "dialogId": "guestEntry",
+          "press": {
+            "scale": "0.97",
+            "duration": "0.12s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "property": "background-color, color, box-shadow, scale"
+          },
+          "motion": {
+            "sheet": true,
+            "duration": "0.18s, 0.18s, 0.18s, 0.18s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), ease, ease",
+            "property": "opacity, translate, overlay, display",
+            "backdropDuration": "0.18s, 0.18s, 0.18s"
+          },
+          "fieldId": "joinUrl"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "reducedMotion": "reduce",
+      "paths": [
+        {
+          "dialogId": "quickStart",
+          "press": {
+            "scale": "1",
+            "duration": "1e-05s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "property": "background-color, color, box-shadow, scale"
+          },
+          "motion": {
+            "sheet": true,
+            "duration": "0s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), ease, ease",
+            "property": "opacity, translate, overlay, display",
+            "backdropDuration": "0s"
+          },
+          "fieldId": "quickUrl"
+        },
+        {
+          "dialogId": "guestEntry",
+          "press": {
+            "scale": "1",
+            "duration": "1e-05s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "property": "background-color, color, box-shadow, scale"
+          },
+          "motion": {
+            "sheet": true,
+            "duration": "0s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), ease, ease",
+            "property": "opacity, translate, overlay, display",
+            "backdropDuration": "0s"
+          },
+          "fieldId": "joinUrl"
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "reducedMotion": "no-preference",
+      "paths": [
+        {
+          "dialogId": "quickStart",
+          "press": {
+            "scale": "0.97",
+            "duration": "0.12s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "property": "background-color, color, box-shadow, scale"
+          },
+          "motion": {
+            "sheet": true,
+            "duration": "0.18s, 0.18s, 0.18s, 0.18s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), ease, ease",
+            "property": "opacity, translate, overlay, display",
+            "backdropDuration": "0.18s, 0.18s, 0.18s"
+          },
+          "fieldId": "quickUrl"
+        },
+        {
+          "dialogId": "guestEntry",
+          "press": {
+            "scale": "0.97",
+            "duration": "0.12s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "property": "background-color, color, box-shadow, scale"
+          },
+          "motion": {
+            "sheet": true,
+            "duration": "0.18s, 0.18s, 0.18s, 0.18s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), ease, ease",
+            "property": "opacity, translate, overlay, display",
+            "backdropDuration": "0.18s, 0.18s, 0.18s"
+          },
+          "fieldId": "joinUrl"
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "reducedMotion": "reduce",
+      "paths": [
+        {
+          "dialogId": "quickStart",
+          "press": {
+            "scale": "1",
+            "duration": "1e-05s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "property": "background-color, color, box-shadow, scale"
+          },
+          "motion": {
+            "sheet": true,
+            "duration": "0s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), ease, ease",
+            "property": "opacity, translate, overlay, display",
+            "backdropDuration": "0s"
+          },
+          "fieldId": "quickUrl"
+        },
+        {
+          "dialogId": "guestEntry",
+          "press": {
+            "scale": "1",
+            "duration": "1e-05s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+            "property": "background-color, color, box-shadow, scale"
+          },
+          "motion": {
+            "sheet": true,
+            "duration": "0s",
+            "easing": "cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), ease, ease",
+            "property": "opacity, translate, overlay, display",
+            "backdropDuration": "0s"
+          },
+          "fieldId": "joinUrl"
+        }
+      ]
+    }
+  ]
+}

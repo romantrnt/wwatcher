@@ -40,13 +40,8 @@ function checkedSource(input) {
   if (!s.syncable) throw new Error(s.reason || 'Эту ссылку нельзя синхронизировать.');
   return {type:s.type,url:s.url,...(s.id ? {id:s.id} : {}), ...(s.title ? {title:s.title} : {})};
 }
-function entry(mode){
-  for(const [id,kind] of [['homeChoice','choice'],['guestEntry','guest']]) $(id).hidden=mode!==kind;
-  if(mode==='guest')$('joinUrl').focus();
-}
 $('hostChoice').addEventListener('click',()=>void createRoom());
-$('guestChoice').addEventListener('click',()=>entry('guest'));
-$('guestBack').addEventListener('click',()=>{entry('choice');$('guestChoice').focus();});
+$('guestBack').addEventListener('click',()=>$('guestEntry').close());
 $('joinUrl').addEventListener('input',()=>msg('joinError'));
 $('joinForm').addEventListener('submit',e=>{
   e.preventDefault();

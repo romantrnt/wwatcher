@@ -205,7 +205,7 @@ function openDialog(id:string) {
   for(const other of document.querySelectorAll<HTMLDialogElement>('dialog:modal')) if(other!==dialog) other.close();
   if(id==='settings'){window.dispatchEvent(new CustomEvent("wwatcher:settings-panel"));return;}
   if(!dialog.open) dialog.showModal();
-  dialog.querySelector<HTMLInputElement>('input:not([type=hidden]):not([disabled])')?.focus();
+  [...dialog.querySelectorAll<HTMLInputElement>('input:not([type=hidden]):not([disabled])')].find(input=>input.getClientRects().length>0)?.focus();
 }
 function ConnectedAction({kind}: {kind:'create'|'copy'}) {
   const text=useText();
@@ -233,8 +233,6 @@ function back():boolean {
   if(document.getElementById('room')?.classList.contains('cinema')){document.getElementById('cinema')?.click();return true;}
   const room=document.getElementById('room'),chat=document.getElementById('chatView');
   if(room&&!room.hidden&&chat?.hidden){document.getElementById('showChat')?.click();return true;}
-  const guest=document.getElementById('guestEntry');
-  if(guest&&!guest.hidden){document.getElementById('guestBack')?.click();return true;}
   return false;
 }
 (globalThis as any).wwatcherUI = {
@@ -448,41 +446,11 @@ function Shell() {
               <h1 className="question-heading"><T ru="Что сегодня" en="What are we" zh="今天一起"/><br/><T ru="посмотрим?" en="watching today?" zh="看什么？"/></h1>
             </div>
             <div className="hero-actions" data-ascii="fade">
-              <Button size="md" icon={<Icon name="play"/>} onClick={()=>openDialog("quickStart")}><T ru="Начать просмотр" en="Start watching"/></Button>
-              <Button id="guestChoice" size="md" variant="secondary" aria-controls="guestEntry" icon={<Icon name="link"/>}><T ru="Войти в комнату" en="Join a room"/></Button>
+              <Button size="md" aria-haspopup="dialog" aria-controls="quickStart" icon={<Icon name="play"/>} onClick={()=>openDialog("quickStart")}><T ru="Начать просмотр" en="Start watching"/></Button>
+              <Button id="guestChoice" size="md" variant="secondary" aria-haspopup="dialog" aria-controls="guestEntry" icon={<Icon name="link"/>} onClick={()=>openDialog("guestEntry")}><T ru="Войти в комнату" en="Join a room"/></Button>
             </div>
           </AsciiReveal>
-          <section id="guestEntry" className="join-card" hidden>
-            <B id="guestBack" icon="back" variant="ghost">
-              <T ru="Назад" en="Back" />
-            </B>
-            <h1>
-              <T ru="Войти в комнату" en="Join a room" />
-            </h1>
-            <p>
-              <T
-                ru="Нужна ссылка, которую прислал ведущий."
-                en="Use the invitation link from your host."
-              />
-            </p>
-            <form id="joinForm" noValidate>
-              <label htmlFor="joinUrl">
-                <T ru="Ссылка на комнату" en="Room invitation" />
-              </label>
-              <I
-                id="joinUrl"
-                inputMode="url"
-                placeholder="https://…/r/…"
-                autoComplete="off"
-                spellCheck={false}
-                aria-describedby="joinError"
-              />
-              <Err id="joinError" />
-              <B id="joinSubmit" type="submit" primary icon="arrow">
-                <T ru="Открыть комнату" en="Open room" />
-              </B>
-            </form>
-          </section>
+
           <DiscoverySummary/>
           </div><PublicRoomDirectory/>
         </section>
@@ -653,6 +621,36 @@ function Shell() {
           </div>
         </section>
       </main>
+      <Modal id="guestEntry" title={<T ru="Войти в комнату" en="Join a room"/>} size="lg">
+          <div className="join-card">
+            <B id="guestBack" icon="back" variant="ghost">
+              <T ru="Назад" en="Back" />
+            </B>
+            <p>
+              <T
+                ru="Нужна ссылка, которую прислал ведущий."
+                en="Use the invitation link from your host."
+              />
+            </p>
+            <form id="joinForm" noValidate>
+              <label htmlFor="joinUrl">
+                <T ru="Ссылка на комнату" en="Room invitation" />
+              </label>
+              <I
+                id="joinUrl"
+                inputMode="url"
+                placeholder="https://…/r/…"
+                autoComplete="off"
+                spellCheck={false}
+                aria-describedby="joinError"
+              />
+              <Err id="joinError" />
+              <B id="joinSubmit" type="submit" primary icon="arrow">
+                <T ru="Открыть комнату" en="Open room" />
+              </B>
+            </form>
+          </div>
+      </Modal>
       <Modal id="quickStart" title={<T ru="Что смотрим?" en="What are we watching?"/>} size="lg">
         <RoomCreationOptions/>
         <HomeComposer/>

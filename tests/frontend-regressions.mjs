@@ -37,7 +37,7 @@ try{
  await p.locator('#theme button').click();await p.waitForFunction(()=>document.documentElement.dataset.theme==='light'&&document.querySelector('#ambientAscii source').getAttribute('src')==='/art/devault-light.mp4');
  await selectLanguage(p,'en');
  assert(await p.evaluate(()=>window.originalCopy===document.getElementById('copy')&&window.originalCreate===document.getElementById('hostChoice')),'preference changes retain the real button nodes');
- await p.locator('#guestChoice').click();assert(await p.locator('#homeChoice').isHidden());assert(await p.locator('#guestEntry').isVisible());
+ await p.locator('#guestChoice').click();assert(await p.locator('#homeChoice').isVisible());await one('guestEntry');assert.equal(await p.locator('#joinUrl').evaluate(e=>e===document.activeElement),true);
  await p.locator('#guestBack').click();assert(await p.locator('#guestEntry').isHidden());assert(await p.locator('#homeChoice').isVisible());
  await p.getByRole('button',{name:'Start watching',exact:true}).click();await p.locator('#hostChoice').click();await p.waitForURL(/\/r\//);await p.keyboard.press('Escape');
  await p.locator('#settingsButton').click();await one('settings');

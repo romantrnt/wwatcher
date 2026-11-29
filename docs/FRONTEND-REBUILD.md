@@ -56,3 +56,9 @@ The functional executor subsequently confirmed a cold-restart host-role failure 
 ## Native Android palette follow-up
 
 Actual code7 Android screenshots show readable light/night native settings and RU/EN/中文 persistence; the default exposed-dropdown container still carried a lilac Material surface. The language dropdown now uses neutral day/night popup, selected-item and ripple resources. Its end-icon accessibility name is translated through the same native dictionary. The existing Material control, row geometry, callbacks and native locale bridge are retained. Exact Material1.13.0 binary methods were checked, XML parsed and native-copy tests passed. This palette change requires the native executor's next APK build and actual popup captures before visual acceptance; code7 screenshots prove the preceding state only.
+
+## Consistent landing entry dialogs
+
+Both hero actions now open the same Knowns Dialog through the shared helper. Join retains its original title, explanation, invitation field, validation, submit and Back action; it no longer replaces the hero with the old inline card. Both paths share backdrop, native top-layer behavior, animation, Escape/outside/close handling and focus restoration. First focus skips hidden fields. Reduced-motion hero presses keep their scale fixed.
+
+`tests/landing-dialogs.mjs` compares real mouse presses, Enter/Space, touch, focus, all close paths and the UI Back contract at1440/390/320px with regular/reduced motion. Both press curves and dialog/backdrop motion match; invalid invitation behavior and a real two-participant invitation round trip passed. `landing-dialogs.json`, `landing-invitation.json` and desktop/mobile captures record those checks. Frontend regressions also passed. No AppImage process was opened or interrupted.

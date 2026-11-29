@@ -179,9 +179,10 @@ body:not(.in-room) #settingsButton {display:none;}
 .watch-link svg { fill: currentColor; stroke: none; }
 .provider-warning, .error-boundary:has([data-tone]) { margin-top: 14px; }
 /* Admission */
-.join-card, .guest-gate { width: min(440px,100%); margin: auto; padding: 28px; border-radius: 14px; background: var(--layer); }
+.guest-gate { width: min(440px,100%); margin: auto; padding: 28px; border-radius: 14px; background: var(--layer); }
+.join-card {width:100%;}
 .join-card > button { margin: -6px 0 20px -10px; }
-.join-card h1, .guest-gate h1 { font-size: 24px; line-height: 1.25; letter-spacing: -.025em; font-weight: 550; }
+.guest-gate h1 { font-size: 24px; line-height: 1.25; letter-spacing: -.025em; font-weight: 550; }
 .join-card > p, .guest-gate > p { color: var(--dim); font-size: 14px; line-height: 1.6; margin: 12px 0 24px; }
 .join-card form { display: grid; gap: 12px; }
 .join-card label { font-size: 12px; }
@@ -399,7 +400,7 @@ body:not(.in-room) #settingsButton {display:none;}
   .voice-dock #voice {min-height:44px;font-size:12px;}
   #voiceStatus {font-size:11px;}
   .peer-mute {min-width:44px;min-height:44px;}
-  .join-card,.guest-gate {padding:24px;}
+  .guest-gate {padding:24px;}
   .guest-gate {width:calc(100% - 40px);margin-top:8dvh;}
   .app-dialog {width:calc(100% - 24px);max-height:calc(100dvh - 24px);padding-bottom:20px;}
   .app-dialog>div:first-of-type {padding:20px 18px 10px;}
@@ -418,6 +419,7 @@ body:not(.in-room) #settingsButton {display:none;}
   #room {width:calc(100% - 24px);}
 }
 @media(prefers-reduced-motion:reduce) {
+  .hero-actions > button {scale:1!important;}
   *,*:before,*:after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
 }
 .boot-skeleton {padding:30px 40px;color:var(--dim);min-height:100dvh;max-width:1200px;margin:auto;}
