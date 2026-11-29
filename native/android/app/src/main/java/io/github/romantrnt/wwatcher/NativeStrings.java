@@ -167,7 +167,21 @@ final class NativeStrings {
   {"Сохраняем…","Saving…","正在保存…"},
   {"Сохранено","Saved","已保存"},
   {"Несохранённые изменения","Unsaved changes","未保存的更改"},
-  {"Изменения не подтверждены. Попробуй ещё раз.","Changes were not confirmed. Try again.","更改未确认，请重试。"}
+  {"Изменения не подтверждены. Попробуй ещё раз.","Changes were not confirmed. Try again.","更改未确认，请重试。"},
+  {"Не удалось выполнить действие с окном","Could not update the window","无法操作窗口"},
+  {"Меню приложения","App menu","应用菜单"},
+  {"Горячие клавиши","Keyboard shortcuts","键盘快捷键"},
+  {"Свернуть окно","Minimize window","最小化窗口"},
+  {"Развернуть окно","Maximize window","最大化窗口"},
+  {"Восстановить окно","Restore window","还原窗口"},
+  {"Закрыть окно","Close window","关闭窗口"},
+  {"Просмотр","Watch","观看"},
+  {"Ты ведущий","You are the host","你是主持人"},
+  {"Создай свою или присоединяйся к открытой.","Create a room or join an open one.","创建房间或加入公开房间。"},
+  {"К просмотру","Back to video","返回视频"},
+  {"Пауза / воспроизведение","Pause / play","暂停／播放"},
+  {"Назад / вперёд на 5 секунд","Back / forward 5 seconds","后退／前进五秒"},
+  {"Звук видео","Video audio","视频声音"}
  };
  static String translate(String value,String language){
   if(value==null||value.isEmpty()||"ru".equals(language))return value;

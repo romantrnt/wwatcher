@@ -57,11 +57,14 @@ const {rename}=await import("node:fs/promises");await rename(root+"public/index.
 
 // Native settings use the same original Knowns primitives, with a desktop navigation layout.
 await build({entryPoints:['ui/desktop.tsx'],absWorkingDir:root,bundle:true,minify:true,format:'iife',jsx:'automatic',alias:{'@':'./ui/knowns'},loader:{'.png':'dataurl'},outfile:'native/desktop/setup.js'});
-let nativeCSS=(await readFile(root+'public/knowns-action.css','utf8'))+'\n'+(await readFile(root+'public/style.css','utf8'))+'\n'+(await readFile(root+'ui/native-desktop.css','utf8'));
-const fontURLs=[...new Set([...nativeCSS.matchAll(/url\(['"]?(\/fonts\/[^)'"\s]+)['"]?\)/g)].map(m=>m[1]))];
-for(const url of fontURLs){const data=await readFile(root+'public'+url);nativeCSS=nativeCSS.replaceAll(url,'data:'+(url.endsWith('.ttf')?'font/ttf':'font/woff2')+';base64,'+data.toString('base64'));}
-await writeFile(root+'native/desktop/setup.css',nativeCSS);
+const nativeBaseCSS=(await readFile(root+'public/knowns-action.css','utf8'))+'\n'+(await readFile(root+'public/style.css','utf8'))+'\n'+(await readFile(root+'ui/native-desktop.css','utf8'));
+async function embedNativeFonts(css){
+ const urls=[...new Set([...css.matchAll(/url\(['"]?(\/fonts\/[^)'"\s]+)['"]?\)/g)].map(m=>m[1]))];
+ for(const url of urls){const data=await readFile(root+'public'+url);css=css.replaceAll(url,'data:'+(url.endsWith('.ttf')?'font/ttf':'font/woff2')+';base64,'+data.toString('base64'));}
+ return css;
+}
+await writeFile(root+'native/desktop/setup.css',await embedNativeFonts(nativeBaseCSS));
 
 // Local desktop room is its own client UI, not the remote web shell.
 await build({entryPoints:['ui/native/desktop-room.tsx'],absWorkingDir:root,bundle:true,minify:true,format:'iife',jsx:'automatic',alias:{'@':'./ui/knowns'},loader:{'.png':'dataurl','.svg':'dataurl'},outfile:'native/desktop/room.js'});
-await writeFile(root+'native/desktop/room.css',nativeCSS+'\n'+await readFile(root+'ui/native/desktop-room.css','utf8'));
+await writeFile(root+'native/desktop/room.css',await embedNativeFonts(nativeBaseCSS+'\n'+await readFile(root+'ui/native/desktop-room.css','utf8')));
