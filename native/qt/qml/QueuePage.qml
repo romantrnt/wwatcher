@@ -19,7 +19,7 @@ ColumnLayout {
         Label { text: app.tr("Ссылка на видео"); color: app.dim; font.pixelSize: 12 }
         AppField { id: sourceField; objectName: "sourceInput"; placeholderText: "https://…"; maximumLength: 2048; selectByMouse: true; Layout.fillWidth: true; onAccepted: if(add.enabled)add.clicked() }
         RowLayout {
-            ComboBox { id: mode; model:[app.tr("Сейчас"),app.tr("В очередь")]; currentIndex: app.sourceMode === "source" ? 0 : 1; onActivated: app.sourceMode=currentIndex===0?"source":"queueAdd"; Layout.fillWidth: true }
+            AppComboBox { id: mode; model:[app.tr("Сейчас"),app.tr("В очередь")]; currentIndex: app.sourceMode === "source" ? 0 : 1; onActivated: app.sourceMode=currentIndex===0?"source":"queueAdd"; Layout.fillWidth: true }
             AppButton {
                 id: add
                 text: app.tr(app.sourceMode==="source"?"Смотреть":"Добавить")

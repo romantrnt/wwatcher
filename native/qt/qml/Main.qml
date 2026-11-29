@@ -179,7 +179,7 @@ ApplicationWindow {
                 visible:root.feedback.length>0||(root.s.errors&&(root.s.errors.room||root.s.errors.home))
                 color:root.panel
                 Layout.fillWidth:true;Layout.preferredHeight:feedbackText.implicitHeight+20
-                RowLayout { anchors.fill:parent;anchors.margins:10;Label{id:feedbackText;text:root.feedback||(root.s.errors?root.s.errors.room||root.s.errors.home:"");wrapMode:Text.Wrap;Layout.fillWidth:true}AppButton{symbol:"close";hint:root.tr("Закрыть");onClicked:root.feedback=""} }
+                RowLayout { anchors.fill:parent;anchors.margins:10;Label{id:feedbackText;textFormat:Text.PlainText;text:root.feedback||(root.s.errors?root.s.errors.room||root.s.errors.home:"");wrapMode:Text.Wrap;Layout.fillWidth:true}AppButton{symbol:"close";hint:root.tr("Закрыть");onClicked:root.feedback=""} }
             }
             Item {
                 id: workspace
@@ -198,7 +198,7 @@ ApplicationWindow {
                     anchors.centerIn:parent
                     spacing:20
                     Label{text:root.tr(root.s.route==="invalid"?"Ссылка неполная":"Приглашение в комнату");font.pixelSize:24;font.weight:Font.DemiBold}
-                    Label{text:root.s.gate?root.s.gate.error||"":"";color:root.errorInk;wrapMode:Text.Wrap;Layout.maximumWidth:400}
+                    Label{textFormat:Text.PlainText;text:root.s.gate?root.s.gate.error||"":"";color:root.errorInk;wrapMode:Text.Wrap;Layout.maximumWidth:400}
                     AppButton{text:root.tr("Войти и смотреть");symbol:"play";primary:true;enabled:!!root.s.gate&&root.s.gate.ready;onClicked:root.send("enter",{})}
                     AppButton{text:root.tr("На главную");onClicked:root.send("leave",{})}
                 }
@@ -231,8 +231,8 @@ ApplicationWindow {
                                 anchors.centerIn:parent
                                 width:Math.min(parent.width-32,400)
                                 spacing:16
-                                Label{text:root.s.source?(root.transport.stageTitle||root.tr("Видео ещё не готово")):root.tr("Видео ещё нет");font.pixelSize:workspace.watching?20:14;font.weight:Font.DemiBold;color:root.s.source?"white":root.ink;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;Layout.fillWidth:true}
-                                Label{visible:text.length>0;text:root.transport.stageHint||"";color:root.s.source?"#b0b0b7":root.dim;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;Layout.fillWidth:true;font.pixelSize:12}
+                                Label{textFormat:Text.PlainText;text:root.s.source?(root.transport.stageTitle||root.tr("Видео ещё не готово")):root.tr("Видео ещё нет");font.pixelSize:workspace.watching?20:14;font.weight:Font.DemiBold;color:root.s.source?"white":root.ink;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;Layout.fillWidth:true}
+                                Label{textFormat:Text.PlainText;visible:text.length>0;text:root.transport.stageHint||"";color:root.s.source?"#b0b0b7":root.dim;wrapMode:Text.Wrap;horizontalAlignment:Text.AlignHCenter;Layout.fillWidth:true;font.pixelSize:12}
                                 AppButton{text:root.tr(root.s.source?"Повторить":"Добавить видео");symbol:root.s.source?"refresh":"plus";enabled:!!root.s.source||root.room.canControl;Layout.alignment:Qt.AlignHCenter;onClicked:root.s.source?root.send("retry",{}):root.openSource("source")}
                                 AppButton{visible:!!root.s.source;text:root.tr("Открыть оригинал");Layout.alignment:Qt.AlignHCenter;onClicked:root.send("openOriginal",{})}
                             }
@@ -281,12 +281,12 @@ ApplicationWindow {
             RowLayout {
                 Layout.fillWidth:true
                 Label{text:root.tr("Язык");Layout.fillWidth:true}
-                ComboBox { model:[{code:"ru",label:"Русский"},{code:"en",label:"English"},{code:"zh",label:"中文"}];textRole:"label";valueRole:"code";currentIndex:root.lang==="en"?1:root.lang==="zh"?2:0;displayText:root.lang==="zh"?"中文":root.lang.toUpperCase();enabled:root.ready;onActivated:root.send("preferences",{values:{language:currentValue}}) }
+                AppComboBox { model:[{code:"ru",label:"Русский"},{code:"en",label:"English"},{code:"zh",label:"中文"}];textRole:"label";valueRole:"code";currentIndex:root.lang==="en"?1:root.lang==="zh"?2:0;displayText:root.lang==="zh"?"中文":root.lang.toUpperCase();enabled:root.ready;onActivated:root.send("preferences",{values:{language:currentValue}}) }
             }
             RowLayout {
                 Layout.fillWidth:true
                 Label{text:root.tr("Тема");Layout.fillWidth:true}
-                ComboBox {model:[root.tr("Тёмная тема"),root.tr("Светлая тема")];currentIndex:root.light?1:0;enabled:root.ready;onActivated:root.send("preferences",{values:{theme:currentIndex===1?"light":"dark"}})}
+                AppComboBox {model:[root.tr("Тёмная тема"),root.tr("Светлая тема")];currentIndex:root.light?1:0;enabled:root.ready;onActivated:root.send("preferences",{values:{theme:currentIndex===1?"light":"dark"}})}
             }
             CheckBox{text:root.tr("Движущийся фон");checked:root.backgroundMotion;onToggled:root.backgroundMotion=checked}
             AppButton{text:root.tr("Подключиться");primary:true;onClicked:if(Client.connectServer(serverField.text))connectionDialog.close()}

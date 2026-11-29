@@ -32,7 +32,7 @@ ScrollView {
         Rectangle { Layout.fillWidth:true;Layout.preferredHeight:1;color:app.rule;Layout.topMargin:10 }
         RowLayout {
             Label { text:app.tr("Язык");Layout.fillWidth:true }
-            ComboBox {
+            AppComboBox {
                 id:language
                 model:[{code:"ru",label:"Русский"},{code:"en",label:"English"},{code:"zh",label:"中文"}]
                 textRole:"label";valueRole:"code"
@@ -43,7 +43,7 @@ ScrollView {
         }
         RowLayout {
             Label { text:app.tr("Тема");Layout.fillWidth:true }
-            ComboBox { model:[app.tr("Тёмная тема"),app.tr("Светлая тема")];currentIndex:app.light?1:0;onActivated:app.send("preferences",{values:{theme:currentIndex===1?"light":"dark"}}) }
+            AppComboBox { model:[app.tr("Тёмная тема"),app.tr("Светлая тема")];currentIndex:app.light?1:0;onActivated:app.send("preferences",{values:{theme:currentIndex===1?"light":"dark"}}) }
         }
         Rectangle { Layout.fillWidth:true;Layout.preferredHeight:1;color:app.rule;Layout.topMargin:10;visible:app.room.isHost }
         Label { visible:app.room.isHost;text:app.tr("Доступ к комнате");font.weight:Font.DemiBold;Layout.topMargin:8 }
