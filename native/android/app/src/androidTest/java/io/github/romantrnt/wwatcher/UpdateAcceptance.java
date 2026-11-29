@@ -49,6 +49,8 @@ public final class UpdateAcceptance extends Instrumentation {
    }
    if("ui-cdp".equals(options.getString("mode"))) {
     require(android.os.Build.PRODUCT.contains("sdk"),"Disposable emulator required");
+    final String qaOrigin=options.getString("qaOrigin","https://10.0.2.2:19840/");
+    require("https://10.0.2.2:19840/".equals(qaOrigin)||"https://10.0.2.2:19847/".equals(qaOrigin),"Explicit isolated QA origin required");
     runOnMainSync(()->android.webkit.WebView.setWebContentsDebuggingEnabled(true));
     MainActivity activity=(MainActivity)startActivitySync(new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     String[] url=new String[1];
@@ -58,13 +60,13 @@ public final class UpdateAcceptance extends Instrumentation {
       var field=MainActivity.class.getDeclaredField("web");field.setAccessible(true);
       url[0]=((android.webkit.WebView)field.get(activity)).getUrl();
      }catch(Exception e){throw new RuntimeException(e);}});
-     if(url[0]!=null && url[0].startsWith("https://10.0.2.2:19840/"))break;
+     if(url[0]!=null && url[0].startsWith(qaOrigin))break;
      Thread.sleep(100);
     }while(System.nanoTime()<readyDeadline);
-    require(url[0]!=null && url[0].startsWith("https://10.0.2.2:19840/"),"Open the trusted local QA origin through normal native settings first");
+    require(url[0]!=null && url[0].startsWith(qaOrigin),"Open the trusted local QA origin through normal native settings first");
     File stop=new File(context.getCacheDir(),"stop-ui-qa");stop.delete();
     result.putString("checks","androidTest-only WebView inspection; release APK and TLS policy unchanged");
-    result.putString("origin","https://10.0.2.2:19840/");sendStatus(0,result);
+    result.putString("origin",qaOrigin);sendStatus(0,result);
     long deadline=System.nanoTime()+java.util.concurrent.TimeUnit.MINUTES.toNanos(20);
     while(!stop.exists() && System.nanoTime()<deadline)Thread.sleep(250);
     runOnMainSync(()->android.webkit.WebView.setWebContentsDebuggingEnabled(false));
