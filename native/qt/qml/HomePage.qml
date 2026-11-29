@@ -66,7 +66,7 @@ ScrollView {
                     text: (modelData.title || app.tr("Комната без названия")) + " · " + modelData.participants
                     icon.source: "qrc:/wwatcher/assets/icons/people.svg"
                     icon.color: app.ink
-                    contentItem: RowLayout { spacing:12; Image { source: "qrc:/wwatcher/assets/icons/people.svg"; Layout.preferredWidth:18; Layout.preferredHeight:18; opacity:app.light?0.65:1 } Label { text:publicRoom.text; textFormat:Text.PlainText; elide:Text.ElideRight; Layout.fillWidth:true } }
+                    contentItem: RowLayout { spacing:12; ToolButton { icon.source:"qrc:/wwatcher/assets/icons/people.svg";icon.color:app.ink;display:AbstractButton.IconOnly;Layout.preferredWidth:24;Layout.preferredHeight:24;focusPolicy:Qt.NoFocus;enabled:false;background:null } Label { text:publicRoom.text; textFormat:Text.PlainText; elide:Text.ElideRight; Layout.fillWidth:true } }
                     background: Rectangle { color: app.panel; radius: 10 }
                     onClicked: app.send("join",{invitation:"/r/"+modelData.id})
                 }
