@@ -44,7 +44,8 @@
       "target": [
         "AppImage"
       ],
-      "icon": "icons/icon.png"
+      "icon": "icons/icon.png",
+      "syncDesktopName": true
     },
     "win": {
       "target": [
@@ -54,5 +55,6 @@
       "signExecutable": false
     },
     "artifactName": "wwatcher-${version}-${os}-${arch}.${ext}"
-  }
+  },
+  "desktopName": "wwatcher.desktop"
 }

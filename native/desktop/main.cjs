@@ -13,17 +13,26 @@ const setupFile = path.join(__dirname, 'setup.html');
 const prefs = {nodeIntegration:false, contextIsolation:true, sandbox:true, webSecurity:true};
 let win, panel, baseUrl, chosenUrl, failed = false, navigation = 0;
 let pendingRelease, releaseResult, discovery, checking, installing = false;
-let uiLanguage='ru';
+let uiLanguage='ru', pendingLanguage=false;
 const nativeText=text=>translate(text,uiLanguage);
 function localePath(){return path.join(app.getPath('userData'),'ui-language.json');}
-function saveLanguage(value){
-  const code=languageCode(value);if(!code)return false;uiLanguage=code;
-  try{fs.mkdirSync(app.getPath('userData'),{recursive:true});fs.writeFileSync(localePath(),JSON.stringify({language:code}),{mode:0o600});}catch{}
+function saveLanguage(value,pending=false){
+  const code=languageCode(value);if(!code)return false;uiLanguage=code;pendingLanguage=pending;
+  try{fs.mkdirSync(app.getPath('userData'),{recursive:true});fs.writeFileSync(localePath(),JSON.stringify({language:code,pending:pendingLanguage}),{mode:0o600});}catch{}
   if(app.isReady()) refreshMenu();
   return true;
 }
+async function applyPendingLanguage(attempt=0,url=win?.webContents.getURL(),revision=navigation){
+  if(!pendingLanguage||!win||win.isDestroyed()||!own(url)||exactSetup(url)||url!==win.webContents.getURL()||revision!==navigation)return;
+  const language=uiLanguage,detail=JSON.stringify({language});
+  let applied=false;
+  try{applied=await win.webContents.executeJavaScript("(()=>{if(!globalThis.wwatcherUI)return false;dispatchEvent(new CustomEvent('wwatcher:settings-change',{detail:"+detail+"}));return document.documentElement.lang==="+JSON.stringify(language)+"})()");}catch{}
+  if(!win||win.isDestroyed()||revision!==navigation||url!==win.webContents.getURL()||language!==uiLanguage)return;
+  if(applied)saveLanguage(language,false);
+  else if(attempt<50)setTimeout(()=>applyPendingLanguage(attempt+1,url,revision).catch(()=>{}),100).unref();
+}
 async function captureRemoteLanguage(){
-  if(!win||win.isDestroyed())return;
+  if(pendingLanguage||!win||win.isDestroyed())return;
   const url=win.webContents.getURL(),revision=navigation;
   if(!own(url)||exactSetup(url))return;
   try{
@@ -166,11 +175,8 @@ async function command(target, url) {
     case 'language': {
       if(!exactSetup(target.webContents.getURL()))return;
       const language=languageCode(u.searchParams.get('value'));
-      if(!language||!saveLanguage(language))return;
-      if(win&&!win.isDestroyed()&&own(win.webContents.getURL())&&!exactSetup(win.webContents.getURL())){
-        const detail=JSON.stringify({language});
-        await win.webContents.executeJavaScript("dispatchEvent(new CustomEvent('wwatcher:settings-change',{detail:"+detail+"}))").catch(()=>{});
-      }
+      if(!language||!saveLanguage(language,true))return;
+      await applyPendingLanguage();
       refreshSettings();
       break;
     }
@@ -214,7 +220,7 @@ function refreshMenu(){
   ]));
 }
 app.whenReady().then(() => {
-  try{uiLanguage=languageCode(JSON.parse(fs.readFileSync(localePath(),'utf8')).language)||'ru';}catch{}
+  try{const saved=JSON.parse(fs.readFileSync(localePath(),'utf8'));const code=languageCode(saved.language);uiLanguage=code||'ru';pendingLanguage=Boolean(code&&saved.pending===true);}catch{}
   // Layout hint only; it never grants access or changes the room URL.
   app.userAgentFallback = app.userAgentFallback + " wwatcher/desktop";
   win = new BrowserWindow({width:1180,height:800,minWidth:360,minHeight:520,backgroundColor:'#141414',autoHideMenuBar:true,icon:path.join(__dirname,'icons/icon.png'),webPreferences:prefs});
@@ -227,6 +233,7 @@ app.whenReady().then(() => {
     callback(answer.response === 1 && own(details.requestingUrl));
   });
   guard(win);
+  win.webContents.on('did-finish-load',()=>applyPendingLanguage().catch(()=>{}));
   win.webContents.on('will-prevent-unload',e => e.preventDefault());
   win.webContents.on('did-navigate',(_event,url,code) => {
     if (own(url) && code >= 500) { failed = true; baseUrl = null; setup(win); }

@@ -71,6 +71,7 @@ public class MainActivity extends Activity {
     if("https".equals(r.getUrl().getScheme()) || "http".equals(r.getUrl().getScheme())) { new MaterialAlertDialogBuilder(NativeUi.themed(MainActivity.this)).setTitle(tr("Открыть в браузере?")).setMessage(r.getUrl().toString()).setNegativeButton(tr("Отмена"),null).setPositiveButton(tr("Открыть"),(d,w)->{try { startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl())); } catch(Exception ignored){}}).show(); }
     return true;
    }
+   @Override public void onPageFinished(WebView view,String url) {if(ownOrigin(Uri.parse(url)))applyUiLanguage(0);}
    @Override public void onReceivedError(WebView view,WebResourceRequest r,WebResourceError e) {
     if(r.isForMainFrame() && ownOrigin(r.getUrl())) offline("Не удалось открыть сервер. Проверь соединение или выбери другой адрес.");
    }
@@ -124,15 +125,27 @@ public class MainActivity extends Activity {
  private void setUiLanguage(String code,String problem){
   ++settingsLanguageRead;
   if(!NativeUi.setLanguage(this,code))return;
+  getSharedPreferences(PREF,MODE_PRIVATE).edit().putBoolean("ui_language_pending",true).apply();
   chrome.refreshLanguage();
-  String loaded=web.getUrl();
-  if(loaded!=null&&ownOrigin(Uri.parse(loaded)))web.evaluateJavascript("if(window.wwatcherUI)window.dispatchEvent(new CustomEvent('wwatcher:settings-change',{detail:{language:"+org.json.JSONObject.quote(code)+"}}));",null);
+  applyUiLanguage(0);
   if(settings!=null)settings.dismiss();renderSettings(problem);
+ }
+ private void applyUiLanguage(int attempt) {
+  if(isFinishing() || isDestroyed() || !getSharedPreferences(PREF,MODE_PRIVATE).getBoolean("ui_language_pending",false))return;
+  final String url=web.getUrl(),code=NativeUi.language(this);
+  if(url==null || !ownOrigin(Uri.parse(url)))return;
+  String quoted=org.json.JSONObject.quote(code);
+  web.evaluateJavascript("(()=>{if(!window.wwatcherUI)return false;window.dispatchEvent(new CustomEvent('wwatcher:settings-change',{detail:{language:"+quoted+"}}));return document.documentElement.lang==="+quoted+"})()",result->{
+   if(isFinishing() || isDestroyed() || !url.equals(web.getUrl()) || !code.equals(NativeUi.language(this)))return;
+   if("true".equals(result))getSharedPreferences(PREF,MODE_PRIVATE).edit().putBoolean("ui_language_pending",false).apply();
+   else if(attempt<50)updateHandler.postDelayed(()->applyUiLanguage(attempt+1),100);
+  });
  }
  private long settingsLanguageRead;
  private void showSettings(String problem) {
   if(isFinishing() || isDestroyed())return;
   if(settings!=null && settings.isShowing() && problem==null)return;
+  if(getSharedPreferences(PREF,MODE_PRIVATE).getBoolean("ui_language_pending",false)){applyUiLanguage(0);renderSettings(problem);return;}
   final String url=web==null?null:web.getUrl();
   if(failed || url==null || !ownOrigin(Uri.parse(url))){renderSettings(problem);return;}
   final long read=++settingsLanguageRead;
