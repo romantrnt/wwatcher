@@ -1,0 +1,34 @@
+{
+  "apkSHA256": "44a56bb48b0ac0e39c368c7ec3297179100e877a390d79df06800a2e5a6d5675",
+  "versionCode": 7,
+  "nativeComponentSource": "ee249fc2b40c843dd72715701c30fc92af1fa699",
+  "qaFrontendSource": "0014fc2181e881a4195eb44ded365c2809b76edc",
+  "emulatorAPI": 35,
+  "physical": false,
+  "debuggingEnabledForThisNativeUiRun": false,
+  "tlsBypass": false,
+  "checks": {
+    "en": {
+      "nativeSelection": true,
+      "fullProcessRestartPersisted": true
+    },
+    "zh": {
+      "nativeSelection": true,
+      "fullProcessRestartPersisted": true
+    },
+    "ru": {
+      "nativeSelection": true,
+      "fullProcessRestartPersisted": true
+    }
+  },
+  "screenshotSHA256": {
+    "android-native-zh.png": "4cc8b0c40ceccd1e62bac06ceabfcf998ffc592e8c7d652e1599c0e71a8c84b6",
+    "android-native-zh-restarted.png": "e8110bfc91877da78984320e378ea7fd9c2dde0b2c81e4b22d361587f1a9be9d",
+    "android-native-options-zh.png": "2fc5031fe3c38fa5665797fc5b886002981e1ef2aa047b5a3a314509b4f67359",
+    "android-native-dark.png": "d9acd1a5afaab01a466d7b5eafe704b150d5691bd3948ec798f49b80f0f61c5c"
+  },
+  "pending": [
+    "room Back/source/queue/chat/playback/RTP on the merged identity candidate",
+    "physical Android/Windows, external networks/VPN/TURN"
+  ]
+}
