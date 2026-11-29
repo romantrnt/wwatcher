@@ -8,6 +8,6 @@ Native Qt Quick desktop on Linux and Windows; Android Material room screens; sep
 
 VK is included as potentially unstable, with a UI warning. Official embeds failed on the tested VPN exit while top-level playback worked; synchronized VK playback is not guaranteed. Other source samples passed earlier separate tests; new native Rutube-after-ads, physical Windows audio and external-network/TURN acceptance remain incomplete.
 
-**Deployment status:** the public HTTPS service is reachable but still serves the earlier frontend without the native adapter. SSH closes before authentication. These packages require the matching server/frontend; the coordinated production deployment is pending access through the VPS provider console. This RC is not a claim that the whole public production service has been upgraded.
+**Deployment status:** the matching public frontend/backend is deployed at https://170.168.16.240/ with application SHA `fb4024c2f091b34be0b8ac71a639967797e828f9`. Existing rooms, configuration and TLS are retained; the previous image and private state/config backups are available for rollback. Native packages remain at their published RC versions.
 
 See [NATIVE.md](NATIVE.md) for exact files/hashes and [README](README.md) for first viewing steps.

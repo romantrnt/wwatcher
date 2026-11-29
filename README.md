@@ -71,11 +71,11 @@ These are real candidate captures, not the published 0.2.0 downloads. Linux micr
 
 The apps keep the player and chat state when visiting settings. Qt provides System/Light/Dark themes, persistent RU/EN/中文, native microphone confirmation and signed update verification. [Build and current candidate details](NATIVE.md) · [Windows candidate artifacts](https://github.com/romantrnt/wwatcher/actions/runs/46268237412)
 
-YouTube, Rutube, public Drive, MP4, WebM and HLS samples passed separate local tests. This does not guarantee every video or establish final native acceptance for every provider. VK is included with an explicit instability warning: official iframe playback failed on the tested VPN-routed connection while top-level playback worked. A direct Russian-connection comparison is unavailable; the VPN hypothesis is unverified. No unstable DOM controller is enabled. Public deployment and external-network/TURN acceptance are also pending.
+YouTube, Rutube, public Drive, MP4, WebM and HLS samples passed separate local tests. This does not guarantee every video or establish final native acceptance for every provider. VK is included with an explicit instability warning: official iframe playback failed on the tested VPN-routed connection while top-level playback worked. A direct Russian-connection comparison is unavailable; the VPN hypothesis is unverified. No unstable DOM controller is enabled. The matching public frontend/backend is deployed; external-network/TURN acceptance remains incomplete.
 
 ## downloads
 
-[0.3.0-rc.1 release](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) contains the new Qt/Android clients below. **The public server still needs the matching frontend deployment**; use a compatible self-hosted server or the local preview while VPS access is restored. This is a release candidate, not a claim of completed public production acceptance.
+[0.3.0-rc.1 release](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) contains the new Qt/Android clients below. The matching frontend/backend is available at [the public HTTPS instance](https://170.168.16.240/), running application SHA `fb4024c2f091b34be0b8ac71a639967797e828f9`. The packages remain a release candidate; physical-device and cross-network acceptance limits are listed above.
 
 | Platform | Package |
 | --- | --- |
