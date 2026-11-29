@@ -47,6 +47,23 @@ public final class UpdateAcceptance extends Instrumentation {
   Bundle result=new Bundle();
   try {
    Context context=getTargetContext();
+   if("audio-input".equals(options.getString("mode"))) {
+    require(android.os.Build.PRODUCT.contains("sdk"),"Disposable emulator required");
+    require(context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED,"Grant microphone through the app first");
+    startActivitySync(new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    int minimum=android.media.AudioRecord.getMinBufferSize(48000,android.media.AudioFormat.CHANNEL_IN_MONO,android.media.AudioFormat.ENCODING_PCM_16BIT);
+    android.media.AudioRecord recorder=new android.media.AudioRecord(android.media.MediaRecorder.AudioSource.VOICE_COMMUNICATION,48000,android.media.AudioFormat.CHANNEL_IN_MONO,android.media.AudioFormat.ENCODING_PCM_16BIT,Math.max(minimum,19200));
+    try {
+     result.putInt("initialization",recorder.getState());
+     require(recorder.getState()==android.media.AudioRecord.STATE_INITIALIZED,"Native AudioRecord initialization failed");
+     recorder.startRecording();result.putInt("recording",recorder.getRecordingState());
+     short[] samples=new short[4800];int count=0;double energy=0;long deadline=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(2);
+     while(System.nanoTime()<deadline&&count<4800){int n=recorder.read(samples,0,samples.length,android.media.AudioRecord.READ_NON_BLOCKING);if(n<0)throw new IllegalStateException("AudioRecord read error "+n);for(int i=0;i<n;i++)energy+=(double)samples[i]*samples[i];count+=n;if(n==0)Thread.sleep(20);}
+     result.putInt("samples",count);result.putDouble("energy",energy);require(count>0,"No native audio input buffers");
+     result.putString("checks","Disposable AVD AudioRecord input only; no audio saved or transmitted; not a physical microphone claim");
+    } finally {if(recorder.getRecordingState()==android.media.AudioRecord.RECORDSTATE_RECORDING)recorder.stop();recorder.release();}
+    finish(Activity.RESULT_OK,result);return;
+   }
    if("room-contract".equals(options.getString("mode"))) {
     RoomContract contract=new RoomContract(context);
     String request="{\"version\":1,\"requestId\":\"android_1\",\"type\":\"playPause\",\"sourceVersion\":0}";
