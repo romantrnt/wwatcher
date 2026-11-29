@@ -117,7 +117,7 @@ async function createNative(container, source, options) {
     try { await loadScript('/vendor/hls.js',()=>!!window.Hls); if(!window.Hls.isSupported()) throw new SourceError('Этот браузер не поддерживает HLS.', 'unsupported'); hls=new window.Hls(); hls.on(window.Hls.Events.ERROR,(_,data)=>{if(data.fatal) r.fail(new SourceError('Ошибка загрузки HLS-потока.', 'hls_error'));}); hls.loadSource(source.url); hls.attachMedia(video); }
     catch(e){r.fail(e); throw e;}
   } else video.src=source.mediaUrl||source.url;
-  return {ready:r.ready,element:video,source,play:async()=>{try{await video.play();}catch(e){options.onBlocked?.(e);throw e;}},pause:()=>video.pause(),seek:t=>{video.currentTime=boundedTime(t);},getCurrentTime:()=>get().position,getDuration:()=>get().duration,isPlaying:()=>!video.paused&&!video.ended,setMuted:value=>{video.muted=!!value;},setVolume:v=>{video.volume=Math.min(1,Math.max(0,v));},destroy:()=>{r.cancel();cleanup.forEach(f=>f());hls?.destroy();video.pause();video.removeAttribute('src');video.load();video.remove();}};
+  return {ready:r.ready,element:video,source,play:async()=>{try{await video.play();}catch(e){if(e?.name==='NotAllowedError')options.onBlocked?.(e);throw e;}},pause:()=>video.pause(),seek:t=>{video.currentTime=boundedTime(t);},getCurrentTime:()=>get().position,getDuration:()=>get().duration,isPlaying:()=>!video.paused&&!video.ended,setMuted:value=>{video.muted=!!value;},setVolume:v=>{video.volume=Math.min(1,Math.max(0,v));},destroy:()=>{r.cancel();cleanup.forEach(f=>f());hls?.destroy();video.pause();video.removeAttribute('src');video.load();video.remove();}};
 }
 async function createYouTube(container,source,options) {
   await loadScript('https://www.youtube.com/iframe_api',()=>!!window.YT?.Player);

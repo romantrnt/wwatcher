@@ -132,3 +132,16 @@ test('native seek to an already elapsed end reports ended so the room can advanc
     video.ended=false;video.currentTime=8;listeners.get('seeked')();assert.equal(states.at(-1).state,'seeked');
   }finally{p?.destroy();globalThis.document=old;}
 });
+test('native playback only reports autoplay denial for NotAllowedError',async()=>{
+ const {createPlayer}=await import('../public/sources.js');
+ const old=globalThis.document,listeners=new Map(),blocked=[];
+ let failure;
+ const video={style:{},addEventListener:(n,fn)=>listeners.set(n,fn),removeEventListener(){},play:async()=>{throw failure;},pause(){},removeAttribute(){},load(){},remove(){}};
+ globalThis.document={createElement:()=>video};let p;
+ try{
+  p=await createPlayer({replaceChildren(){}},'https://media.example/file.mp4',{onBlocked:e=>blocked.push(e.name)});
+  listeners.get('loadedmetadata')();await p.ready;
+  for(const name of ['AbortError','NotSupportedError','NotAllowedError']){failure=new DOMException(name,name);await assert.rejects(p.play(),e=>e===failure);}
+  assert.deepEqual(blocked,['NotAllowedError']);
+ }finally{p?.destroy();globalThis.document=old;}
+});
