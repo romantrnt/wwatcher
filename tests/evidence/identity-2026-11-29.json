@@ -1,0 +1,143 @@
+{
+  "testedBase": "c7e49985e8025937bd10de260bec6e84c287e340",
+  "identityOverlay": true,
+  "identityModuleSha256": "d1ae225b35fb9e9a891a3f0d10d2935f0d7806236fd047911110eedd3591c443",
+  "browser": {
+    "base": "c7e49985e8025937bd10de260bec6e84c287e340",
+    "identityOverlay": true,
+    "checks": [
+      "primary host is remembered; lock names contain no bearer token",
+      "ordinary and opener-cloned tabs get distinct identities with no credential replacement",
+      "primary and secondary reload retain their own identities",
+      "WS reconnect retains primary identity",
+      "secondary reload after primary close never becomes host or overwrites its credential",
+      "normal browser process restart restores host automatically",
+      "503 retains valid credential and role",
+      "simulated network timeout retains valid credential and role",
+      "different origins never inherit a remembered host",
+      "explicit invalid credential yields ordinary invitation gate without autojoining or host promotion"
+    ],
+    "errors": [],
+    "status": "passed"
+  },
+  "nativeBeforeFix": {
+    "candidate": "c7e49985e8025937bd10de260bec6e84c287e340",
+    "appImageSha256": "6cccefe3b0cef626bc47a32d45344821dc7aa946423455ac9ae4b25c6c5ea75b",
+    "platform": "real Linux AppImage",
+    "localLoopback": true,
+    "checks": [],
+    "errors": [],
+    "emptyRoomHasNoAutoDialog": true,
+    "before": {
+      "activeHost": true,
+      "hostOnly": true,
+      "visibility": "public"
+    },
+    "appearance": {
+      "theme": "light",
+      "bodyBackground": "rgb(246, 246, 247)",
+      "ambient": {
+        "currentSrc": "http://127.0.0.1:36629/art/devault-light.mp4",
+        "readyState": 4,
+        "paused": false,
+        "currentTime": 0.9253,
+        "poster": "http://127.0.0.1:36629/art/devault-light-poster.webp",
+        "frames": 32
+      },
+      "resources": [
+        {
+          "path": "/art/devault-tiles-poster.webp",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "path": "/art/devault-tiles.mp4",
+          "status": 0,
+          "bytes": 300
+        },
+        {
+          "path": "/art/devault-light-poster.webp",
+          "status": 200,
+          "bytes": 0
+        }
+      ],
+      "overflow": [
+        {
+          "id": "roomDrawer",
+          "clientWidth": 300,
+          "scrollWidth": 300,
+          "margin": "0px"
+        }
+      ]
+    },
+    "after": {
+      "invitationGateAfterRestart": true,
+      "activeHost": false,
+      "hostOnly": true,
+      "visibility": "public",
+      "hostVisibilityControl": false
+    },
+    "status": "failed",
+    "failure": "AssertionError [ERR_ASSERTION]: Host identity/authority must survive normal native process restart\n    at file:///home/khugardin/Documents/wwatcher-functional-checks/c7e49985/archive/tests/desktop-identity-functional.mjs:45:366"
+  },
+  "nativeAfterFix": {
+    "candidate": "c7e49985e8025937bd10de260bec6e84c287e340",
+    "appImageSha256": "6cccefe3b0cef626bc47a32d45344821dc7aa946423455ac9ae4b25c6c5ea75b",
+    "platform": "real Linux AppImage",
+    "localLoopback": true,
+    "checks": [],
+    "errors": [],
+    "emptyRoomHasNoAutoDialog": true,
+    "before": {
+      "activeHost": true,
+      "hostOnly": true,
+      "visibility": "public"
+    },
+    "appearance": {
+      "theme": "light",
+      "bodyBackground": "rgb(246, 246, 247)",
+      "ambient": {
+        "currentSrc": "http://127.0.0.1:34089/art/devault-tiles.mp4",
+        "readyState": 4,
+        "paused": false,
+        "currentTime": 0.8579,
+        "poster": "http://127.0.0.1:34089/art/devault-light-poster.webp",
+        "frames": 30
+      },
+      "resources": [
+        {
+          "path": "/art/devault-tiles-poster.webp",
+          "status": 200,
+          "bytes": 0
+        },
+        {
+          "path": "/art/devault-tiles.mp4",
+          "status": 200,
+          "bytes": 6786836
+        },
+        {
+          "path": "/art/devault-light-poster.webp",
+          "status": 200,
+          "bytes": 0
+        }
+      ],
+      "overflow": [
+        {
+          "id": "roomDrawer",
+          "clientWidth": 300,
+          "scrollWidth": 300,
+          "margin": "0px"
+        }
+      ]
+    },
+    "after": {
+      "invitationGateAfterRestart": false,
+      "activeHost": true,
+      "hostOnly": true,
+      "visibility": "public",
+      "hostVisibilityControl": true
+    },
+    "status": "passed"
+  },
+  "android": "pending_not_verified"
+}

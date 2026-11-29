@@ -1,3 +1,4 @@
+import {createRoomIdentity} from './room-identity.js?v=identity-1';
 import { invitationPath } from './invite.js';
 import { normalizePeerMix } from './voice-mix.js';
 import { resolveSource, createPlayer } from './sources.js?v=playback-2';
@@ -8,8 +9,9 @@ const $ = id => document.getElementById(id);
 const inviteRoute = location.pathname.match(/^\/(?:room|r)\/([A-Za-z0-9_-]{0,80})\/?$/);
 const roomId = inviteRoute?.[1].length===24 ? inviteRoute[1] : null;
 const tokenKey = id => 'room-member:' + id;
-const get = key => { try { return sessionStorage.getItem(key); } catch { return null; } };
-const put = (key,value) => { try { value == null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key,value); } catch {} };
+const identity=roomId?await createRoomIdentity(roomId):null;
+const get = key => { if(identity&&key===tokenKey(roomId))return identity.token;try { return sessionStorage.getItem(key); } catch { return null; } };
+const put = (key,value) => { if(identity&&key===tokenKey(roomId)){value==null?identity.forget():identity.remember(value);return;}try { value == null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key,value); } catch {} };
 const localized = new Map();
 function label(id, str){localized.set(id,str);const node=$(id),target=node.tagName==='BUTTON'?node.querySelector(':scope > span.relative')||node:node;target.textContent=settings.t(str);}
 const settings=initSettings(next=>{
@@ -368,8 +370,10 @@ function connect() {
     if(e.code===4001){label('presence','комната открыта в другой вкладке');return;}
     if(e.code===1006 && retry>=1){
       try {
-        const lookup=await fetch('/api/rooms/'+roomId,{cache:'no-store',signal:AbortSignal.timeout(2500)});
-        if(lookup.status===404)roomGone=true;
+        const member=get(tokenKey(roomId));
+        const lookup=await fetch('/api/rooms/'+roomId,{cache:'no-store',headers:member?{Authorization:'Bearer '+member}:{},signal:AbortSignal.timeout(2500)});
+        if(lookup.status===403){put(tokenKey(roomId),null);location.reload();return;}
+        if(lookup.status===404){put(tokenKey(roomId),null);roomGone=true;}
       } catch {}
       if(ws!==socket)return;
     }
@@ -428,6 +432,8 @@ async function verifyInvite(){
   }finally{joining=false;}
 }
 if(roomId){
+  const member=get(tokenKey(roomId));
+  if(member)try{const access=await fetch('/api/rooms/'+roomId,{cache:'no-store',headers:{Authorization:'Bearer '+member},signal:AbortSignal.timeout(5000)});if(access.status===403||access.status===404)put(tokenKey(roomId),null);}catch{/* Network failures never erase an identity. */}
   if(get(tokenKey(roomId)))openRoom();
   else {
     $('home').hidden=true;

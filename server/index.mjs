@@ -13,6 +13,7 @@ import {createDiscovery,roomTitle} from './discovery.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../public');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.webp': 'image/webp' };
 const id = () => randomBytes(18).toString('base64url');
+const roomMember=(room,token)=>typeof token==='string'&&/^[A-Za-z0-9_-]{24}$/.test(token)?room?.members.get(token):undefined;
 function isPrivateHost(host) {
   host = host.replace(/^\[|\]$/g, '');
   if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || !host.includes('.') && !host.includes(':')) return true;
@@ -135,7 +136,7 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
         if(req.method!=='POST')return json(res,405,{error:'method_not_allowed'});
         if(url.search)return json(res,400,{error:'drive_parameters'});
         const token=/^Bearer ([A-Za-z0-9_-]{24})$/.exec(req.headers.authorization||'')?.[1];
-        const member=room.members.get(token);
+        const member=roomMember(room,token);
         if(!member||member.ws?.readyState!==WebSocket.OPEN)return json(res,403,{error:'drive_member'});
         if(!rateAllowed())return json(res,429,{error:'drive_rate'});
         // Reuse a member's ticket without extending its expiry. Source changes invalidate all tickets.
@@ -158,7 +159,12 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
       return;
     }
     const lookup = /^\/api\/rooms\/([A-Za-z0-9_-]{24})$/.exec(url.pathname);
-    if (lookup && req.method === 'GET') return json(res, rooms.has(lookup[1]) ? 200 : 404, { exists: rooms.has(lookup[1]) });
+    if (lookup && req.method === 'GET') {
+      const room=rooms.get(lookup[1]),exists=Boolean(room);
+      const authorization=req.headers.authorization;
+      const token=typeof authorization==='string'?/^Bearer ([A-Za-z0-9_-]{24})$/.exec(authorization)?.[1]:null;
+      return json(res,!exists?404:authorization!==undefined&&!roomMember(room,token)?403:200,{exists});
+    }
     if (url.pathname.startsWith('/api/')) return json(res, 404, { error: 'not_found' });
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); return res.end(); }
     try {
@@ -183,10 +189,10 @@ export function createRoomServer({ publicDir = root, roomTtlMs = 24 * 3600_000, 
     if (!room) { socket.write('HTTP/1.1 404 Not Found\r\n\r\n'); socket.destroy(); return; }
     if (participants(room).length >= maxParticipants) { socket.write('HTTP/1.1 503 Service Unavailable\r\n\r\n'); socket.destroy(); return; }
     const token = url.searchParams.get('token');
-    if (token && !room.members.has(token)) { socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return; }
+    if (token && !roomMember(room,token)) { socket.write('HTTP/1.1 403 Forbidden\r\n\r\n'); socket.destroy(); return; }
     if (!token && room.members.size >= 100) { socket.write('HTTP/1.1 503 Service Unavailable\r\n\r\n'); socket.destroy(); return; }
     wss.handleUpgrade(req, socket, head, ws => {
-      let member = token ? room.members.get(token) : null;
+      let member = token ? roomMember(room,token) : null;
       if (!member) { member = { id: id(), token: id(), name: 'зритель', ws: null }; room.members.set(member.token, member); }
       changed();
       if (member.ws) member.ws.close(4001, 'reconnected');
