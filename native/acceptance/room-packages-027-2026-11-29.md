@@ -28,3 +28,9 @@ Packages are in `dist/native/room-candidate-f832e56/packages/`. The archived sou
 - Native provider VK fallback disabled; unstable public DOM controller probes are not support
 
 Real captures: [Linux1280](screenshots/linux-room-027-1280.png), [Linux800](screenshots/linux-room-027-800.png), [Windows EXE under Wine/中文](screenshots/windows-room-027-wine-zh.png). Full qualified evidence: [JSON](room-packages-027-2026-11-29.json).
+
+## Android continuation after explicit emulator handoff
+
+On the same disposable AVD5582, code7→code9 update via `adb install -r` succeeded without uninstall/data clear; previous and new production signer match and preferences bytes remained identical. Normal native settings connected to the isolated HTTPS19847 candidate; ordinary native Create reached the new Material room. See [qualified Android upgrade evidence](android-upgrade-027-2026-11-29.json).
+
+A confirmed 320×640 layout blocker remains: bottom navigation is not visible and Videos wraps. The UI owner is preparing a focused fix. Playback/reconnect/chat/RTP were handed to the existing functional worker and are not yet claimed as passed. This continuation supersedes the earlier installation-pending status only; physical-device and external-network limitations remain. The candidate manifest has now also been signed and verified with the unchanged protected update key locally. Nothing has been published.

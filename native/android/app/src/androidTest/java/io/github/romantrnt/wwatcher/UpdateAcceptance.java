@@ -15,6 +15,19 @@ import javax.net.ssl.HttpsURLConnection;
 public final class UpdateAcceptance extends Instrumentation {
  private Bundle options;
  private byte[] served;
+ // Explicit test-only geometry, with no text, draft, URL or credentials.
+ private org.json.JSONObject geometry(android.view.View view)throws Exception {
+  org.json.JSONObject value=new org.json.JSONObject();int[] xy=new int[2];view.getLocationOnScreen(xy);
+  value.put("class",view.getClass().getName()).put("id",view.getId()).put("x",xy[0]).put("y",xy[1]).put("width",view.getWidth()).put("height",view.getHeight()).put("visibility",view.getVisibility());
+  value.put("padding",new org.json.JSONArray(new int[]{view.getPaddingLeft(),view.getPaddingTop(),view.getPaddingRight(),view.getPaddingBottom()}));
+  if(view.getId()!=android.view.View.NO_ID)try{value.put("resource",view.getResources().getResourceEntryName(view.getId()));}catch(Exception ignored){}
+  if(view instanceof android.view.ViewGroup){org.json.JSONArray children=new org.json.JSONArray();android.view.ViewGroup group=(android.view.ViewGroup)view;for(int i=0;i<group.getChildCount();i++)children.put(geometry(group.getChildAt(i)));value.put("children",children);}
+  return value;
+ }
+ private void captureLayout(MainActivity activity,File target)throws Exception {
+  String[] value=new String[1];runOnMainSync(()->{try{value[0]=geometry(activity.getWindow().getDecorView()).toString();}catch(Exception e){value[0]="{}";}});
+  try(FileOutputStream out=new FileOutputStream(target)){out.write(value[0].getBytes(java.nio.charset.StandardCharsets.UTF_8));}
+ }
  @Override public void onCreate(Bundle args) { options=args==null?new Bundle():args;start(); }
  private byte[] asset(String name)throws Exception {
   try(InputStream in=getContext().getAssets().open(name);ByteArrayOutputStream out=new ByteArrayOutputStream()){in.transferTo(out);return out.toByteArray();}
@@ -68,7 +81,11 @@ public final class UpdateAcceptance extends Instrumentation {
     result.putString("checks","androidTest-only WebView inspection; release APK and TLS policy unchanged");
     result.putString("origin",qaOrigin);sendStatus(0,result);
     long deadline=System.nanoTime()+java.util.concurrent.TimeUnit.MINUTES.toNanos(20);
-    while(!stop.exists() && System.nanoTime()<deadline)Thread.sleep(250);
+    File layout=new File(context.getCacheDir(),"native-qa-layout.json");long lastLayout=0;
+    while(!stop.exists() && System.nanoTime()<deadline){
+     if("1".equals(options.getString("nativeLayout")) && System.nanoTime()-lastLayout>java.util.concurrent.TimeUnit.SECONDS.toNanos(2)){captureLayout(activity,layout);lastLayout=System.nanoTime();}
+     Thread.sleep(250);
+    }
     runOnMainSync(()->android.webkit.WebView.setWebContentsDebuggingEnabled(false));
     finish(Activity.RESULT_OK,result);return;
    }

@@ -1,0 +1,20 @@
+{
+  "serial": "emulator-5582",
+  "fromVersion": "0.2.5",
+  "fromCode": 7,
+  "toVersion": "0.2.7",
+  "toCode": 9,
+  "method": "adb install -r; no uninstall or data clear",
+  "preferencesByteIdentical": true,
+  "physicalDevice": false,
+  "sourceSHA": "f832e56ecf64b56b350ea54c25ddaad6f39817a3",
+  "apkSHA256": "c4b78d51a3eaf963b2105c4d99fd6a831d833e777a96b78f939a471072608b20",
+  "sameReleaseSigner": true,
+  "qaOrigin": "https://10.0.2.2:19847/",
+  "qaBackend": "http://127.0.0.1:19846",
+  "nativeHomeAndOrdinaryEmptyCreate": true,
+  "webViewInspection": "androidTest only; official Playwright Android transport; release APK unchanged",
+  "layoutBlocker": "320x640: native bottom navigation not visible, Videos button wraps; UI owner preparing focused fix",
+  "functionalAcceptance": "Handed to existing functional worker; video/chat/reconnect/RTP not yet confirmed",
+  "infrastructure": "SSH saved deploy key reaches TCP22; remote closes during key exchange before authentication. Live production HTTPS200/TLS0, unchanged."
+}
