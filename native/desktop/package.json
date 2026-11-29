@@ -36,7 +36,8 @@
       "update-public.pem",
       "setup-assets/**",
       "icons/icon.png",
-      "locale.cjs"
+      "locale.cjs",
+      "native-copy.cjs"
     ],
     "linux": {
       "category": "AudioVideo",

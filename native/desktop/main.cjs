@@ -7,16 +7,19 @@ const {BUILD_TAG,ORIGIN,checkRelease} = require('./releases.cjs');
 const {checkSigned,downloadVerified,verifyFile,replaceAppImage} = require('./update.cjs');
 const {DELAY_MS,shouldDiscover,availableHint}=require('./discovery.cjs');
 const {languageCode}=require('./locale.cjs');
+const {translate}=require('./native-copy.cjs');
 const OFFICIAL = 'https://170.168.16.240/';
 const setupFile = path.join(__dirname, 'setup.html');
 const prefs = {nodeIntegration:false, contextIsolation:true, sandbox:true, webSecurity:true};
 let win, panel, baseUrl, chosenUrl, failed = false, navigation = 0;
 let pendingRelease, releaseResult, discovery, checking, installing = false;
 let uiLanguage='ru';
+const nativeText=text=>translate(text,uiLanguage);
 function localePath(){return path.join(app.getPath('userData'),'ui-language.json');}
 function saveLanguage(value){
   const code=languageCode(value);if(!code)return false;uiLanguage=code;
   try{fs.mkdirSync(app.getPath('userData'),{recursive:true});fs.writeFileSync(localePath(),JSON.stringify({language:code}),{mode:0o600});}catch{}
+  if(app.isReady()) refreshMenu();
   return true;
 }
 async function captureRemoteLanguage(){
@@ -35,7 +38,7 @@ function exactSetup(url) { try { return fileURLToPath(url) === setupFile; } catc
 function own(url) { return sameOrigin(baseUrl,url); }
 async function external(url) {
   if (!/^https?:\/\//i.test(url)) return;
-  const answer = await dialog.showMessageBox(win, {type:'question', buttons:['Отмена','Открыть'], defaultId:0, cancelId:0, message:'Открыть ссылку в браузере?', detail:url.slice(0,500)});
+  const answer = await dialog.showMessageBox(win, {type:'question', buttons:['Отмена','Открыть'].map(nativeText), defaultId:0, cancelId:0, message:nativeText('Открыть ссылку в браузере?'), detail:url.slice(0,500)});
   if (answer.response === 1) await shell.openExternal(url).catch(() => {});
 }
 function setup(target, custom = false) {
@@ -59,7 +62,7 @@ function connect(url, persist = false) {
   baseUrl = url;
   if (persist) {
     try { fs.mkdirSync(app.getPath('userData'),{recursive:true}); fs.writeFileSync(configPath(),JSON.stringify({url}),{mode:0o600}); }
-    catch { dialog.showErrorBox('wwatcher', 'Не удалось сохранить адрес между запусками.'); }
+    catch { dialog.showErrorBox('wwatcher', nativeText('Не удалось сохранить адрес между запусками.')); }
   }
   win.loadURL(url).catch(() => {
     if (n !== navigation || win.isDestroyed()) return;
@@ -69,7 +72,7 @@ function connect(url, persist = false) {
 function updateStatus() {
   const hint=availableHint(discovery,BUILD_TAG);
   return {
-    result:releaseResult || (hint ? 'Последняя проверка нашла версию '+hint.replace(/^v/,'')+'. Проверь ещё раз для загрузки.' : ''),
+    result:nativeText(releaseResult || (hint ? 'Последняя проверка нашла версию '+hint.replace(/^v/,'')+'. Проверь ещё раз для загрузки.' : '')),
     available:Boolean(pendingRelease||hint),download:Boolean(pendingRelease)
   };
 }
@@ -132,15 +135,15 @@ async function installUpdate(target,candidate) {
   try {
     staged=await downloadVerified(candidate.asset,path.join(app.getPath('userData'),'updates'));
     if (target.isDestroyed() || !exactSetup(target.webContents.getURL())) return;
-    const ask=await dialog.showMessageBox(target,{type:'question',buttons:['Отмена',process.platform==='linux'?'Установить':'Запустить новую версию'],defaultId:0,cancelId:0,
-      message:'Установить wwatcher '+candidate.tag.slice(1)+'?',detail:process.platform==='linux'?'Текущий AppImage будет сохранён как резервная копия. После установки перезапусти приложение.':'Новая проверенная EXE запускается отдельно. Текущий файл останется на месте.'});
+    const ask=await dialog.showMessageBox(target,{type:'question',buttons:['Отмена',process.platform==='linux'?'Установить':'Запустить новую версию'].map(nativeText),defaultId:0,cancelId:0,
+      message:nativeText('Установить wwatcher '+candidate.tag.slice(1)+'?'),detail:nativeText(process.platform==='linux'?'Текущий AppImage будет сохранён как резервная копия. После установки перезапусти приложение.':'Новая проверенная EXE запускается отдельно. Текущий файл останется на месте.')});
     if(ask.response!==1) {releaseResult='Установка отменена.';return;}
     if(process.platform==='linux') {
       const backup=await replaceAppImage(staged.file,candidate.asset,process.env.APPIMAGE||'');
       releaseResult='Обновление установлено. Закрой и заново открой приложение.';
       pendingRelease=undefined;
       await recordDiscovery({at:Date.now(),build:BUILD_TAG,available:null}).catch(()=>{});
-      await dialog.showMessageBox(target,{type:'info',message:releaseResult,detail:'Резервная копия: '+backup});
+      await dialog.showMessageBox(target,{type:'info',message:nativeText(releaseResult),detail:nativeText('Резервная копия: '+backup)});
     } else {
       await verifyFile(staged.file,candidate.asset);
       const error=await shell.openPath(staged.file);
@@ -168,6 +171,7 @@ async function command(target, url) {
         const detail=JSON.stringify({language});
         await win.webContents.executeJavaScript("dispatchEvent(new CustomEvent('wwatcher:settings-change',{detail:"+detail+"}))").catch(()=>{});
       }
+      refreshSettings();
       break;
     }
     case 'official': connect(OFFICIAL,true); break;
@@ -203,19 +207,23 @@ function guard(target) {
   });
   target.webContents.on('will-redirect',(event,url) => { if (target !== win || !own(url)) event.preventDefault(); });
 }
+function refreshMenu(){
+  Menu.setApplicationMenu(Menu.buildFromTemplate([
+    {label:'wwatcher',submenu:[{label:nativeText('Настройки приложения'),accelerator:'CmdOrCtrl+Shift+S',click:openSettings},{role:'quit',label:nativeText('Закрыть')}]},
+    {label:nativeText('Вид'),submenu:[{role:'reload',label:nativeText('Обновить страницу')},{role:'togglefullscreen',label:nativeText('На весь экран')}]},
+  ]));
+}
 app.whenReady().then(() => {
+  try{uiLanguage=languageCode(JSON.parse(fs.readFileSync(localePath(),'utf8')).language)||'ru';}catch{}
   // Layout hint only; it never grants access or changes the room URL.
   app.userAgentFallback = app.userAgentFallback + " wwatcher/desktop";
   win = new BrowserWindow({width:1180,height:800,minWidth:360,minHeight:520,backgroundColor:'#141414',autoHideMenuBar:true,icon:path.join(__dirname,'icons/icon.png'),webPreferences:prefs});
-  Menu.setApplicationMenu(Menu.buildFromTemplate([
-    {label:'wwatcher',submenu:[{label:'Настройки приложения',accelerator:'CmdOrCtrl+Shift+S',click:openSettings},{role:'quit',label:'Закрыть'}]},
-    {label:'Вид',submenu:[{role:'reload',label:'Обновить страницу'},{role:'togglefullscreen',label:'На весь экран'}]},
-  ]));
+  refreshMenu();
   session.defaultSession.setPermissionCheckHandler((_wc, permission, origin) => permission === 'media' && own(origin));
   session.defaultSession.setPermissionRequestHandler(async (wc, permission, callback, details) => {
     if (wc !== win.webContents || permission !== 'media' || !own(details.requestingUrl) || !details.mediaTypes?.length || details.mediaTypes.some(t => t !== 'audio')) return callback(false);
     const origin = new URL(baseUrl).origin;
-    const answer = await dialog.showMessageBox(win,{type:'question',buttons:['Нет','Разрешить'],defaultId:0,cancelId:0,message:'Разрешить микрофон для разговора в комнате?',detail:origin});
+    const answer = await dialog.showMessageBox(win,{type:'question',buttons:['Нет','Разрешить'].map(nativeText),defaultId:0,cancelId:0,message:nativeText('Разрешить микрофон для разговора в комнате?'),detail:origin});
     callback(answer.response === 1 && own(details.requestingUrl));
   });
   guard(win);
@@ -223,7 +231,7 @@ app.whenReady().then(() => {
   win.webContents.on('did-navigate',(_event,url,code) => {
     if (own(url) && code >= 500) { failed = true; baseUrl = null; setup(win); }
   });
-  try{uiLanguage=languageCode(JSON.parse(fs.readFileSync(localePath(),'utf8')).language)||'ru';}catch{}
+
   discovery=loadDiscovery();
   connect(validUrl(process.env.WWATCHER_URL||'')||loadConfig()||OFFICIAL);
   if(app.isPackaged) setTimeout(()=>findUpdates(true),DELAY_MS).unref();

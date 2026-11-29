@@ -122,13 +122,38 @@ public class MainActivity extends Activity {
  private TextView label(String text,int size) {return NativeUi.text(this,text,size);}
  private String tr(String text){return NativeUi.tr(this,text);}
  private void setUiLanguage(String code,String problem){
+  ++settingsLanguageRead;
   if(!NativeUi.setLanguage(this,code))return;
   chrome.refreshLanguage();
   String loaded=web.getUrl();
   if(loaded!=null&&ownOrigin(Uri.parse(loaded)))web.evaluateJavascript("if(window.wwatcherUI)window.dispatchEvent(new CustomEvent('wwatcher:settings-change',{detail:{language:"+org.json.JSONObject.quote(code)+"}}));",null);
-  if(settings!=null)settings.dismiss();showSettings(problem);
+  if(settings!=null)settings.dismiss();renderSettings(problem);
  }
+ private long settingsLanguageRead;
  private void showSettings(String problem) {
+  if(isFinishing() || isDestroyed())return;
+  if(settings!=null && settings.isShowing() && problem==null)return;
+  final String url=web==null?null:web.getUrl();
+  if(failed || url==null || !ownOrigin(Uri.parse(url))){renderSettings(problem);return;}
+  final long read=++settingsLanguageRead;
+  updateHandler.postDelayed(()->{
+   if(settingsLanguageRead!=read)return;
+   ++settingsLanguageRead;renderSettings(problem);
+  },600);
+  web.evaluateJavascript("document.documentElement.lang",raw->{
+   if(settingsLanguageRead!=read)return;
+   ++settingsLanguageRead;
+   if(isFinishing() || isDestroyed())return;
+   if(url.equals(web.getUrl()) && ownOrigin(Uri.parse(url))) {
+    try {
+     Object code=new org.json.JSONTokener(raw).nextValue();
+     if(code instanceof String && NativeUi.setLanguage(this,(String)code))chrome.refreshLanguage();
+    }catch(Exception ignored){}
+   }
+   renderSettings(problem);
+  });
+ }
+ private void renderSettings(String problem) {
   if(isFinishing() || isDestroyed()) return;
   if(settings!=null && settings.isShowing()) {if(problem==null) return; settings.dismiss();}
   long opened=SystemClock.elapsedRealtime();settingsShownAt=opened;
