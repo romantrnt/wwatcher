@@ -93,7 +93,7 @@ ApplicationWindow {
         else {page=value;if(ready&&s.route!=="home")send("leave",{})}
     }
     function openSource(mode) { sourceIntent=s.sourceVersion||0;sourceMode=mode||"source";sourceOpen=true;page="queue";if(width<1100)chatOpen=false;Qt.callLater(function(){queuePage.focusSource()}) }
-    function copyInvite() { feedback=Client.share(room.invitePath)?tr("Ссылка скопирована"):tr("Не удалось скопировать ссылку");feedbackTimer.restart() }
+    function copyInvite() { feedback=Client.share(room.invitePath)?"Ссылка скопирована":"Не удалось скопировать ссылку";feedbackTimer.restart() }
     function toggleMaximize() { if(visibility===Window.Maximized)showNormal();else showMaximized() }
     function toggleFullscreen() { if(full){if(wasMaximized)showMaximized();else showNormal()}else{wasMaximized=visibility===Window.Maximized;showFullScreen()} }
     function shortcutsAllowed() { if(settingsOpen)return false;var item=activeFocusItem;while(item){if(typeof item.cursorPosition==="number"||typeof item.pressed==="boolean"||typeof item.currentIndex==="number")return false;item=item.parent}return true }
@@ -131,7 +131,7 @@ ApplicationWindow {
     Timer { id: feedbackTimer; interval:3000;onTriggered:root.feedback="" }
     Connections {
         target: Client
-        function onActionFinished(reply) { if(!reply.ok)root.feedback=reply.message||root.tr("Не получилось. Попробуй снова.");var callback=root.callbacks[reply.requestId];delete root.callbacks[reply.requestId];if(callback)callback(reply) }
+        function onActionFinished(reply) { if(!reply.ok)root.feedback=reply.message||"Не получилось. Попробуй снова.";var callback=root.callbacks[reply.requestId];delete root.callbacks[reply.requestId];if(callback)callback(reply) }
         function onFullscreenRequested(enabled) { if(enabled!==root.full)root.toggleFullscreen() }
         function onExternalRequested(url) { externalDialog.address=String(url);externalDialog.open() }
         function onMicrophoneRequested(origin) { microphoneDialog.origin=origin;microphoneDialog.open() }
@@ -184,7 +184,7 @@ ApplicationWindow {
                 visible:root.feedback.length>0||!!(root.s.errors&&(root.s.errors.room||root.s.errors.home))
                 color:root.panel
                 Layout.fillWidth:true;Layout.preferredHeight:feedbackText.implicitHeight+20
-                RowLayout { anchors.fill:parent;anchors.margins:10;Label{id:feedbackText;textFormat:Text.PlainText;text:root.feedback||(root.s.errors?root.s.errors.room||root.s.errors.home:"");wrapMode:Text.Wrap;Layout.fillWidth:true}AppButton{symbol:"close";hint:root.tr("Закрыть");onClicked:root.feedback=""} }
+                RowLayout { anchors.fill:parent;anchors.margins:10;Label{id:feedbackText;textFormat:Text.PlainText;text:root.tr(root.feedback)||(root.s.errors?root.s.errors.room||root.s.errors.home:"");wrapMode:Text.Wrap;Layout.fillWidth:true}AppButton{symbol:"close";hint:root.tr("Закрыть");onClicked:root.feedback=""} }
             }
             Item {
                 id: workspace

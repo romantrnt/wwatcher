@@ -48,15 +48,24 @@ void ClientController::syncUiPreferences(){
  const auto p=m_snapshot["preferences"].toObject();
  if(p["language"].toString()==m_uiLanguage&&p["theme"].toString()==uiTheme()){m_uiSyncPending=false;return;}
  if(m_uiSyncPending)return;m_uiSyncPending=true;
- command("preferences",{{"values",QVariantMap{{"language",m_uiLanguage},{"theme",uiTheme()}}}});
+ m_silentRequests.insert(command("preferences",{{"values",QVariantMap{{"language",m_uiLanguage},{"theme",uiTheme()}}}}));
 }
 bool ClientController::ownOrigin(const QUrl&u)const{return validServer(u)&&u.scheme()==m_server.scheme()&&u.host().compare(m_server.host(),Qt::CaseInsensitive)==0&&u.port(u.scheme()=="https"?443:80)==m_server.port(m_server.scheme()=="https"?443:80);}
 void ClientController::error(const QString&s){if(m_error==s)return;m_error=s;emit connectionErrorChanged();}
-void ClientController::queuedReply(const QJsonObject&o){auto map=o.toVariantMap();QTimer::singleShot(0,this,[this,map]{emit actionFinished(map);});}
+void ClientController::queuedReply(const QJsonObject&o){auto map=o.toVariantMap();QTimer::singleShot(0,this,[this,map]{if(!m_silentRequests.remove(map.value("requestId").toString()))emit actionFinished(map);});}
 void ClientController::reply(const QJsonObject&r,const QString&code){queuedReply({{"version",1},{"requestId",r["requestId"]},{"ok",false},{"code",code},{"message",""},{"pending",false}});}
 void ClientController::reset(){++m_generation;m_ready=false;m_poll.stop();for(const auto&t:m_tasks)if(t.kind=="command")reply(t.request,"OFFLINE");while(!m_queue.isEmpty())reply(m_queue.dequeue(),"OFFLINE");m_tasks.clear();m_polling=m_commanding=false;m_snapshot={};m_uiSyncPending=false;emit snapshotChanged();if(m_micPending){m_micPending=false;emit microphoneDecision(false);}}
 bool ClientController::connectServer(const QUrl&url){if(!validServer(url)){error("Use an HTTPS server address, or local loopback HTTP.");return false;}const QUrl previousPage=m_page;QUrl target=url;if(url==m_server&&ownOrigin(m_page)&&m_snapshot["route"]=="room")target=m_page;reset();m_server=target;m_page=QUrl();error("");saveConfig();emit serverUrlChanged();if(target==previousPage)emit reloadRequested();return true;}
-void ClientController::pageStarted(const QUrl&url){reset();m_page=url;error("");}
+void ClientController::acknowledgeNavigation(const QUrl&url){
+ if(!ownOrigin(url))return;
+ for(const auto&token:m_tasks.keys()){
+  const auto task=m_tasks.value(token);if(task.kind!="command")continue;const auto type=task.request["type"].toString();bool accepted=false;
+  if(type=="join"){const auto target=m_server.resolved(QUrl(task.request["invitation"].toString()));accepted=ownOrigin(target)&&QRegularExpression("^/r/[A-Za-z0-9_-]{24}$").match(target.path()).hasMatch()&&target.path()==url.path();}
+  else if(type=="leave")accepted=url.path()=="/";
+  if(accepted){m_tasks.remove(token);queuedReply({{"version",1},{"requestId",task.request["requestId"]},{"ok",true},{"code","OK"},{"message",""},{"pending",true}});}
+ }
+}
+void ClientController::pageStarted(const QUrl&url){acknowledgeNavigation(url);reset();m_page=url;error("");}
 void ClientController::pageReady(const QUrl&url){if(!ownOrigin(url)){pageFailed();return;}m_page=url;m_ready=true;m_misses=0;error("");m_poll.start();poll();}
 void ClientController::pageLocationChanged(const QUrl&url){if(ownOrigin(url))m_page=url;}
 void ClientController::pageFailed(){m_ready=false;m_poll.stop();error("Could not open the server. Check its address, connection and certificate.");}

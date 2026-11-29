@@ -45,7 +45,10 @@ jobs:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
       - name: Native signed update verifier
-        run: node scripts/native-qt-update-check.mjs dist/native/qt-windows-build/Release/wwatcher-update-check.exe
+        shell: pwsh
+        run: |
+          $env:PATH = "$PWD/dist/native/qt-windows;$env:PATH"
+          node scripts/native-qt-update-check.mjs dist/native/qt-windows-build/Release/wwatcher-update-check.exe
       - name: Build per-user native installer
         shell: pwsh
         run: |
