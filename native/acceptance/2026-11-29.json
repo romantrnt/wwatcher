@@ -1,0 +1,82 @@
+{
+  "baseTag": "v0.2.0-rc.1",
+  "baseCode": 2,
+  "candidateTag": "v0.2.1-rc.1",
+  "candidateCode": 3,
+  "androidCertificate": "322c7c3fe73c6cdb7477c10e7e8b6245be24350a5e6a45f138619fa1bdeecf71",
+  "transport": "fixture HTTPS responses; ephemeral in-memory manifest key; production pin unchanged",
+  "candidateAssets": {
+    "linux": {
+      "bytes": 125565234,
+      "sha256": "bbaf4fcdf86733aaf938a9b17fb28386d59b0cf42d4a2a57df72aa9fac4785ec",
+      "name": "wwatcher-0.2.1-linux-x86_64.AppImage",
+      "url": "https://github.com/romantrnt/wwatcher/releases/download/v0.2.1-rc.1/wwatcher-0.2.1-linux-x86_64.AppImage"
+    },
+    "win32": {
+      "bytes": 376190400,
+      "sha256": "9c9af0def014772bf0fce0ea1263db4a992cc9d3bc19e69eea012bb3fe18fd61",
+      "name": "wwatcher-0.2.1-win-x64.exe",
+      "url": "https://github.com/romantrnt/wwatcher/releases/download/v0.2.1-rc.1/wwatcher-0.2.1-win-x64.exe"
+    },
+    "android": {
+      "bytes": 42140,
+      "sha256": "dfc550dfe53b9091aa7fef767eace72fd62e27d0af0324cd8e4986aa2455940f",
+      "name": "wwatcher-0.2.1-android-release.apk",
+      "url": "https://github.com/romantrnt/wwatcher/releases/download/v0.2.1-rc.1/wwatcher-0.2.1-android-release.apk"
+    }
+  },
+  "checks": [
+    "unsigned and modified metadata rejected before download",
+    "authenticated replay floor rejects older candidate",
+    "real AppImage atomically replaced; original backup and profile marker preserved",
+    "linux: real artifact staging passed; corrupted bytes rejected and cleaned",
+    "win32: real artifact staging passed; corrupted bytes rejected and cleaned",
+    "android: real artifact staging passed; corrupted bytes rejected and cleaned"
+  ],
+  "limits": [
+    "Linux replacement is exercised through the production updater function; native confirmation UI is separate",
+    "Windows payload is verified/staged here; no native Windows runtime claim",
+    "Android APK signatures verified by SDK; emulator runner covers PackageManager/installer"
+  ],
+  "linuxTarget": "/home/khugardin/Documents/wwatcher-native/dist/native/verification/upgrade-accepted/installed/wwatcher.AppImage",
+  "baseSource": "4d14a110f0b2b8d8ce413e0cff4147a60e0b3dad",
+  "date": "2026-11-29",
+  "candidateIsLocalTestOnly": true,
+  "androidEmulator": {
+    "api": 35,
+    "runtime": "KVM AVD",
+    "baselineInstalled": true,
+    "unsignedAndCorruptRejectedByProductionVerifier": true,
+    "permissionDenialRetainedCode": 2,
+    "systemInstallerUpgradeCode": 3,
+    "systemInstallerUpgradeVersion": "0.2.1",
+    "installedApkSHA256": "dfc550dfe53b9091aa7fef767eace72fd62e27d0af0324cd8e4986aa2455940f",
+    "preferencesPreserved": true,
+    "debuggable": false,
+    "nativeSettingsTag": "0.2.1-rc.1",
+    "physicalDevice": false
+  },
+  "windowsWine": {
+    "environment": "Wine 11.19 on Linux",
+    "candidate": "0.2.1-rc.1",
+    "physicalWindows": false,
+    "target": {
+      "title": "wwatcher",
+      "url": "https://170.168.16.240/"
+    },
+    "renderer": "{\"title\":\"wwatcher\",\"ready\":\"complete\",\"node\":\"undefined\"}",
+    "status": "New verified EXE renderer responded and screenshot captured",
+    "profilePreserved": true,
+    "discovery": {
+      "at": 1795920101884,
+      "build": "v0.2.1-rc.1",
+      "available": null
+    }
+  },
+  "pendingIntegration": [
+    "designer-provided package icons from original 87EB28E3-F27C-4959-A7FF-0215BDD0C30D.jpg",
+    "designer contract for distinct web / Android / desktop entrypoints",
+    "physical Android and native Windows acceptance"
+  ],
+  "publishedOrDeployed": false
+}
