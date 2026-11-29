@@ -59,10 +59,24 @@
     "docs/assets/brand/native/android/res/values/brand_colors.xml": {
       "bytes": 76,
       "sha256": "c65a19ec3e64348f8c9c58fa66b0b4908bfef3827d8ef27b02fca2a63d957be1"
+    },
+    "docs/assets/brand/lockup-light.png": {
+      "bytes": 842387,
+      "sha256": "868b53592146fcaa1e4e1796b7dc1d25ff7b75276a595e344bd51a5bb60a43b6"
+    },
+    "docs/assets/brand/lockup-dark.png": {
+      "bytes": 861914,
+      "sha256": "0155f32a436464206479cc9c50631b75acfd70ed28f64ec1b17e6836d24e1df1"
     }
   },
   "source_library_ids": [
     "libfile_fde3_f-c6c73c9aea9481918988ca42698ea204_d3b254e88cd0819185a0024bd7f7605f",
     "libfile_fde3_f-7dcc40990ffc81918a8b861e398891ca_d3b254e88cd0819185a0024bd7f7605f"
-  ]
+  ],
+  "github_readme": {
+    "dark": "docs/assets/brand/lockup-dark.png",
+    "light": "docs/assets/brand/lockup-light.png",
+    "background": "transparent",
+    "operations": "Same original character and angular wordmark alpha. Light variant uses black tint of original wordmark; no redraw."
+  }
 }
