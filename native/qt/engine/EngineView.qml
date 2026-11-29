@@ -3,6 +3,7 @@ import QtWebEngine
 import Wwatcher.Native 1.0
 Item {
  id: host
+ property bool covered: false
  property var pendingMicrophone: null
  WebEngineProfile {
   id: privateProfile
