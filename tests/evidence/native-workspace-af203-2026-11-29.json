@@ -1,0 +1,275 @@
+{
+  "candidate": "af203dbdf0ddcda90ce0f8bda33f98824489cf93",
+  "scope": "Actual source Electron local room workspace + separate Chromium guest, private authenticated Xvfb/local backend",
+  "versions": {
+    "electron": "45.5.0",
+    "electronChromium": "156.0.8078.109",
+    "electronNode": "24.22.3",
+    "webGuestChromium": "153.0.8010.52"
+  },
+  "fingerprints": {
+    "candidate": "af203dbdf0ddcda90ce0f8bda33f98824489cf93",
+    "files": [
+      {
+        "path": "native/desktop/main.cjs",
+        "sha256": "5f1f1f579f8850910db44adc1510e50e3d275854843b718037f3bc20d3a8dc03",
+        "matchesCandidate": true
+      },
+      {
+        "path": "native/desktop/room-host.cjs",
+        "sha256": "b78f6af78c096d6207de3edb6059df0e3f14f0575fdcedccff4f237ac835bc79",
+        "matchesCandidate": true
+      },
+      {
+        "path": "native/desktop/room-preload.cjs",
+        "sha256": "51f231fb0c285fff41044f0600b3beb03d5448404c2fc720a5faadc3fc82e245",
+        "matchesCandidate": true
+      },
+      {
+        "path": "native/desktop/room.js",
+        "sha256": "96c1f47ebd82ddc97d7aaaa575fccaf0e6ea2ca83465ffbb757ce98003474c63",
+        "matchesCandidate": true
+      },
+      {
+        "path": "native/desktop/room.css",
+        "sha256": "52c144764957633a93c91923a0b45e5564b7fb4099cf5cf0065a45edba56f5ff",
+        "matchesCandidate": true
+      },
+      {
+        "path": "native/desktop/room.html",
+        "sha256": "d2fa5daeb64eaf46178b3d7a9bd94cf3d089bd565aeb27da1c1869ab6585f251",
+        "matchesCandidate": true
+      },
+      {
+        "path": "public/app.js",
+        "sha256": "1a1332f3ff7263aa4c9ea210898898ba1d206579c5aa47023082ba1f88f1ef7b",
+        "matchesCandidate": true
+      },
+      {
+        "path": "public/native-client.js",
+        "sha256": "3f8708f1b9f822472ef46fa9d0f0da015e17a5410a02854e7bf9dce2db118433",
+        "matchesCandidate": true
+      },
+      {
+        "path": "public/sources.js",
+        "sha256": "01d0da8080e8bf45556dc533a4acdd7bdac6711fdfeada21c41704df47d1dc95",
+        "matchesCandidate": true
+      },
+      {
+        "path": "public/voice.js",
+        "sha256": "e31468b41a417ef991fa3554f7a19fd9990afd14c85666cf6f1976e15d21f254",
+        "matchesCandidate": true
+      },
+      {
+        "path": "server/index.mjs",
+        "sha256": "bd7654fd33f141906a6d05a13d191e38e171097b55e182050600b833ed764008",
+        "matchesCandidate": true
+      }
+    ]
+  },
+  "coreAndImmediateMix": {
+    "status": "failed",
+    "checks": [
+      {
+        "check": "ordinary-native-empty-create-and-separated-engine"
+      },
+      {
+        "check": "native-source-play-and-web-late-join",
+        "times": [
+          1.1559,
+          1.137983
+        ]
+      },
+      {
+        "check": "native-pause-pointer-seek-propagates"
+      },
+      {
+        "check": "engine-ws-reconnect-and-native-resume"
+      },
+      {
+        "check": "native-queue-next-to-hls"
+      },
+      {
+        "check": "native-source-replacement"
+      },
+      {
+        "check": "native-host-controls-confirmed-and-web-guest-restricted"
+      },
+      {
+        "check": "normal-native-window-close-exits-process"
+      },
+      {
+        "check": "normal-process-restart-retains-host-role",
+        "isHost": true,
+        "hostOnly": true,
+        "visibility": "public"
+      },
+      {
+        "check": "native-microphone-and-web-guest-two-way-rtp",
+        "rtp": [
+          {
+            "inbound": [
+              {
+                "packets": 6,
+                "energy": 1.8627588412730607e-10
+              }
+            ],
+            "outbound": [
+              {
+                "packets": 10
+              }
+            ]
+          },
+          {
+            "inbound": [
+              {
+                "packets": 10,
+                "energy": 2.980414146036897e-10
+              }
+            ],
+            "outbound": [
+              {
+                "packets": 6
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "failure": "page.waitForFunction: Timeout 15000ms exceeded.\n    at /home/khugardin/Documents/wwatcher-functional-checks/native-af203db/archive/tests/native-workspace-functional.mjs:39:726",
+    "atFailure": {
+      "room": {
+        "isHost": true,
+        "hostOnly": true,
+        "visibility": "public"
+      },
+      "preferences": {
+        "language": "ru",
+        "theme": "light",
+        "nickname": "",
+        "volume": 100,
+        "voiceVolume": 50,
+        "muted": false
+      },
+      "members": [
+        {
+          "self": true,
+          "host": true,
+          "gain": 1,
+          "muted": false
+        },
+        {
+          "self": false,
+          "host": false,
+          "gain": 1,
+          "muted": true
+        }
+      ]
+    }
+  },
+  "settledVoiceDiagnostic": {
+    "status": "passed",
+    "checks": [
+      {
+        "check": "ordinary-native-empty-create-and-separated-engine"
+      },
+      {
+        "check": "native-microphone-and-web-guest-two-way-rtp",
+        "rtp": [
+          {
+            "inbound": [
+              {
+                "packets": 6,
+                "energy": 1.4902070730184487e-10
+              }
+            ],
+            "outbound": [
+              {
+                "packets": 11
+              }
+            ]
+          },
+          {
+            "inbound": [
+              {
+                "packets": 15,
+                "energy": 4.470621219055346e-10
+              }
+            ],
+            "outbound": [
+              {
+                "packets": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "check": "native-peer-gain-before-mute",
+        "engineGain": 0.45,
+        "displayedGain": "100%",
+        "settled": true
+      },
+      {
+        "check": "native-local-peer-gain-mute-and-master-composition",
+        "hostAudio": [
+          {
+            "volume": 0.225,
+            "muted": true
+          }
+        ]
+      },
+      {
+        "check": "native-voice-reconnect-new-peer-connections",
+        "rtp": [
+          {
+            "inbound": [
+              {
+                "packets": 9,
+                "energy": 0
+              }
+            ],
+            "outbound": [
+              {
+                "packets": 9
+              }
+            ]
+          },
+          {
+            "inbound": [
+              {
+                "packets": 9,
+                "energy": 3.352965914291509e-10
+              }
+            ],
+            "outbound": [
+              {
+                "packets": 9
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "check": "native-voice-reconnect-retains-local-mix"
+      },
+      {
+        "check": "native-microphone-off"
+      }
+    ]
+  },
+  "unit": {
+    "passed": 85,
+    "failed": 0,
+    "skipped": 5
+  },
+  "blockingFinding": "Native peer mute uses stale snapshot gain and resets45% to100%; waiting UI snapshot avoids race but does not fix it",
+  "limitations": [
+    "Not packaged AppImage acceptance",
+    "Synthetic media fixtures through process-only media.example resolver",
+    "Synthetic microphones; no audible physical conversation proof",
+    "No Android/Windows/cross-network/VPN/TURN acceptance",
+    "No external provider acceptance for this new workspace",
+    "Roman manual AVD/profile/backend untouched"
+  ]
+}
