@@ -74,7 +74,6 @@ async function createRoom(initialSource=null){
     const created=await res.json();
     put(tokenKey(created.roomId),created.memberToken);
     if(initialSource)put('initial-source:'+created.roomId,JSON.stringify(initialSource));
-    else put('choose-initial:'+created.roomId,'yes');
     location.assign(created.roomUrl);
   }catch(err){
     msg('homeError',err.name==='TimeoutError'?'Не удалось создать комнату. Попробуй ещё раз.':err.message);
@@ -87,7 +86,7 @@ window.addEventListener('wwatcher:start',e=>{
   try{void createRoom(checkedSource(text));}catch(err){msg('homeError',err.message);window.dispatchEvent(new CustomEvent('wwatcher:launch',{detail:false}));}
 });
 window.addEventListener('pageshow',e=>{if(e.persisted)setLaunchBusy(false);});
-let lastTurnRefresh=0, playInitialUrl=null, firstPick=false;
+let lastTurnRefresh=0, playInitialUrl=null;
 let ws,state,player,playerReady=false,playerState='',localId,hostId,participants=[],clock=0,rtt=Infinity,retry=0,retryTimer,pingTimer,loadSeq=0,loadedVersion=-1,readyBlocked=false,lastApply=0,dragging=false, endedVersion=-1,endedTimer=0,roomGone=false;
 const clockNow=()=>Date.now()+clock;
 const send = data => { if(ws?.readyState!==WebSocket.OPEN)return false; ws.send(JSON.stringify(data)); return true; };
@@ -344,9 +343,6 @@ function connect() {
         try{const source=checkedSource(JSON.parse(initial).url);playInitialUrl=source.url;send({type:'set-source',source});}catch(err){msg('roomError',err.message);}
         put('initial-source:'+roomId,null);
       }
-      if(localId===hostId && !m.state.source && get('choose-initial:'+roomId)){
-        firstPick=true;put('choose-initial:'+roomId,null);openSources();
-      }
       const ping=()=>{
         send({type:'ping',clientTime:Date.now()});
         if(Date.now()-lastTurnRefresh>60*60_000 && send({type:'voice-config'}))lastTurnRefresh=Date.now();
@@ -459,7 +455,6 @@ $('sourceForm').addEventListener('submit',e=>{
     const type=e.submitter?.name==='queue'?'queue-add':'set-source';
     const source=checkedSource($('sourceUrl').value);
     if(!send({type,source}))throw new Error('Связь с комнатой потеряна.');
-    if(firstPick && type==='set-source'){playInitialUrl=source.url;firstPick=false;}
     $('sourceDialog').close();
     if(type==='queue-add')showRoomPanel('showQueue');
   }catch(err){msg('sourceError',err.message);}

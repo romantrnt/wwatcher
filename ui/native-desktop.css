@@ -25,3 +25,5 @@
 .native-header-controls{display:flex;align-items:center;gap:10px;}
 .native-header-controls #nativeLanguage{min-width:70px;}
 :root[lang=zh] .native-preference-nav [role=tab]{letter-spacing:0;}
+
+.native-preference-nav{align-self:flex-start;}

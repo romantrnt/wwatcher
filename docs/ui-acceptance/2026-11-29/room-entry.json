@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "scope": "Ordinary Chromium UI clicks; native user-agent layouts, not packaged native runtime",
+  "checks": [
+    {
+      "client": "web",
+      "visibility": "private",
+      "empty": true,
+      "modal": false,
+      "manualSource": true
+    },
+    {
+      "client": "web",
+      "visibility": "public",
+      "empty": true,
+      "modal": false,
+      "manualSource": true
+    },
+    {
+      "client": "android",
+      "visibility": "private",
+      "empty": true,
+      "modal": false,
+      "manualSource": true
+    },
+    {
+      "client": "android",
+      "visibility": "public",
+      "empty": true,
+      "modal": false,
+      "manualSource": true
+    },
+    {
+      "client": "desktop",
+      "visibility": "private",
+      "empty": true,
+      "modal": false,
+      "manualSource": true
+    },
+    {
+      "client": "desktop",
+      "visibility": "public",
+      "empty": true,
+      "modal": false,
+      "manualSource": true
+    },
+    {
+      "withSource": true,
+      "decodedVideo": true,
+      "modal": false
+    }
+  ]
+}

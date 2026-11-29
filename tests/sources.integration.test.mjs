@@ -31,7 +31,7 @@ for(const [name,url] of Object.entries(examples))test(`live ${name}: two browser
       return result;
     };
     await host.goto(process.env.WWATCHER_BASE_URL||'http://127.0.0.1:8787');
-    await host.getByRole('button',{name:'Начать просмотр',exact:true}).click();await host.locator('#hostChoice').click();await host.waitForURL(/\/r\//);await host.locator('#sourceDialog').waitFor();await host.locator('#sourceUrl').fill(url);await host.locator('#sourceForm button[name=open]').click();
+    await host.getByRole('button',{name:'Начать просмотр',exact:true}).click();await host.locator('#hostChoice').click();await host.waitForURL(/\/r\//);await host.locator('#chooseVideo').click();await host.locator('#sourceDialog').waitFor();await host.locator('#sourceUrl').fill(url);await host.locator('#sourceForm button[name=open]').click();
     await guest.goto(host.url());await guest.locator('#enterRoom').click();await Promise.all([ready(host),ready(guest)]);if(await host.locator('#toggle').getAttribute('aria-label')==='Пауза')await host.locator('#toggle').click();
     // The public Drive fixture is only 5.568 seconds long: let both copies buffer before play.
     if(name==='drive')await Promise.all([host,guest].map(page=>page.waitForFunction(()=>{const v=document.querySelector('#player video');return v&&v.readyState>=3&&v.buffered.length===1&&v.buffered.start(0)<.1&&v.buffered.end(0)>=v.duration-.1;},null,{timeout:30000})));
