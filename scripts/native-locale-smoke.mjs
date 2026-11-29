@@ -41,6 +41,7 @@ try{
   assert.equal((await page.locator('#server').innerText()).trim(),{ru:'Подключение',en:'Connection',zh:'连接'}[language]);
   await until(async()=>JSON.parse(await readFile(join(profile,'ui-language.json'),'utf8')).language===language,5000);
   await page.screenshot({path:join(out,`${platform}-native-${language}.png`)});
+  if(language==='zh'){await page.locator('#nativeLanguage').click();await page.screenshot({path:join(out,`${platform}-native-options-zh.png`)});await page.keyboard.press('Escape');}
   await stop();await launch();await page.waitForFunction(code=>document.documentElement.lang===code,language);
   result.checks.push({language,nativeSettingsTranslated:true,nativeCommandPersisted:true,normalWindowCloseAndProcessRestart:true});
  }
@@ -49,6 +50,15 @@ try{
  await page.waitForFunction(()=>document.documentElement.lang==='zh');
  result.connectedRendererLanguage=await page.locator('html').getAttribute('lang');
  assert.equal(result.connectedRendererLanguage,'zh','Native language choice must survive first connection to the room renderer');
+ if(process.env.WWATCHER_NATIVE_ROOM_CAPTURE==='1'){
+  await page.getByRole('button',{name:/^(Начать просмотр|Start watching|开始观看)$/i}).click();await page.locator('#hostChoice').click();await page.waitForURL(/\/r\//);await page.locator('#room').waitFor();
+  assert.equal(await page.locator('#sourceDialog').evaluate(el=>el.open),false,'Empty room must not force a source sheet');
+  if(await page.locator('html').getAttribute('data-theme')!=='light')await page.locator('#theme button').click();
+  await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');await page.evaluate(()=>document.fonts.ready);
+  await page.waitForFunction(()=>{const v=document.getElementById('ambientAscii');return !v||v.readyState>=2;});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.screenshot({path:join(out,`${platform}-room-light-zh.png`)});result.checks.push({emptyRoomNoAutomaticModal:true,roomLightCapture:true});
+ }
  assert.deepEqual(result.errors,[]);result.status='passed';
 }catch(error){result.status='failed';result.failure=String(error.stack);process.exitCode=1;}
 finally{await stop();await app.close();await writeFile(join(out,'locale-result.json'),JSON.stringify(result,null,2)+'\n');await writeFile(join(out,'launch.log'),log);console.log(JSON.stringify(result));}
