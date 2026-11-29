@@ -117,3 +117,27 @@ node scripts/native-smoke.cjs "$PWD/dist/native/wwatcher-0.2.0-linux-x86_64.AppI
 ```
 
 This launches the actual AppImage with a disposable profile, deliberately unreachable initial URL to enter fallback settings, and a loopback fixture. Set `WWATCHER_SMOKE_URL=http://127.0.0.1:8787/` to check an already running development backend instead. It checks setup, URL validation, room navigation, saved configuration, remote Node isolation. Evidence goes to `dist/native/verification/`. It does not prove real provider playback, microphone behavior or native keyboard shortcuts. See `native/BUILD-RESULTS.md` for the observed build/runtime results and limits.
+
+## Real-package upgrade acceptance
+
+Use a separate native worktree and a dedicated disposable emulator, keeping the published baseline and an independently built newer candidate in separate directories. Do not change production version constants or trust pins merely to run the test. The candidate must retain the existing Android release signer and increase both version and code.
+
+```sh
+node scripts/native-update-acceptance.cjs /path/to/published /path/to/candidate v0.2.1-rc.1 3 /path/to/new-evidence-directory
+WWATCHER_SMOKE_TAG=v0.2.1-rc.1 node scripts/native-smoke.cjs /path/to/new-evidence-directory/installed/wwatcher.AppImage
+```
+
+The acceptance helper authenticates the published manifest with the real public pin, verifies both release APK identities, then uses an ephemeral in-memory manifest key and fixture HTTPS transport to exercise actual package staging. It checks unsigned/tampered metadata, rollback floor, corrupted bytes and cleanup on all platforms. Linux atomic replacement retains an independent baseline backup and a profile marker. `WWATCHER_SMOKE_TAG` asserts the version visible in the actual launched native settings. Nothing is uploaded or signed with the production manifest private key.
+
+The Android instrumentation runner is built only in `androidTest`, never in the production APK. For the documented code2→code3 fixture, copy the separately built signed 0.2.1 APK and unsigned variant to `native/android/app/src/androidTest/assets/valid.apk` and `unsigned.apk` (both ignored by Git). With the existing protected release signing paths set, build:
+
+```sh
+gradle -p native/android --no-daemon assembleReleaseAndroidTest
+export ANDROID_SERIAL=emulator-5580 # your own dedicated Android 35 AVD
+adb install /path/to/published/wwatcher-0.2.0-android-release.apk
+adb install -t native/android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
+adb shell am instrument -w io.github.romantrnt.wwatcher.test/io.github.romantrnt.wwatcher.UpdateAcceptance
+adb shell am instrument -w -e mode install io.github.romantrnt.wwatcher.test/io.github.romantrnt.wwatcher.UpdateAcceptance
+```
+
+The runner invokes the installed production `Updates.download` using local transport fixtures and the real Android PackageManager. It rejects a hash-correct unsigned APK, rejects corrupted bytes, checks cleanup, and invokes the normal `MainActivity.installPending` after verification. The install mode deliberately remains active while Android displays its per-app sideload permission and installer confirmation; cancel/allow those system screens explicitly. Confirm the installed version afterward and check that existing preferences remain. Repeat the baseline sequence on a fresh test AVD rather than downgrading an existing installation. Emulator results do not establish physical-device compatibility, and Wine results do not establish native Windows behavior. See `native/UPDATE-ACCEPTANCE.md` for the observed run and pending integration boundaries.

@@ -29,3 +29,19 @@ Separate candidate `v0.2.1-rc.1`, code 3, has been built locally with the origin
 Android 35 KVM emulator: the actual published release APK installed successfully. The instrumentation runner invokes the installed production `Updates.download` with local transport fixtures and the real Android PackageManager. It accepted the separately built release, rejected a hash-correct unsigned APK at identity/signature validation, rejected corrupted bytes, and verified failed staging cleanup. System installer interaction is in progress; do not count it as passed yet. Physical Android and physical Windows remain unavailable.
 
 Original package-icon selection received: `87EB28E3-F27C-4959-A7FF-0215BDD0C30D.jpg` (Library `libfile_fde3_f-c6c73c9aea9481918988ca42698ea204_d3b254e88cd0819185a0024bd7f7605f`). Designer task was asked for final PNG/ICO/Android launcher resources. This task has not altered graphics or substituted the corner wordmark as a package icon.
+
+## Completed Android and runtime checks
+
+- On the dedicated Android 35 KVM AVD (`emulator-5580`), declining sideload permission retained versionCode 2 / versionName 0.2.0. Allowing it opened the actual Android system installer, which asked to update wwatcher. Confirming **UPDATE** installed code 3 / 0.2.1 without uninstall or data clearing.
+- The APK pulled from the installed package exactly matched candidate SHA256 `dfc550dfe53b9091aa7fef767eace72fd62e27d0af0324cd8e4986aa2455940f`. Android reported no DEBUGGABLE package flag. The existing SharedPreferences marker survived.
+- After relaunch the actual Android settings displayed installed `0.2.1-rc.1`; the official HTTPS entry loaded the existing source-selection screen. Host HTTPS acceptance returned HTTP 200 with certificate verification enabled. Screenshots/XML and install logs are under `dist/native/verification/android-emulator/`.
+- The published Windows 0.2.0 EXE started in isolated Wine 11.19. Its renderer answered with readyState `complete`, title `wwatcher`, and no Node `require` global at the official HTTPS entry. This is Wine evidence, not a physical Windows test.
+- All 11 desktop tests pass again after acceptance changes. No web design, playback, voice, sync, IPC contract, Android signer or production manifest pin was changed.
+
+Final package-icon resources and the distinct Android/desktop UI entrypoint contract are awaiting the designer. The functional candidate must not be promoted as the final combined design build. No release or deployment was performed by this task.
+
+The newly staged Windows EXE also started successfully in the same isolated Wine prefix. Its renderer returned `readyState=complete`, title `wwatcher`, and no Node global; a screenshot was captured. The server configuration hash was unchanged, and the shared profile's startup discovery record changed to `build: v0.2.1-rc.1`. Evidence: `windows-upgrade-wine.json` and `windows-upgraded.png`. The old published EXE remains intact. This validates staged launch/profile continuity under Wine, not native Windows or Authenticode.
+
+The owned Android AVD was shut down cleanly after the screenshots and update checks. No physical device, user AVD or user Wine prefix was modified. The original chosen package icon and the distinct UI contract remain pending designer handoff; test packages deliberately retain the baseline graphics.
+
+A separate functional task reported successful published-AppImage playback against its local backend, using an independent profile. Its evidence is `/tmp/wwatcher-desktop-playback-functional.log` and `tests/playback-functional.mjs` in `/home/khugardin/Documents/wwatcher-playback-check`; this task did not rerun or modify those playback tests.
