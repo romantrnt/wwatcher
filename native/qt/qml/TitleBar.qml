@@ -5,6 +5,7 @@ import QtQuick.Layouts
 Rectangle {
     id: bar
     required property var app
+    readonly property bool menuOpen:appMenu.visible
     height: 48
     color: app.barColor
     MouseArea {
@@ -19,14 +20,27 @@ Rectangle {
         Item { Layout.preferredWidth: 16 }
         Image { source: "qrc:/wwatcher/assets/wordmark-" + (app.light ? "black" : "white") + ".png"; sourceSize.width: 240; fillMode: Image.PreserveAspectFit; Layout.preferredWidth: 116; Layout.preferredHeight: 25 }
         ToolButton {
+            id:menuButton
             text: "···"
             font.pixelSize: 18
             Accessible.name: app.tr("Меню приложения")
-            onClicked: appMenu.popup()
+            onClicked: appMenu.open()
             Menu {
                 id: appMenu
-                MenuItem { text: app.tr("Настройки приложения"); onTriggered: app.settingsDialog.open() }
-                MenuItem { text: app.tr("Горячие клавиши"); onTriggered: app.shortcutsDialog.open() }
+                popupType:Popup.Item
+                x:0;y:menuButton.height;dim:false
+                padding:6
+                background:Rectangle { radius:12;color:app.barColor;border.color:app.rule }
+                MenuItem {
+                    id:settingsAction;text:app.tr("Настройки приложения");implicitHeight:36;palette.highlightedText:app.ink
+                    background:Rectangle { radius:6;color:settingsAction.highlighted?app.selection:"transparent" }
+                    onTriggered:app.settingsDialog.open()
+                }
+                MenuItem {
+                    id:keysAction;text:app.tr("Горячие клавиши");implicitHeight:36;palette.highlightedText:app.ink
+                    background:Rectangle { radius:6;color:keysAction.highlighted?app.selection:"transparent" }
+                    onTriggered:app.shortcutsDialog.open()
+                }
             }
         }
         Label { text: app.settingsOpen ? app.tr("Настройки приложения") : app.inRoom ? app.room.title || app.tr("Комната") : app.tr("Комнаты"); textFormat: Text.PlainText; color: app.dim; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; Layout.fillWidth: true; Layout.leftMargin: 40; Layout.rightMargin: 40; font.pixelSize: 12 }

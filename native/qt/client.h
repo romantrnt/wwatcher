@@ -59,6 +59,7 @@ private:
  QSet<QString>m_silentRequests;
  RoomContract m_contract;QTimer m_poll;QQueue<QJsonObject> m_queue;QHash<QString,Task>m_tasks;quint64 m_generation=0,m_sequence=0;bool m_ready=false,m_polling=false,m_commanding=false,m_micPending=false;int m_misses=0;
  void saveConfig();void syncUiPreferences();void adoptUiPreferences(const QJsonObject&preferences);
+ QString audioObserverScript()const;
  void acknowledgeNavigation(const QUrl&url);
  void error(const QString&message);void reset();void poll();void pump();void evaluate(const QString&kind,const QJsonObject&request,const QString&script);void reply(const QJsonObject&request,const QString&code);void queuedReply(const QJsonObject&value);
 };

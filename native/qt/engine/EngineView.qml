@@ -11,7 +11,7 @@ Item {
   offTheRecord: false
   persistentStoragePath: Client.profilePath + "/web"
   cachePath: Client.profilePath + "/cache"
-  persistentPermissionsPolicy: WebEngineProfile.AskEveryTime
+  persistentPermissionsPolicy: WebEngineProfile.PersistentPermissionsPolicy.AskEveryTime
   Component.onCompleted: httpUserAgent = httpUserAgent + Client.userAgentSuffix
   onDownloadRequested: function(download) { download.cancel() }
  }
@@ -45,7 +45,7 @@ Item {
    else if (info.status === WebEngineView.LoadFailedStatus) Client.pageFailed()
   }
   onPermissionRequested: function(permission) {
-   if (permission.permissionType !== WebEnginePermission.MediaAudioCapture || !Client.requestMicrophone(permission.origin)) permission.deny()
+   if (permission.permissionType !== WebEnginePermission.PermissionType.MediaAudioCapture || !Client.requestMicrophone(permission.origin)) permission.deny()
    else host.pendingMicrophone = permission
   }
   onNewWindowRequested: function(request) { Client.requestExternal(request.requestedUrl) }

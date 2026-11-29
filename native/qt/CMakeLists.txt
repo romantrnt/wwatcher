@@ -86,3 +86,6 @@ if(WWATCHER_UPDATE_CHECK)
   target_link_libraries(wwatcher-update-install-check PRIVATE Qt6::Core Qt6::Gui Qt6::Network OpenSSL::Crypto)
  endif()
 endif()
+
+set_source_files_properties(audio-observer.js PROPERTIES QT_RESOURCE_ALIAS audio-observer.js)
+qt_add_resources(wwatcher-qt audioobserver PREFIX /wwatcher FILES audio-observer.js)

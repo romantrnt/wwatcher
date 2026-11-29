@@ -87,6 +87,12 @@ ApplicationWindow {
     ListModel { id: queueStore }
     ListModel { id: memberStore }
     function tr(value) { return Copy.tr(value,lang) }
+    function voiceMessage() {
+        var status=voice.status||"",prefix="wwatcher:audio:";
+        if(status.indexOf(prefix)!==0)return status;
+        var messages={asking:"Разреши доступ к микрофону в окне приложения.",denied:"Микрофон запрещён. Нажми «Микрофон» и разреши доступ.","system-denied":"Микрофон заблокирован системой. Проверь настройки звука.",missing:"Микрофон не найден. Подключи его и повтори.",unavailable:"Микрофон недоступен. Закрой другие приложения с записью и повтори.",unsupported:"Эта сборка не поддерживает микрофон. Обнови приложение.",failed:"Не удалось открыть микрофон. Попробуй ещё раз."};
+        return tr(messages[status.slice(prefix.length)]||messages.failed);
+    }
     function time(value) { var n=Math.max(0,Math.floor(Number(value)||0));return Math.floor(n/60)+":"+(n%60<10?"0":"")+(n%60) }
     function send(type,args,callback) { feedback="";var id=Client.command(type,args||{});if(callback)callbacks[id]=callback;return id }
     function reconnect() { Client.connectServer(Client.serverUrl) }
@@ -98,7 +104,8 @@ ApplicationWindow {
     function copyInvite() { feedback=Client.share(room.invitePath)?"Ссылка скопирована":"Не удалось скопировать ссылку";feedbackTimer.restart() }
     function toggleMaximize() { if(visibility===Window.Maximized)showNormal();else showMaximized() }
     function toggleFullscreen() { if(full){if(wasMaximized)showMaximized();else showNormal()}else{wasMaximized=visibility===Window.Maximized;showFullScreen()} }
-    function overlayOpen() { return settingsOpen||exitDialog.visible||keyDialog.visible||externalDialog.visible||microphoneDialog.visible }
+    function stageCovered() { return settingsOpen||exitDialog.visible||keyDialog.visible||externalDialog.visible||microphoneDialog.visible }
+    function overlayOpen() { return stageCovered()||header.menuOpen }
     function shortcutsAllowed() { if(overlayOpen())return false;var item=activeFocusItem;while(item){if(typeof item.cursorPosition==="number"||typeof item.pressed==="boolean"||typeof item.currentIndex==="number")return false;item=item.parent}return true }
     function mix(id,gain,muted) { return desiredMixes[id] || {gain:gain,muted:muted,sequence:0,pending:false} }
     function changeMix(id,patch) {
@@ -241,7 +248,7 @@ ApplicationWindow {
                             color:root.s.source?"black":root.panel
                             radius:root.s.source?0:12
                             clip:true
-                            EngineView { id:engine;objectName:"mediaEngine";anchors.fill:parent;visible:root.inRoom&&!!root.s.source;covered:root.overlayOpen() }
+                            EngineView { id:engine;objectName:"mediaEngine";anchors.fill:parent;visible:root.inRoom&&!!root.s.source;covered:root.stageCovered() }
                             ColumnLayout {
                                 visible:!root.s.source||(!root.transport.ready&&!root.transport.loading)
                                 anchors.centerIn:parent
@@ -304,10 +311,24 @@ ApplicationWindow {
         }
         onAccepted:root.send("leave",{})
     }
-    Dialog {
-        id:keyDialog;title:root.tr("Горячие клавиши");modal:true;anchors.centerIn:parent
-        ColumnLayout{spacing:14;Label{text:"Space — "+root.tr("Пауза / воспроизведение")}Label{text:"F — "+root.tr("Во весь экран")}Label{text:"Ctrl+K — "+root.tr("Добавить видео")}Label{text:"Ctrl+Shift+M — "+root.tr("Микрофон")}}
-        standardButtons:Dialog.Close
+    AppDialog {
+        id:keyDialog;app:root;title:root.tr("Горячие клавиши")
+        ColumnLayout {
+            width:parent.width;spacing:12
+            Label { text:root.tr("В комнате");color:root.dim }
+            Repeater {
+                model:[{key:"Space",label:"Пауза / воспроизведение"},{key:"F",label:"Во весь экран"},{key:"Ctrl+K",label:"Добавить видео"},{key:"Ctrl+Shift+M",label:"Микрофон"},{key:"Esc",label:"Закрыть"}]
+                delegate:RowLayout {
+                    required property var modelData
+                    Layout.fillWidth:true;spacing:20
+                    Rectangle { Layout.preferredWidth:118;Layout.preferredHeight:32;radius:7;color:root.soft;border.color:root.rule
+                        Label { anchors.centerIn:parent;text:modelData.key;color:root.ink;font.pixelSize:12 }
+                    }
+                    Label { text:root.tr(modelData.label);color:root.ink;wrapMode:Text.Wrap;Layout.fillWidth:true }
+                }
+            }
+        }
+        footer:Item { implicitHeight:76;AppButton { anchors.right:parent.right;anchors.bottom:parent.bottom;anchors.margins:24;text:root.tr("Закрыть");onClicked:keyDialog.close() } }
     }
     Dialog {
         id:externalDialog
@@ -321,13 +342,17 @@ ApplicationWindow {
         onRejected:{answered=true;Client.answerExternal(false)}
         onClosed:if(!answered)Client.answerExternal(false)
     }
-    Dialog {
+    AppDialog {
+        app:root
         id:microphoneDialog
         property string origin:""
         property bool answered:false
         title:root.tr("Микрофон");modal:true;anchors.centerIn:parent;width:Math.min(480,root.width-64)
         Label{text:root.tr("Разрешить доступ к микрофону?")+"\n"+microphoneDialog.origin;textFormat:Text.PlainText;wrapMode:Text.Wrap;width:parent.width}
-        footer:DialogButtonBox{Button{text:root.tr("Отмена");DialogButtonBox.buttonRole:DialogButtonBox.RejectRole}Button{text:root.tr("Разрешить");DialogButtonBox.buttonRole:DialogButtonBox.AcceptRole}}
+        footer:Item { implicitHeight:76;RowLayout { anchors.right:parent.right;anchors.bottom:parent.bottom;anchors.margins:24;spacing:10
+            AppButton { text:root.tr("Отмена");onClicked:microphoneDialog.reject() }
+            AppButton { text:root.tr("Разрешить");primary:true;onClicked:microphoneDialog.accept() }
+        } }
         onOpened:answered=false
         onAccepted:{answered=true;Client.answerMicrophone(true)}
         onRejected:{answered=true;Client.answerMicrophone(false)}

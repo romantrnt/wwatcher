@@ -55,7 +55,13 @@ Rectangle {
             spacing:side.compactHeight?6:12
             Label { text: app.prefs.nickname || app.tr("Ты"); textFormat: Text.PlainText; color: app.dim; elide: Text.ElideRight; Layout.fillWidth: true; font.pixelSize: 12 }
             AppButton { compact:side.compactHeight;text: app.tr(app.voice.enabled ? "Микрофон вкл" : "Микрофон выкл"); symbol: app.voice.enabled ? "mic" : "mic_off"; enabled: app.connected; onClicked: app.send("voiceToggle", {}) }
-            Label { maximumLineCount:2;elide:Text.ElideRight;text: app.voice.status || ""; visible: text.length > 0; wrapMode: Text.Wrap; color: app.dim; Layout.fillWidth: true; font.pixelSize: 11 }
+            Label {
+                id:voiceStatus;maximumLineCount:2;elide:Text.ElideRight;text:app.voiceMessage();visible:text.length>0;wrapMode:Text.Wrap;color:app.dim;Layout.fillWidth:true;font.pixelSize:11
+                HoverHandler { id:voiceHover }
+                ToolTip.visible:voiceHover.hovered&&voiceStatus.truncated
+                ToolTip.text:voiceStatus.text
+                ToolTip.delay:500
+            }
         }
         ColumnLayout {
             Layout.fillWidth: true
