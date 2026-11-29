@@ -1,0 +1,81 @@
+{
+  "scope": "Working source Electron 45.5.0 on isolated authenticated Xvfb/X11; separate profile/backend; not final package acceptance",
+  "checks": [
+    "Main room UI is local file workspace without Node globals; engine reached native home snapshot",
+    "Native empty create reaches room; persistent queue/chat controls; draft survives snapshots; actual room chat roundtrip",
+    "Own-origin engine remains separate and stage-only; native main UI remains local across room navigation",
+    "Native source form and explicit Play drive existing engine; actual HTTPS MP4 decoded frames",
+    "Native Pause and pointer seek control the real media element while remaining paused; native presentation catches up"
+  ],
+  "errors": [],
+  "media": {
+    "ready": 4,
+    "frames": 6,
+    "position": 0.047736
+  },
+  "engineBackground": [
+    {
+      "ready": 0,
+      "paused": true,
+      "hasSource": false
+    }
+  ],
+  "layouts": [
+    {
+      "width": 1280,
+      "height": 820,
+      "rootOverflow": false,
+      "chatRight": 1280,
+      "composerBottom": 674
+    },
+    {
+      "width": 800,
+      "height": 600,
+      "rootOverflow": false,
+      "chatRight": 800,
+      "composerBottom": 454
+    }
+  ],
+  "compositeCapture": "Isolated authenticated Xvfb X11 screen capture of the actual app window",
+  "geometry": {
+    "window": {
+      "x": 80,
+      "y": 40,
+      "width": 800,
+      "height": 600
+    },
+    "content": [
+      800,
+      600
+    ],
+    "display": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    }
+  },
+  "status": "passed",
+  "sourceSHA": "af203dbdf0ddcda90ce0f8bda33f98824489cf93",
+  "packagedArtifact": false,
+  "physicalWindows": false,
+  "androidRoomUiVerified": false,
+  "pending": [
+    "Designer final UI SHA and Android RoomScreen integration",
+    "New AppImage/EXE/APK packaging and update acceptance",
+    "Cross-client playback/RTP and normal restart on new room UI",
+    "Physical Android/Windows and external network/VPN/TURN"
+  ],
+  "captures": [
+    {
+      "file": "native/acceptance/screenshots/desktop-room-working-1280.png",
+      "sha256": "b59c7c2cb5cac5d5c30b25c27d884f384097ae7984380c70b619eddf427e7dbb",
+      "method": "Actual isolated X11 app window composite capture, including WebContentsView; not an assembled image"
+    },
+    {
+      "file": "native/acceptance/screenshots/desktop-room-working-800.png",
+      "sha256": "ef80ab3eff50574e9ebfa518c00ff86fa583049e3ffe5c1aa38a716f562831df",
+      "method": "Actual isolated X11 app window composite capture, including WebContentsView; not an assembled image"
+    }
+  ]
+}
