@@ -141,3 +141,28 @@ adb shell am instrument -w -e mode install io.github.romantrnt.wwatcher.test/io.
 ```
 
 The runner invokes the installed production `Updates.download` using local transport fixtures and the real Android PackageManager. It rejects a hash-correct unsigned APK, rejects corrupted bytes, checks cleanup, and invokes the normal `MainActivity.installPending` after verification. The install mode deliberately remains active while Android displays its per-app sideload permission and installer confirmation; cancel/allow those system screens explicitly. Confirm the installed version afterward and check that existing preferences remain. Repeat the baseline sequence on a fresh test AVD rather than downgrading an existing installation. Emulator results do not establish physical-device compatibility, and Wine results do not establish native Windows behavior. See `native/UPDATE-ACCEPTANCE.md` for the observed run and pending integration boundaries.
+
+### Native language and packaged UI acceptance
+
+Native settings and the room support RU, EN and 中文. Desktop persists its UI choice in owner-readable `ui-language.json`; Android uses private application preferences. Opening native settings reads the language only from the configured room origin. An explicit native choice is retained until the remote renderer is ready, then delivered through the existing settings event. A room language is not overwritten at startup when no native change is pending. No `addJavascriptInterface`, Node access or remote privileged locale interface is exposed.
+
+Run the actual packaged entry point with disposable profiles:
+
+```sh
+WWATCHER_CANDIDATE_SHA=<exact-source-sha> node scripts/native-locale-smoke.mjs /absolute/path/wwatcher.AppImage /absolute/path/new-evidence
+WWATCHER_SMOKE_WINE=1 WINEPREFIX=/absolute/path/isolated-wine-prefix WWATCHER_CANDIDATE_SHA=<exact-source-sha> node scripts/native-locale-smoke.mjs /absolute/path/wwatcher.exe /absolute/path/new-wine-evidence
+```
+
+This checks actual native language controls, each language after a normal window close and new process, and the first setup-to-room language handoff. `WWATCHER_NATIVE_ROOM_CAPTURE=1` also captures the light empty room after fonts and ambient media are ready. Evidence includes the artifact SHA256. A SIGTERM immediately after a preference change is a crash test, not the ordinary close/restart acceptance path. Wine remains Wine, not physical Windows.
+
+The Linux package uses `desktopName: wwatcher.desktop` and `linux.syncDesktopName` so the desktop entry and running window identity agree. Approved launcher assets are packaged independently of the README composite and web favicon.
+
+For an Android-only local HTTPS fixture, see [disposable QA instructions](native/candidate/ANDROID-QA.md). Test-only WebView inspection is in `src/androidTest`; it is excluded from the release APK. Stop inspection and remove the adb forward when finished. Do not enable release WebView debugging or bypass TLS for acceptance.
+
+When preparing an actual release, update the desktop package version and `releases.cjs` build tag together with Android `versionName`, increasing `versionCode` and `Releases.java` build tag. Keep the existing application IDs and signer. Local `dist/native/final-candidate` version/code overrides are test fixtures and must not be published as a release by accident.
+
+When local Git archives exist under ignored `dist/`, run source tests explicitly to avoid recursively counting duplicate archived copies:
+
+```sh
+node --test tests/*.test.mjs native/desktop/*.test.cjs
+```
