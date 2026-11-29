@@ -11,6 +11,7 @@ class RoomHost {
   this.view=new WebContentsView({webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true}});
   this.view.setVisible(false);win.contentView.addChildView(this.view);
   const wc=this.view.webContents;
+  this.engineContents=wc;
   wc.setWindowOpenHandler(({url})=>{external(url);return{action:'deny'};});
   wc.on('will-navigate',(event,url)=>{if(!own(url)){event.preventDefault();external(url);}});
   wc.on('will-redirect',(event,url)=>{if(!own(url))event.preventDefault();});
@@ -41,7 +42,7 @@ class RoomHost {
   ipcMain.on('wwatcher:room-stage',this.stageHandler);
   win.on('closed',()=>this.dispose());
  }
- get webContents(){return this.view.webContents;}
+ get webContents(){return this.engineContents;}
  local(url){try{return fileURLToPath(url)===this.roomFile;}catch{return false;}}
  trusted(event){return !this.closed&&policy.trusted(event,this.win.webContents,this.roomFile);}
  handle(name,fn){
@@ -50,7 +51,7 @@ class RoomHost {
   this.handlers.set(channel,handler);ipcMain.handle(channel,handler);
  }
  publish(event){if(!this.closed&&!this.win.isDestroyed()&&this.local(this.win.webContents.getURL()))this.win.webContents.send('wwatcher:room-state',event);}
- reset(){this.revision++;clearTimeout(this.timer);this.timer=null;this.state=null;this.busy=false;this.stage=null;this.view.setVisible(false);}
+ reset(){this.revision++;clearTimeout(this.timer);this.timer=null;this.state=null;this.busy=false;this.stage=null;try{this.view.setVisible(false);}catch{/* Native owner may already have closed. */}}
  connect(url){
   this.reset();
   this.win.loadFile(this.roomFile,{query:{language:this.language()}}).catch(()=>this.failure());
