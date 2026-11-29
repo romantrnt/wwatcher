@@ -34,6 +34,29 @@ public final class UpdateAcceptance extends Instrumentation {
   Bundle result=new Bundle();
   try {
    Context context=getTargetContext();
+   if("ui-cdp".equals(options.getString("mode"))) {
+    require(android.os.Build.PRODUCT.contains("sdk"),"Disposable emulator required");
+    runOnMainSync(()->android.webkit.WebView.setWebContentsDebuggingEnabled(true));
+    MainActivity activity=(MainActivity)startActivitySync(new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    String[] url=new String[1];
+    long readyDeadline=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(30);
+    do {
+     runOnMainSync(()->{try {
+      var field=MainActivity.class.getDeclaredField("web");field.setAccessible(true);
+      url[0]=((android.webkit.WebView)field.get(activity)).getUrl();
+     }catch(Exception e){throw new RuntimeException(e);}});
+     if(url[0]!=null && url[0].startsWith("https://10.0.2.2:19840/"))break;
+     Thread.sleep(100);
+    }while(System.nanoTime()<readyDeadline);
+    require(url[0]!=null && url[0].startsWith("https://10.0.2.2:19840/"),"Open the trusted local QA origin through normal native settings first");
+    File stop=new File(context.getCacheDir(),"stop-ui-qa");stop.delete();
+    result.putString("checks","androidTest-only WebView inspection; release APK and TLS policy unchanged");
+    result.putString("origin","https://10.0.2.2:19840/");sendStatus(0,result);
+    long deadline=System.nanoTime()+java.util.concurrent.TimeUnit.MINUTES.toNanos(20);
+    while(!stop.exists() && System.nanoTime()<deadline)Thread.sleep(250);
+    runOnMainSync(()->android.webkit.WebView.setWebContentsDebuggingEnabled(false));
+    finish(Activity.RESULT_OK,result);return;
+   }
    if("client".equals(options.getString("mode"))) {
     MainActivity activity=(MainActivity)startActivitySync(new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     String[] ua=new String[4];long deadline=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(30);
