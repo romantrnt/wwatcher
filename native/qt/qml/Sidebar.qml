@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Wwatcher.Native 1.0
 
 Rectangle {
     id: side
@@ -67,6 +68,14 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 4
             AppButton { compact:side.compactHeight;visible: app.inRoom; text: app.tr("Выйти из комнаты"); symbol: "back"; Layout.fillWidth: true; onClicked: app.leaveDialog.open() }
+            ToolButton {
+                Layout.fillWidth:true;implicitHeight:28
+                text:String(Client.serverUrl).replace(/^(https?:\/\/[^/]+).*$/,'$1')
+                Accessible.name:app.tr("Адрес сервера")+": "+text
+                contentItem:Label{text:parent.text;color:app.dim;font.pixelSize:10;elide:Text.ElideMiddle;verticalAlignment:Text.AlignVCenter}
+                ToolTip.visible:hovered;ToolTip.text:text;ToolTip.delay:500
+                onClicked:app.settingsDialog.open()
+            }
             AppButton { compact:side.compactHeight;text: app.tr("Настройки");hint:app.tr("Настройки приложения"); symbol: "settings"; Layout.fillWidth: true; onClicked: app.settingsDialog.open() }
         }
     }

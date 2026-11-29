@@ -89,6 +89,7 @@ FocusScope {
                     AppField { text:screen.serverDraft;onTextEdited:screen.serverDraft=text;selectByMouse:true;maximumLength:4096;Layout.fillWidth:true;placeholderText:"https://…" }
                     RowLayout {
                         Layout.fillWidth:true;spacing:16
+                        AppButton { text:"wwatcher · 170.168.16.240";hint:"https://170.168.16.240/";onClicked:screen.serverDraft="https://170.168.16.240/" }
                         AppButton { text:app.tr("Подключиться");primary:true;enabled:screen.serverDraft.trim().length>0;onClicked:if(Client.connectServer(screen.serverDraft.trim()))screen.serverDraft=String(Client.serverUrl) }
                         Label { text:app.tr("Подключение…");color:app.dim;visible:!app.ready&&!Client.connectionError;Layout.fillWidth:true }
                     }
