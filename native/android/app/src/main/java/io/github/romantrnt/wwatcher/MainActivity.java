@@ -76,7 +76,11 @@ public class MainActivity extends Activity {
   });
   setContentView(roomScreen);
   NativeUi.systemBars(getWindow(),roomScreen.themedContext());
-  roomScreen.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;});
+  roomScreen.setOnApplyWindowInsetsListener((v,insets)->{
+   v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
+   boolean keyboard=android.os.Build.VERSION.SDK_INT>=30?insets.isVisible(WindowInsets.Type.ime()):insets.getSystemWindowInsetBottom()>Math.round(160*getResources().getDisplayMetrics().density);
+   roomScreen.setImeVisible(keyboard);return insets;
+  });
   web.setBackgroundColor(chrome.base);
   WebSettings s=web.getSettings(); s.setUserAgentString(s.getUserAgentString()+" wwatcher/android"); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); s.setMediaPlaybackRequiresUserGesture(true);
   CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
