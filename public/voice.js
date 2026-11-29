@@ -23,10 +23,8 @@ export function createVoice(send,status){
     const pc=new RTCPeerConnection(configuration());
     const audio=document.createElement('audio');
     audio.autoplay=true; audio.playsInline=true; audio.hidden=true; document.body.append(audio);
-    const tx=pc.addTransceiver('audio',{direction:'sendrecv'});
-    const p={pc,audio,tx,making:false,ignore:false,queue:[],polite:String(localId)>String(id)};
+    const p={pc,audio,tx:null,making:false,ignore:false,queue:[],polite:String(localId)>String(id)};
     peers.set(id,p);applyMix(id);
-    if(stream)void tx.sender.replaceTrack(stream.getAudioTracks()[0]).catch(()=>{});
     pc.ontrack=e=>{audio.srcObject=e.streams[0]||new MediaStream([e.track]);void audio.play().catch(()=>{
       status('нажми на экран, чтобы услышать собеседника',!!stream);
       document.addEventListener('click',()=>void audio.play().catch(()=>{}),{once:true});
@@ -38,6 +36,15 @@ export function createVoice(send,status){
     };
     return p;
   }
+  async function bindLocalAudio(p){
+    // An incoming offer creates its own negotiated transceiver. A pre-created
+    // unassociated sender must not keep the microphone on a different m-line.
+    const negotiated=p.pc.getTransceivers().find(t=>!t.stopped&&t.mid!==null&&t.receiver.track.kind==='audio');
+    const tx=negotiated||p.tx||p.pc.addTransceiver('audio',{direction:'sendrecv'});
+    if(p.tx&&p.tx!==tx&&p.tx.mid===null){await p.tx.sender.replaceTrack(null);p.tx.stop();}
+    p.tx=tx;tx.direction='sendrecv';
+    await tx.sender.replaceTrack(stream?.getAudioTracks()[0]||null);
+  }
   async function offer(id) {
     if(!online.has(id)||!stream||pending.has(id))return;
     pending.add(id);
@@ -45,7 +52,7 @@ export function createVoice(send,status){
       const p=ensure(id);
       if(p.pc.signalingState!=='stable'||p.pc.localDescription)return;
       p.making=true;
-      try{await p.pc.setLocalDescription(await p.pc.createOffer());send({type:'rtc',targetId:id,data:{description:p.pc.localDescription.toJSON()}});}
+      try{await bindLocalAudio(p);await p.pc.setLocalDescription(await p.pc.createOffer());send({type:'rtc',targetId:id,data:{description:p.pc.localDescription.toJSON()}});}
       finally{p.making=false;}
     } catch {status('не удалось подключить голос',!!stream);}
     finally {pending.delete(id);}
@@ -79,6 +86,7 @@ export function createVoice(send,status){
           if(p.ignore)return;
           if(collision&&pc.signalingState==='have-local-offer')await pc.setLocalDescription({type:'rollback'});
           await pc.setRemoteDescription(d);
+          if(d.type==='offer')await bindLocalAudio(p);
           for(const c of p.queue.splice(0))await pc.addIceCandidate(c).catch(()=>{});
           if(d.type==='offer'){
             await pc.setLocalDescription(await pc.createAnswer());
@@ -94,7 +102,7 @@ export function createVoice(send,status){
       if(asking)return;
       if(stream){
         stream.getTracks().forEach(t=>t.stop());stream=null;
-        for(const p of peers.values())void p.tx.sender.replaceTrack(null).catch(()=>{});
+        for(const p of peers.values())void p.tx?.sender.replaceTrack(null).catch(()=>{});
         emit();return;
       }
       if(!navigator.mediaDevices?.getUserMedia||typeof RTCPeerConnection==='undefined'){
@@ -103,7 +111,7 @@ export function createVoice(send,status){
       asking=true;
       try{
         stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
-        for(const p of peers.values())void p.tx.sender.replaceTrack(stream.getAudioTracks()[0]).catch(()=>{});
+        for(const p of peers.values())void p.tx?.sender.replaceTrack(stream.getAudioTracks()[0]).catch(()=>{});
         for(const id of online)if(id!==localId)void offer(id);
         emit();
       }catch{status('микрофон недоступен. проверь разрешение в браузере',false);}
