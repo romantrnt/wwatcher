@@ -12,7 +12,8 @@ ScrollView {
         spacing: 20
         Item { Layout.preferredHeight: 10 }
         Label { text: app.tr(app.page === "create" ? "Новая комната" : app.page === "join" ? "Войти по приглашению" : "Комнаты"); font.pixelSize: 26; font.weight: Font.DemiBold; Layout.fillWidth: true }
-        Label { visible: app.connectionError.length > 0; text: app.connectionError; wrapMode: Text.Wrap; color: app.errorInk; Layout.fillWidth: true }
+        Label { visible: app.connectionError.length > 0; text: app.tr(app.connectionError); wrapMode: Text.Wrap; color: app.errorInk; Layout.fillWidth: true }
+        AppButton { visible:app.connectionError.length>0;text:app.tr("Повторить");onClicked:app.reconnect() }
         RowLayout {
             visible: app.page === "rooms"
             AppButton { text: app.tr("Новая комната"); symbol: "plus"; primary: true; onClicked: app.navigate("create") }
@@ -54,8 +55,8 @@ ScrollView {
             Layout.fillWidth: true
             spacing: 12
             Label { text: app.tr("Публичные комнаты"); font.weight: Font.DemiBold; Layout.topMargin: 20 }
-            BusyIndicator { running: !app.ready; visible: running; Layout.alignment: Qt.AlignHCenter }
-            Label { visible: app.ready && app.publicRooms.length === 0; text: app.tr(app.discovery.status === "unavailable" ? "Список временно недоступен" : "Публичных комнат пока нет"); color: app.dim; Layout.topMargin: 20 }
+            BusyIndicator { running: !app.ready&&!app.connectionError; visible: running; Layout.alignment: Qt.AlignHCenter }
+            Label { visible: (app.ready||!!app.connectionError) && app.publicRooms.length === 0; text: app.tr(app.discovery.status === "unavailable"||!!app.connectionError ? "Список временно недоступен" : "Публичных комнат пока нет"); color: app.dim; Layout.topMargin: 20 }
             Repeater {
                 model: app.publicRooms
                 delegate: ItemDelegate {

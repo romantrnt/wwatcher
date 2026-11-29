@@ -53,6 +53,7 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 8
             ScrollView {
+                background:null
                 Layout.fillWidth: true
                 Layout.preferredHeight: Math.max(54,Math.min(104,composer.implicitHeight))
                 TextArea {
@@ -62,6 +63,8 @@ Rectangle {
                     textFormat: TextEdit.PlainText
                     placeholderText: app.tr("Сообщение")
                     selectByMouse: true
+                    padding:10
+                    background:Rectangle { radius:8;color:app.palette.base;border.color:composer.activeFocus?app.ink:app.rule;border.width:composer.activeFocus?2:1 }
                     enabled: app.connected
                     onTextChanged: if(text.length>500)text=text.slice(0,500)
                     Keys.onReturnPressed: function(event) { if(event.modifiers & Qt.ShiftModifier){event.accepted=false;return} chat.submit();event.accepted=true }

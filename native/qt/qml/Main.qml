@@ -89,6 +89,7 @@ ApplicationWindow {
     function tr(value) { return Copy.tr(value,lang) }
     function time(value) { var n=Math.max(0,Math.floor(Number(value)||0));return Math.floor(n/60)+":"+(n%60<10?"0":"")+(n%60) }
     function send(type,args,callback) { feedback="";var id=Client.command(type,args||{});if(callback)callbacks[id]=callback;return id }
+    function reconnect() { Client.connectServer(Client.serverUrl) }
     function navigate(value) {
         if(inRoom){page=value;if(width<1100)chatOpen=false}
         else {page=value;if(ready&&s.route!=="home")send("leave",{})}
@@ -97,7 +98,8 @@ ApplicationWindow {
     function copyInvite() { feedback=Client.share(room.invitePath)?"Ссылка скопирована":"Не удалось скопировать ссылку";feedbackTimer.restart() }
     function toggleMaximize() { if(visibility===Window.Maximized)showNormal();else showMaximized() }
     function toggleFullscreen() { if(full){if(wasMaximized)showMaximized();else showNormal()}else{wasMaximized=visibility===Window.Maximized;showFullScreen()} }
-    function shortcutsAllowed() { if(settingsOpen)return false;var item=activeFocusItem;while(item){if(typeof item.cursorPosition==="number"||typeof item.pressed==="boolean"||typeof item.currentIndex==="number")return false;item=item.parent}return true }
+    function overlayOpen() { return settingsOpen||exitDialog.visible||keyDialog.visible||externalDialog.visible||microphoneDialog.visible }
+    function shortcutsAllowed() { if(overlayOpen())return false;var item=activeFocusItem;while(item){if(typeof item.cursorPosition==="number"||typeof item.pressed==="boolean"||typeof item.currentIndex==="number")return false;item=item.parent}return true }
     function mix(id,gain,muted) { return desiredMixes[id] || {gain:gain,muted:muted,sequence:0,pending:false} }
     function changeMix(id,patch) {
         var actual=null;for(var i=0;i<members.length;i++)if(members[i].id===id)actual=members[i]
@@ -282,7 +284,11 @@ ApplicationWindow {
     }
     AppSettings { id:connectionDialog;app:root }
     Dialog {
-        id:exitDialog;title:root.tr("Выйти из комнаты?");modal:true;anchors.centerIn:parent
+        id:exitDialog;title:root.tr("Выйти из комнаты?");modal:true;focus:true;anchors.centerIn:parent
+        property var returnFocus:null
+        onAboutToShow:returnFocus=root.activeFocusItem
+        onOpened:leaveCancel.forceActiveFocus()
+        onClosed:Qt.callLater(function(){if(returnFocus&&returnFocus.visible&&returnFocus.enabled)returnFocus.forceActiveFocus()})
         width:Math.min(420,root.width-48);padding:24
         closePolicy:Popup.CloseOnEscape|Popup.CloseOnPressOutside
         background:Rectangle { radius:16;color:root.barColor;border.color:root.rule }
@@ -292,7 +298,7 @@ ApplicationWindow {
         footer:Item {
             implicitHeight:76
             RowLayout { anchors.right:parent.right;anchors.bottom:parent.bottom;anchors.margins:24;spacing:10
-                AppButton { text:root.tr("Отмена");onClicked:exitDialog.reject() }
+                AppButton { id:leaveCancel;text:root.tr("Отмена");onClicked:exitDialog.reject() }
                 AppButton { text:root.tr("Выйти");primary:true;onClicked:exitDialog.accept() }
             }
         }
@@ -327,11 +333,11 @@ ApplicationWindow {
         onRejected:{answered=true;Client.answerMicrophone(false)}
         onClosed:if(!answered)Client.answerMicrophone(false)
     }
-    Shortcut{sequence:"Ctrl+K";enabled:root.inRoom&&!root.settingsOpen;onActivated:root.openSource("source")}
-    Shortcut{sequence:"Ctrl+Shift+M";enabled:root.inRoom&&!root.settingsOpen;onActivated:root.send("voiceToggle",{})}
+    Shortcut{sequence:"Ctrl+K";enabled:root.inRoom&&root.room.canControl&&!root.overlayOpen();onActivated:root.openSource("source")}
+    Shortcut{sequence:"Ctrl+Shift+M";enabled:root.inRoom&&!root.overlayOpen();onActivated:root.send("voiceToggle",{})}
     Shortcut{sequence:"Space";enabled:root.inRoom&&root.shortcutsAllowed();onActivated:root.send(root.transport.blocked?"unlock":"playPause",{})}
     Shortcut{sequence:"F";enabled:root.inRoom&&root.shortcutsAllowed();onActivated:root.toggleFullscreen()}
-    Shortcut{sequence:"Escape";enabled:root.full;onActivated:root.toggleFullscreen()}
+    Shortcut{sequence:"Escape";enabled:root.full&&!root.overlayOpen();onActivated:root.toggleFullscreen()}
     Item {
       parent:Overlay.overlay;anchors.fill:parent;z:100
       Repeater {

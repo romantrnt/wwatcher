@@ -31,9 +31,9 @@ Item {
   settings.playbackRequiresUserGesture: false
   settings.focusOnNavigationEnabled: false
   onNavigationRequested: function(request) {
-   if (request.isMainFrame && !Client.ownOrigin(request.url)) {
-    request.reject()
-    Client.requestExternal(request.url)
+   if (request.isMainFrame) {
+    if (!Client.ownOrigin(request.url)) { request.reject();Client.requestExternal(request.url) }
+    else Client.pageNavigationRequested(request.url)
    }
   }
   onCertificateError: function(error) { error.rejectCertificate(); Client.pageFailed() }

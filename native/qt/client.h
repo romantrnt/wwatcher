@@ -34,6 +34,7 @@ public:
  Q_INVOKABLE bool connectServer(const QUrl&url);
  Q_INVOKABLE bool ownOrigin(const QUrl&url)const;
  Q_INVOKABLE bool share(const QString&invitePath);
+ Q_INVOKABLE void pageNavigationRequested(const QUrl&url){acknowledgeNavigation(url);}
  Q_INVOKABLE void pageStarted(const QUrl&url);
  Q_INVOKABLE void pageReady(const QUrl&url);
  Q_INVOKABLE void pageLocationChanged(const QUrl&url);
