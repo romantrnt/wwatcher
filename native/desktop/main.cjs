@@ -6,11 +6,28 @@ const {validUrl,sameOrigin} = require('./policy.cjs');
 const {BUILD_TAG,ORIGIN,checkRelease} = require('./releases.cjs');
 const {checkSigned,downloadVerified,verifyFile,replaceAppImage} = require('./update.cjs');
 const {DELAY_MS,shouldDiscover,availableHint}=require('./discovery.cjs');
+const {languageCode}=require('./locale.cjs');
 const OFFICIAL = 'https://170.168.16.240/';
 const setupFile = path.join(__dirname, 'setup.html');
 const prefs = {nodeIntegration:false, contextIsolation:true, sandbox:true, webSecurity:true};
 let win, panel, baseUrl, chosenUrl, failed = false, navigation = 0;
 let pendingRelease, releaseResult, discovery, checking, installing = false;
+let uiLanguage='ru';
+function localePath(){return path.join(app.getPath('userData'),'ui-language.json');}
+function saveLanguage(value){
+  const code=languageCode(value);if(!code)return false;uiLanguage=code;
+  try{fs.mkdirSync(app.getPath('userData'),{recursive:true});fs.writeFileSync(localePath(),JSON.stringify({language:code}),{mode:0o600});}catch{}
+  return true;
+}
+async function captureRemoteLanguage(){
+  if(!win||win.isDestroyed())return;
+  const url=win.webContents.getURL(),revision=navigation;
+  if(!own(url)||exactSetup(url))return;
+  try{
+    const value=await Promise.race([win.webContents.executeJavaScript('document.documentElement.lang'),new Promise(resolve=>setTimeout(resolve,600))]);
+    if(!win.isDestroyed()&&revision===navigation&&url===win.webContents.getURL()&&own(url))saveLanguage(value);
+  }catch{}
+}
 const fsp = fs.promises;
 function configPath() { return path.join(app.getPath('userData'),'server.json'); }
 function loadConfig() { try { return validUrl(JSON.parse(fs.readFileSync(configPath(),'utf8')).url); } catch { return null; } }
@@ -23,9 +40,10 @@ async function external(url) {
 }
 function setup(target, custom = false) {
   if (!target || target.isDestroyed()) return;
-  target.loadFile(setupFile, {query:{version:BUILD_TAG,address:chosenUrl||'',custom:custom?'1':'0',failed:failed?'1':'',result:updateStatus().result,download:pendingRelease?'1':'0',badge:updateStatus().available?'1':'0'}}).catch(() => {});
+  target.loadFile(setupFile, {query:{language:uiLanguage,version:BUILD_TAG,address:chosenUrl||'',custom:custom?'1':'0',failed:failed?'1':'',result:updateStatus().result,download:pendingRelease?'1':'0',badge:updateStatus().available?'1':'0'}}).catch(() => {});
 }
-function openSettings() {
+async function openSettings() {
+  await captureRemoteLanguage();
   if (failed) { setup(win); return; }
   if (panel && !panel.isDestroyed()) { panel.focus(); return; }
   panel = new BrowserWindow({parent:win,modal:true,width:580,height:580,minWidth:350,minHeight:440,autoHideMenuBar:true,backgroundColor:'#141414',icon:path.join(__dirname,'icons/icon.png'),webPreferences:prefs});
@@ -142,6 +160,16 @@ async function installUpdate(target,candidate) {
 async function command(target, url) {
   const u = new URL(url);
   switch (u.hostname) {
+    case 'language': {
+      if(!exactSetup(target.webContents.getURL()))return;
+      const language=languageCode(u.searchParams.get('value'));
+      if(!language||!saveLanguage(language))return;
+      if(win&&!win.isDestroyed()&&own(win.webContents.getURL())&&!exactSetup(win.webContents.getURL())){
+        const detail=JSON.stringify({language});
+        await win.webContents.executeJavaScript("dispatchEvent(new CustomEvent('wwatcher:settings-change',{detail:"+detail+"}))").catch(()=>{});
+      }
+      break;
+    }
     case 'official': connect(OFFICIAL,true); break;
     case 'connect': { const chosen = validUrl(u.searchParams.get('url')); if (chosen) connect(chosen,true); break; }
     case 'releases': await shell.openExternal(ORIGIN).catch(() => {}); break;
@@ -195,6 +223,7 @@ app.whenReady().then(() => {
   win.webContents.on('did-navigate',(_event,url,code) => {
     if (own(url) && code >= 500) { failed = true; baseUrl = null; setup(win); }
   });
+  try{uiLanguage=languageCode(JSON.parse(fs.readFileSync(localePath(),'utf8')).language)||'ru';}catch{}
   discovery=loadDiscovery();
   connect(validUrl(process.env.WWATCHER_URL||'')||loadConfig()||OFFICIAL);
   if(app.isPackaged) setTimeout(()=>findUpdates(true),DELAY_MS).unref();
