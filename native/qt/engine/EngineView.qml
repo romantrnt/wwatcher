@@ -27,7 +27,8 @@ Item {
   settings.javascriptCanAccessClipboard: false
   settings.allowRunningInsecureContent: false
   settings.fullScreenSupportEnabled: true
-  settings.playbackRequiresUserGesture: true
+  // Playback is controlled by native Qt actions, not DOM click events.
+  settings.playbackRequiresUserGesture: false
   settings.focusOnNavigationEnabled: false
   onNavigationRequested: function(request) {
    if (request.isMainFrame && !Client.ownOrigin(request.url)) {
@@ -38,7 +39,7 @@ Item {
   onCertificateError: function(error) { error.rejectCertificate(); Client.pageFailed() }
   onUrlChanged: Client.pageLocationChanged(view.url)
   onLoadingChanged: function(info) {
-   if (info.status === WebEngineView.LoadStartedStatus) { settings.playbackRequiresUserGesture = true; Client.pageStarted(view.url) }
+   if (info.status === WebEngineView.LoadStartedStatus) { Client.pageStarted(view.url) }
    else if (info.status === WebEngineView.LoadSucceededStatus) Client.pageReady(view.url)
    else if (info.status === WebEngineView.LoadFailedStatus) Client.pageFailed()
   }
