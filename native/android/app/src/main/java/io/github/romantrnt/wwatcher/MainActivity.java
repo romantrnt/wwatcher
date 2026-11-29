@@ -57,6 +57,7 @@ public class MainActivity extends Activity {
   web=new WebView(this);
   chrome=new StudioChrome(this,web,()->showSettings(null));
   setContentView(chrome);
+  NativeUi.systemBars(getWindow(),this);
   chrome.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;});
   web.setBackgroundColor(chrome.base);
   WebSettings s=web.getSettings(); s.setUserAgentString(s.getUserAgentString()+" wwatcher/android"); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); s.setMediaPlaybackRequiresUserGesture(true);
@@ -145,7 +146,7 @@ public class MainActivity extends Activity {
   settings.getBehavior().setSkipCollapsed(true);
   settings.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
   settings.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
-  settings.show();renderUpdateStatus();
+  settings.show();NativeUi.systemBars(settings.getWindow(),this);renderUpdateStatus();
  }
  private void renderUpdateStatus(){
   if(settings==null || !settings.isShowing() || updateNotice==null || updating) return;

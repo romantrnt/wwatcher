@@ -9,6 +9,8 @@ import android.os.Build;
 import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowInsetsController;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -17,6 +19,20 @@ import com.google.android.material.button.MaterialButton;
 
 /** App-owned presentation only; connection, media and update actions remain in MainActivity. */
 final class NativeUi {
+ /** Keep system glyphs readable against the app-owned inset surface, including Android 35 edge-to-edge. */
+ static void systemBars(Window window,Context c){
+  if(window==null)return;
+  boolean light=c.getResources().getBoolean(R.bool.ww_light_system_bars);
+  int mask=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+  View decor=window.getDecorView();
+  decor.setSystemUiVisibility((decor.getSystemUiVisibility()&~mask)|(light?mask:0));
+  if(Build.VERSION.SDK_INT>=30){
+   WindowInsetsController controller=window.getInsetsController();
+   int appearance=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+   if(controller!=null)controller.setSystemBarsAppearance(light?appearance:0,appearance);
+  }
+  if(Build.VERSION.SDK_INT<35){window.setStatusBarColor(color(c,R.color.ww_surface));window.setNavigationBarColor(color(c,R.color.ww_surface));}
+ }
  static Context themed(Context c){return new ContextThemeWrapper(c,R.style.Theme_Wwatcher_Native);}
  static int dp(Context c,float value){return Math.round(value*c.getResources().getDisplayMetrics().density);}
  static int color(Context c,int resource){return c.getResources().getColor(resource,c.getTheme());}
