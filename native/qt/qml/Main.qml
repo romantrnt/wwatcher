@@ -230,7 +230,7 @@ ApplicationWindow {
                             color:root.s.source?"black":root.panel
                             radius:root.s.source?0:12
                             clip:true
-                            EngineView { id:engine;objectName:"mediaEngine";anchors.fill:parent;visible:root.inRoom&&!!root.s.source }
+                            EngineView { id:engine;objectName:"mediaEngine";anchors.fill:parent;visible:root.inRoom&&!!root.s.source&&!root.settingsOpen&&!exitDialog.visible&&!keyDialog.visible&&!externalDialog.visible&&!microphoneDialog.visible }
                             ColumnLayout {
                                 visible:!root.s.source||(!root.transport.ready&&!root.transport.loading)
                                 anchors.centerIn:parent

@@ -12,17 +12,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         id: qt-cache
         with:
           path: ${{ runner.temp }}/Qt
-          key: wwatcher-qt-6.8.3-msvc2022-runtime-v1
+          key: wwatcher-qt-6.8.3-msvc2022-webview2-v2
       - name: Install one coherent Qt SDK
         if: steps.qt-cache.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
           python -m pip install aqtinstall==3.3.0
-          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 --outputdir "$env:RUNNER_TEMP/Qt" -m qtwebengine qtwebchannel qtpositioning qtmultimedia qtshadertools qtimageformats
+          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 --outputdir "$env:RUNNER_TEMP/Qt" -m qtmultimedia qtshadertools qtimageformats
+      - uses: actions/cache/save@v4
+        if: steps.qt-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/Qt
+          key: wwatcher-qt-6.8.3-msvc2022-webview2-v2
+      - name: Ensure official Microsoft WebView2 runtime
+        shell: pwsh
+        run: |
+          $installer = "$env:RUNNER_TEMP/MicrosoftEdgeWebview2Setup.exe"
+          Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $installer
+          $signature = Get-AuthenticodeSignature $installer
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'Microsoft Corporation') { throw 'Untrusted WebView2 bootstrapper' }
+          $process = Start-Process $installer -ArgumentList '/silent','/install' -Wait -PassThru
+          if ($process.ExitCode -notin @(0,-2147219198)) { Write-Output "WebView2 bootstrapper exit $($process.ExitCode); runtime creation will verify availability" }
       - name: Compile native QML application and deploy runtime
         shell: pwsh
         run: ./scripts/native-qt-windows.ps1 -QtPrefix "$env:RUNNER_TEMP/Qt/6.8.3/msvc2022_64"
@@ -34,6 +48,7 @@ jobs:
         shell: pwsh
         run: ./scripts/native-qt-windows-check.ps1 -Application "$PWD/dist/native/qt-windows/wwatcher.exe"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: wwatcher-native-qt-windows-candidate
           path: dist/native/qt-windows/
