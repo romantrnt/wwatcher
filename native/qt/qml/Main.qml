@@ -28,8 +28,8 @@ ApplicationWindow {
     readonly property var members: s.members || []
     readonly property var messages: s.messages || []
     readonly property var publicRooms: discovery.rooms || []
-    readonly property string lang: prefs.language || "ru"
-    readonly property bool light: prefs.theme === "light"
+    readonly property string lang: Client.uiLanguage
+    readonly property bool light: Client.uiTheme === "light"
     readonly property bool full: visibility === Window.FullScreen
     readonly property bool displayLight: light && !full
     readonly property color ink: displayLight ? "#202023" : "#efeff1"
@@ -43,6 +43,7 @@ ApplicationWindow {
     readonly property color errorInk: displayLight ? "#a52d2d" : "#ffb3ab"
     readonly property string connectionError: Client.connectionError || ""
     property string page: "rooms"
+    property bool settingsOpen: false
     property bool chatOpen: false
     property bool sourceOpen: false
     property string sourceMode: "source"
@@ -95,7 +96,7 @@ ApplicationWindow {
     function copyInvite() { feedback=Client.share(room.invitePath)?tr("Ссылка скопирована"):tr("Не удалось скопировать ссылку");feedbackTimer.restart() }
     function toggleMaximize() { if(visibility===Window.Maximized)showNormal();else showMaximized() }
     function toggleFullscreen() { if(full){if(wasMaximized)showMaximized();else showNormal()}else{wasMaximized=visibility===Window.Maximized;showFullScreen()} }
-    function shortcutsAllowed() { var item=activeFocusItem;while(item){if(typeof item.cursorPosition==="number"||typeof item.pressed==="boolean"||typeof item.currentIndex==="number")return false;item=item.parent}return true }
+    function shortcutsAllowed() { if(settingsOpen)return false;var item=activeFocusItem;while(item){if(typeof item.cursorPosition==="number"||typeof item.pressed==="boolean"||typeof item.currentIndex==="number")return false;item=item.parent}return true }
     function mix(id,gain,muted) { return desiredMixes[id] || {gain:gain,muted:muted,sequence:0,pending:false} }
     function changeMix(id,patch) {
         var actual=null;for(var i=0;i<members.length;i++)if(members[i].id===id)actual=members[i]
@@ -125,8 +126,8 @@ ApplicationWindow {
             people.push({personId:p.id,displayName:p.name||"",isSelf:!!p.self,isHost:!!p.host,gain:p.gain,muted:!!p.muted})
         }syncModel(memberStore,people,"personId")
     }
-    onSnapshotChanged: updateModels()
-    Component.onCompleted: updateModels()
+    onSnapshotChanged: Qt.callLater(updateModels)
+    Component.onCompleted: Qt.callLater(updateModels)
     Timer { id: feedbackTimer; interval:3000;onTriggered:root.feedback="" }
     Connections {
         target: Client
@@ -141,8 +142,8 @@ ApplicationWindow {
         objectName:"ambientLayer"
         anchors.fill:parent
         Rectangle { anchors.fill:parent;color:root.barColor }
-        Image { anchors.fill:parent;visible:fish.playbackState===MediaPlayer.StoppedState;source:"qrc:/wwatcher/assets/"+(root.light?"light":"dark")+".webp";fillMode:Image.PreserveAspectCrop;opacity:root.displayLight?0.5:0.7 }
-        VideoOutput { id:fishOutput;objectName:"ambientVideoOutput";anchors.fill:parent;fillMode:VideoOutput.PreserveAspectCrop;opacity:root.displayLight?0.5:0.7 }
+        Image { anchors.fill:parent;source:"qrc:/wwatcher/assets/"+(root.light?"light":"dark")+".webp";fillMode:Image.PreserveAspectCrop;opacity:1 }
+        VideoOutput { id:fishOutput;objectName:"ambientVideoOutput";anchors.fill:parent;fillMode:VideoOutput.PreserveAspectCrop;opacity:1 }
         MediaPlayer {
             id:fish
             objectName:"ambientPlayer"
@@ -152,12 +153,16 @@ ApplicationWindow {
             loops:MediaPlayer.Infinite
             autoPlay:root.backgroundMotion&&root.visible&&root.visibility!==Window.Minimized&&!root.full
         }
+        Rectangle { anchors.fill:parent;color:root.displayLight?"#bfffffff":"#a6000000" }
         Connections { target:root;function onVisibilityChanged(){if(root.backgroundMotion&&root.visible&&root.visibility!==Window.Minimized&&!root.full)fish.play();else fish.pause()}function onBackgroundMotionChanged(){if(root.backgroundMotion)fish.play();else fish.pause()} }
     }
     header: TitleBar { app:root;visible:!root.full;height:visible?48:0 }
-    footer: Transport { app:root;visible:root.inRoom;height:visible?102:0 }
+    footer: Transport { app:root;enabled:!root.settingsOpen;opacity:root.settingsOpen?0:1;Behavior on opacity { NumberAnimation { duration:160 } }visible:root.inRoom;height:visible?102:0 }
     RowLayout {
         anchors.fill:parent
+        enabled:!root.settingsOpen
+        opacity:root.settingsOpen?0:1
+        Behavior on opacity { NumberAnimation { duration:160 } }
         spacing:0
         Sidebar { app:root;visible:!root.full;Layout.preferredWidth:implicitWidth;Layout.fillHeight:true }
         ColumnLayout {
@@ -266,32 +271,7 @@ ApplicationWindow {
             }
         }
     }
-    Dialog {
-        id:connectionDialog
-        title:root.tr("Настройки приложения")
-        modal:true
-        anchors.centerIn:parent
-        width:Math.min(500,root.width-64)
-        ColumnLayout {
-            width:parent.width;spacing:14
-            Label{text:"wwatcher · "+Client.nativeVersion;color:root.dim;font.pixelSize:12}
-            Label{text:root.tr("Адрес сервера");font.pixelSize:12}
-            AppField{id:serverField;text:String(Client.serverUrl);selectByMouse:true;maximumLength:4096;Layout.fillWidth:true;placeholderText:"https://…"}
-            Label{text:Client.connectionError;visible:text.length>0;textFormat:Text.PlainText;wrapMode:Text.Wrap;color:root.errorInk;Layout.fillWidth:true}
-            RowLayout {
-                Layout.fillWidth:true
-                Label{text:root.tr("Язык");Layout.fillWidth:true}
-                AppComboBox { model:[{code:"ru",label:"Русский"},{code:"en",label:"English"},{code:"zh",label:"中文"}];textRole:"label";valueRole:"code";currentIndex:root.lang==="en"?1:root.lang==="zh"?2:0;displayText:root.lang==="zh"?"中文":root.lang.toUpperCase();enabled:root.ready;onActivated:root.send("preferences",{values:{language:currentValue}}) }
-            }
-            RowLayout {
-                Layout.fillWidth:true
-                Label{text:root.tr("Тема");Layout.fillWidth:true}
-                AppComboBox {model:[root.tr("Тёмная тема"),root.tr("Светлая тема")];currentIndex:root.light?1:0;enabled:root.ready;onActivated:root.send("preferences",{values:{theme:currentIndex===1?"light":"dark"}})}
-            }
-            CheckBox{text:root.tr("Движущийся фон");checked:root.backgroundMotion;onToggled:root.backgroundMotion=checked}
-            AppButton{text:root.tr("Подключиться");primary:true;onClicked:if(Client.connectServer(serverField.text))connectionDialog.close()}
-        }
-    }
+    AppSettings { id:connectionDialog;app:root }
     Dialog {
         id:exitDialog;title:root.tr("Выйти из комнаты?");modal:true;anchors.centerIn:parent
         Label{text:root.tr("Можно вернуться по приглашению.")}
@@ -327,8 +307,8 @@ ApplicationWindow {
         onRejected:{answered=true;Client.answerMicrophone(false)}
         onClosed:if(!answered)Client.answerMicrophone(false)
     }
-    Shortcut{sequence:"Ctrl+K";enabled:root.inRoom;onActivated:root.openSource("source")}
-    Shortcut{sequence:"Ctrl+Shift+M";enabled:root.inRoom;onActivated:root.send("voiceToggle",{})}
+    Shortcut{sequence:"Ctrl+K";enabled:root.inRoom&&!root.settingsOpen;onActivated:root.openSource("source")}
+    Shortcut{sequence:"Ctrl+Shift+M";enabled:root.inRoom&&!root.settingsOpen;onActivated:root.send("voiceToggle",{})}
     Shortcut{sequence:"Space";enabled:root.inRoom&&root.shortcutsAllowed();onActivated:root.send(root.transport.blocked?"unlock":"playPause",{})}
     Shortcut{sequence:"F";enabled:root.inRoom&&root.shortcutsAllowed();onActivated:root.toggleFullscreen()}
     Shortcut{sequence:"Escape";enabled:root.full;onActivated:root.toggleFullscreen()}

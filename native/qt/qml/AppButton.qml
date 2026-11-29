@@ -17,7 +17,7 @@ Button {
     icon.width: 16
     icon.height: 16
     icon.color: primary ? palette.highlightedText : palette.buttonText
-    palette.buttonText: primary ? palette.highlightedText : palette.text
+    palette.buttonText: ApplicationWindow.window ? (primary ? ApplicationWindow.window.palette.highlightedText : ApplicationWindow.window.palette.text) : (primary ? "#171719" : "#efeff1")
     Accessible.name: text || hint
     ToolTip.visible: hovered && hint.length > 0
     ToolTip.delay: 600

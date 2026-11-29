@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Wwatcher.Native 1.0
 
 ScrollView {
     id: settings
@@ -38,12 +39,12 @@ ScrollView {
                 textRole:"label";valueRole:"code"
                 currentIndex:app.lang==="en"?1:app.lang==="zh"?2:0
                 displayText:app.lang==="zh"?"中文":app.lang.toUpperCase()
-                onActivated:app.send("preferences",{values:{language:currentValue}})
+                onActivated:Client.setUiLanguage(currentValue)
             }
         }
         RowLayout {
             Label { text:app.tr("Тема");Layout.fillWidth:true }
-            AppComboBox { model:[app.tr("Тёмная тема"),app.tr("Светлая тема")];currentIndex:app.light?1:0;onActivated:app.send("preferences",{values:{theme:currentIndex===1?"light":"dark"}}) }
+            AppComboBox { model:[app.tr("Системная"),app.tr("Светлая тема"),app.tr("Тёмная тема")];currentIndex:Client.uiThemeMode==="light"?1:Client.uiThemeMode==="dark"?2:0;onActivated:Client.setUiThemeMode(["system","light","dark"][currentIndex]) }
         }
         Rectangle { Layout.fillWidth:true;Layout.preferredHeight:1;color:app.rule;Layout.topMargin:10;visible:app.room.isHost }
         Label { visible:app.room.isHost;text:app.tr("Доступ к комнате");font.weight:Font.DemiBold;Layout.topMargin:8 }

@@ -29,7 +29,7 @@ Rectangle {
                 MenuItem { text: app.tr("Горячие клавиши"); onTriggered: app.shortcutsDialog.open() }
             }
         }
-        Label { text: app.inRoom ? app.room.title || app.tr("Комната") : app.tr("Комнаты"); textFormat: Text.PlainText; color: app.dim; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; Layout.fillWidth: true; Layout.leftMargin: 40; Layout.rightMargin: 40; font.pixelSize: 12 }
+        Label { text: app.settingsOpen ? app.tr("Настройки приложения") : app.inRoom ? app.room.title || app.tr("Комната") : app.tr("Комнаты"); textFormat: Text.PlainText; color: app.dim; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; Layout.fillWidth: true; Layout.leftMargin: 40; Layout.rightMargin: 40; font.pixelSize: 12 }
         Repeater {
             model: ["minimize", "maximize", "close"]
             delegate: ToolButton {

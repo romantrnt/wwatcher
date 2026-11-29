@@ -17,7 +17,7 @@ for p in (prefix/'lib').glob('libQt6*.so*'):
  elif p.is_file():shutil.copy2(p,lib/p.name)
 for name in ['qml']:
  shutil.copytree(prefix/'lib/qt6'/name,lib/'qt6'/name,symlinks=False)
-for name in ['platforms','xcbglintegrations','wayland-graphics-integration-client','wayland-shell-integration','platforminputcontexts','imageformats','iconengines','multimedia','tls','networkinformation']:
+for name in ['platforms','xcbglintegrations','wayland-graphics-integration-client','wayland-shell-integration','platforminputcontexts','platformthemes','imageformats','iconengines','multimedia','tls','networkinformation']:
  source=prefix/'lib/qt6/plugins'/name
  if source.is_dir():shutil.copytree(source,lib/'qt6/plugins'/name,symlinks=False)
 shutil.rmtree(lib/'qt6/qml/QtQuick3D',ignore_errors=True)

@@ -5,16 +5,17 @@ import QtQuick.Layouts
 Rectangle {
     id: side
     required property var app
+    readonly property bool compactHeight:height<560
     color: app.panel
     implicitWidth: app.width < 1100 ? 184 : 208
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 12
-        spacing: 20
+        spacing:side.compactHeight?8:20
         ColumnLayout {
             visible: app.inRoom
-            spacing: 10
-            Layout.topMargin: 10
+            spacing:side.compactHeight?6:10
+            Layout.topMargin:side.compactHeight?2:10
             Layout.leftMargin: 8
             Layout.rightMargin: 8
             Label { text: app.room.title || app.tr("Комната без названия"); textFormat: Text.PlainText; font.pixelSize: 15; font.weight: Font.DemiBold; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; Layout.fillWidth: true }
@@ -34,7 +35,7 @@ Rectangle {
                     id: navItem
                     required property var modelData
                     Layout.fillWidth: true
-                    implicitHeight: 42
+                    implicitHeight:side.compactHeight?34:42
                     text: app.tr(modelData.label)
                     icon.source: "qrc:/wwatcher/assets/icons/" + modelData.icon + ".svg"
                     icon.width: 17; icon.height: 17; icon.color: app.page === modelData.key ? app.ink : app.dim
@@ -51,16 +52,16 @@ Rectangle {
         ColumnLayout {
             visible: app.inRoom
             Layout.fillWidth: true
-            spacing: 12
+            spacing:side.compactHeight?6:12
             Label { text: app.prefs.nickname || app.tr("Ты"); textFormat: Text.PlainText; color: app.dim; elide: Text.ElideRight; Layout.fillWidth: true; font.pixelSize: 12 }
-            AppButton { text: app.tr(app.voice.enabled ? "Микрофон вкл" : "Микрофон выкл"); symbol: app.voice.enabled ? "mic" : "mic_off"; enabled: app.connected; onClicked: app.send("voiceToggle", {}) }
-            Label { text: app.voice.status || ""; visible: text.length > 0; wrapMode: Text.Wrap; color: app.dim; Layout.fillWidth: true; font.pixelSize: 11 }
+            AppButton { compact:side.compactHeight;text: app.tr(app.voice.enabled ? "Микрофон вкл" : "Микрофон выкл"); symbol: app.voice.enabled ? "mic" : "mic_off"; enabled: app.connected; onClicked: app.send("voiceToggle", {}) }
+            Label { maximumLineCount:2;elide:Text.ElideRight;text: app.voice.status || ""; visible: text.length > 0; wrapMode: Text.Wrap; color: app.dim; Layout.fillWidth: true; font.pixelSize: 11 }
         }
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 4
-            AppButton { visible: app.inRoom; text: app.tr("Выйти из комнаты"); symbol: "back"; Layout.fillWidth: true; onClicked: app.leaveDialog.open() }
-            AppButton { text: app.tr("Настройки");hint:app.tr("Настройки приложения"); symbol: "settings"; Layout.fillWidth: true; onClicked: app.settingsDialog.open() }
+            AppButton { compact:side.compactHeight;visible: app.inRoom; text: app.tr("Выйти из комнаты"); symbol: "back"; Layout.fillWidth: true; onClicked: app.leaveDialog.open() }
+            AppButton { compact:side.compactHeight;text: app.tr("Настройки");hint:app.tr("Настройки приложения"); symbol: "settings"; Layout.fillWidth: true; onClicked: app.settingsDialog.open() }
         }
     }
     Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: app.rule }
