@@ -1,0 +1,173 @@
+{
+  "product": "wwatcher",
+  "sourceSHA": "f832e56ecf64b56b350ea54c25ddaad6f39817a3",
+  "testFixture": true,
+  "published": false,
+  "artifacts": [
+    {
+      "file": "wwatcher-0.2.7-android-release.apk",
+      "bytes": 28003957,
+      "sha256": "c4b78d51a3eaf963b2105c4d99fd6a831d833e777a96b78f939a471072608b20"
+    },
+    {
+      "file": "wwatcher-0.2.7-linux-x86_64.AppImage",
+      "bytes": 149993590,
+      "sha256": "945e9bb68c7dff30bc13e1bc6122c538421026d2dcadfbaa855328a83962e52f"
+    },
+    {
+      "file": "wwatcher-0.2.7-win-x64.exe",
+      "bytes": 401735100,
+      "sha256": "f3a931883557a967fde3d6e5d003fe205b44989913af5655c3f925b111ab4905"
+    }
+  ],
+  "version": "0.2.7",
+  "androidCode": 9,
+  "scope": "Local QA candidate only; no publication or production rollout",
+  "offlineTests": {
+    "command": "node --test tests/*.test.mjs native/desktop/*.test.cjs",
+    "passed": 87,
+    "failed": 0,
+    "skipped": 5
+  },
+  "android": {
+    "package": "io.github.romantrnt.wwatcher",
+    "version": "0.2.7",
+    "code": 9,
+    "debuggable": false,
+    "releaseSignerSHA256": "322c7c3fe73c6cdb7477c10e7e8b6245be24350a5e6a45f138619fa1bdeecf71",
+    "samePublishedSigner": true,
+    "androidTestSignerMatches": true,
+    "build": "assembleRelease + assembleReleaseAndroidTest offline PASS, 39s",
+    "installed": false,
+    "runtimeVerified": false,
+    "manualEmulatorUntouched": true
+  },
+  "linuxPackage": {
+    "sourceSHA": "f832e56ecf64b56b350ea54c25ddaad6f39817a3",
+    "scope": "Actual AppImage on isolated authenticated Xvfb; own profile/backend",
+    "checks": [
+      "Main room UI is local file workspace without Node globals; engine reached native home snapshot",
+      "Native empty create reaches room; persistent queue/chat controls; draft survives snapshots; actual room chat roundtrip",
+      "Own-origin engine remains separate and stage-only; native main UI remains local across room navigation",
+      "Native source form and explicit Play drive existing engine; actual HTTPS MP4 decoded frames",
+      "Native Pause and pointer seek control the real media element while remaining paused; native presentation catches up"
+    ],
+    "errors": [],
+    "media": {
+      "ready": 4,
+      "frames": 6,
+      "position": 0.04689
+    },
+    "engineBackground": [
+      {
+        "ready": 0,
+        "paused": true,
+        "hasSource": false
+      }
+    ],
+    "layouts": [
+      {
+        "width": 1280,
+        "height": 820,
+        "rootOverflow": false,
+        "chatRight": 1280,
+        "composerBottom": 674
+      },
+      {
+        "width": 800,
+        "height": 600,
+        "rootOverflow": false,
+        "chatRight": 800,
+        "composerBottom": 454
+      }
+    ],
+    "compositeCapture": "Isolated authenticated Xvfb X11 screen capture of the actual app window",
+    "geometry": {
+      "window": {
+        "x": 80,
+        "y": 40,
+        "width": 800,
+        "height": 600
+      },
+      "content": [
+        800,
+        600
+      ],
+      "display": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900
+      }
+    },
+    "status": "passed"
+  },
+  "windowsWinePackage": {
+    "sourceSHA": "f832e56ecf64b56b350ea54c25ddaad6f39817a3",
+    "platform": "actual portable Windows EXE under Wine11/private Xvfb; not physical Windows",
+    "checks": [
+      "Actual portable EXE opens local isolated workspace, creates room and sends chat",
+      "Windows Electron decoder plays real HTTPS MP4; native workspace Pause and pointer Seek confirmed",
+      "Native ru survives normal close/new process and host authority retained",
+      "Native en survives normal close/new process and host authority retained",
+      "Native zh survives normal close/new process and host authority retained"
+    ],
+    "errors": [],
+    "physicalWindows": false,
+    "media": {
+      "ready": 4,
+      "frames": 15,
+      "paused": true
+    },
+    "locales": [
+      {
+        "code": "ru",
+        "domLang": "ru",
+        "queueHeading": "Очередь\n0"
+      },
+      {
+        "code": "en",
+        "domLang": "en",
+        "queueHeading": "Queue\n0"
+      },
+      {
+        "code": "zh",
+        "domLang": "zh",
+        "queueHeading": "待播\n0"
+      }
+    ],
+    "status": "passed",
+    "authenticodeSigned": false
+  },
+  "updateAcceptance": {
+    "baseTag": "v0.2.0-rc.1",
+    "candidateTag": "v0.2.7-rc.1",
+    "candidateCode": 9,
+    "checks": [
+      "unsigned and modified metadata rejected before download",
+      "authenticated replay floor rejects older candidate",
+      "real AppImage atomically replaced; original backup and profile marker preserved",
+      "linux: real artifact staging passed; corrupted bytes rejected and cleaned",
+      "win32: real artifact staging passed; corrupted bytes rejected and cleaned",
+      "android: real artifact staging passed; corrupted bytes rejected and cleaned"
+    ],
+    "transport": "Own fixture responses, ephemeral in-memory manifest key; production trust pin unchanged",
+    "publicationURLsAreOnlyFixtureValues": true,
+    "androidInstallerRun": false,
+    "nativeConfirmationUiRun": false
+  },
+  "independentSourceProof": {
+    "inspectorSource": "6ce5487a89b1b24a55a90f89df43b25d2a24566d",
+    "inspectorEvidenceCommit": "a8869da67dc43e6353305f7be4511f18452f58d9",
+    "chatSource": "6a930186ce528c33520ced0124a3275f9482916c",
+    "chatEvidenceCommit": "5f93bfd8a2ac824fd253e1c270b7ec482adc723f",
+    "scope": "Exact earlier Linux source candidates; do not attribute all their checks to new packages"
+  },
+  "remainingBlockers": [
+    "Latest Android native RoomScreen installation/runtime, IME/Back/rotation/locales/media/voice and installer upgrade need explicit handoff of manual emulator5582; no answer or permission inferred",
+    "Physical Android and Windows not tested",
+    "Public trusted HTTPS candidate blocked by unavailable VPS administrative access; production untouched",
+    "External networks/VPN/TURN relay not verified; no configured authorized TURN",
+    "Native provider VK fallback disabled; unstable public DOM controller probes are not support"
+  ]
+}

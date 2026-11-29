@@ -178,3 +178,7 @@ When local Git archives exist under ignored `dist/`, run source tests explicitly
 ```sh
 node --test tests/*.test.mjs native/desktop/*.test.cjs
 ```
+
+## Latest local QA checkpoint
+
+[Candidate0.2.7 package acceptance](native/acceptance/room-packages-027-2026-11-29.md) records actual AppImage and Wine checks, stable Android release signing, update corruption rejection and exact hashes. The new Android room UI still requires runtime acceptance; these local packages have not been published.
