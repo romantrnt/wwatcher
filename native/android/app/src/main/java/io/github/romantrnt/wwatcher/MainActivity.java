@@ -61,7 +61,14 @@ public class MainActivity extends Activity {
   web=new WebView(this);
   chrome=new StudioChrome(this,web,()->showSettings(null));
   roomScreen=new RoomScreen(this,web,new RoomScreen.Host(){
-   public void command(org.json.JSONObject request){if(roomBridge!=null)roomBridge.command(request);}
+   public void command(org.json.JSONObject request){
+    if(roomBridge==null)return;
+    String type=request.optString("type"),url=web.getUrl();
+    // A Material button does not create a Blink gesture. Honour an explicit app
+    // Play/Unlock intent without changing microphone, TLS or room authority.
+    if(("playPause".equals(type)||"unlock".equals(type))&&roomState!=null&&"room".equals(roomState.optString("route"))&&url!=null&&ownOrigin(Uri.parse(url)))web.getSettings().setMediaPlaybackRequiresUserGesture(false);
+    roomBridge.command(request);
+   }
    public void share(String invitePath){shareRoom(invitePath);}
    public void appSettings(){showSettings(null);}
    public void external(String url){if(Releases.ORIGIN.equals(url)||"https://github.com/romantrnt/wwatcher".equals(url))browser(url);}
@@ -146,6 +153,7 @@ public class MainActivity extends Activity {
   if (persist) getSharedPreferences(PREF,MODE_PRIVATE).edit().putString("server",url).apply();
   finishMic(false);
   if(roomBridge!=null)roomBridge.stop();roomState=null;
+  web.getSettings().setMediaPlaybackRequiresUserGesture(true);
   server=url; failed=false; web.stopLoading(); web.loadUrl(url);
  }
  private void offline(String message) {
