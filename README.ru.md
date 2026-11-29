@@ -9,11 +9,11 @@
 
 **Одна комната и одна ссылка. Смотрите вместе.**
 
-[Скачать](https://github.com/romantrnt/wwatcher/releases/tag/v0.2.0-rc.1) · [Развернуть](DEPLOY.md) · [Собрать](NATIVE.md) · [Проверки](tests/SOURCES-RESULTS.md)
+[Скачать](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) · [Развернуть](DEPLOY.md) · [Собрать](NATIVE.md) · [Проверки](tests/SOURCES-RESULTS.md)
 
 <img src="docs/assets/platforms/web-room.png" alt="Комната wwatcher: видео, общие кнопки управления и чат" width="960">
 
-<sub>Реальная локальная комната кандидата f3d5c9a с CC0-видео цветка. Ниже доступны сборки ранее опубликованного релиза.</sub>
+<sub>Более ранний локальный веб-кандидат f3d5c9a с CC0-видео цветка. Актуальные снимки нативного RC — ниже.</sub>
 
 </div>
 

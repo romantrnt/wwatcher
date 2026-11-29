@@ -13,7 +13,7 @@
 
 <img src="docs/assets/platforms/web-room.png" alt="wwatcher room in the browser: one video, shared controls and chat" width="960">
 
-<sub>Actual local development candidate f3d5c9a, playing the CC0 flower video. The downloads below are the earlier published release.</sub>
+<sub>Earlier local web candidate f3d5c9a, playing the CC0 flower video. Current native RC captures are below.</sub>
 
 </div>
 
