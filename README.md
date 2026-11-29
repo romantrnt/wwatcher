@@ -3,8 +3,8 @@
 **English** · [Русский](README.ru.md)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wordmark-dark.svg">
-  <img src="docs/assets/wordmark-light.svg" alt="wwatcher" width="375">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/lockup-dark.png">
+  <img src="docs/assets/brand/lockup-light.png" alt="wwatcher" width="640">
 </picture>
 
 **A room and a link. Watch together.**
@@ -28,7 +28,7 @@ npm ci
 npm start
 ```
 
-Open `http://127.0.0.1:8787`. For an invite that works over the internet, set up the [HTTPS backend](DEPLOY.md). The clients do not come with a hosted server address. No wwatcher account is needed; anyone with the room link can join and control playback.
+Open `http://127.0.0.1:8787`. For an invite that works over the internet, set up the [HTTPS backend](DEPLOY.md). The published 0.2.0 clients default to the [public instance](https://170.168.16.240/); you can change the HTTPS server address in settings. No wwatcher account is needed; anyone with the room link can join and control playback.
 
 <details>
 <summary><strong>On a phone</strong></summary>
@@ -40,6 +40,8 @@ If the browser blocks remote autoplay, tap the local play prompt. You will catch
 </details>
 
 ## what plays
+
+The results below describe the published baseline; newer local acceptance work is not a new release.
 
 | Source | Current state |
 | --- | --- |
@@ -59,7 +61,7 @@ The room server shares playback state and chat, and coordinates voice connection
 | Linux x86-64 | [AppImage](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-linux-x86_64.AppImage) |
 | Windows x64 | [Portable EXE](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-win-x64.exe) |
 
-[SHA256 checksums](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/SHA256SUMS). Linux was launch-tested. Android and Windows packages were built and checked, but not tested on physical target devices. Windows EXE is unsigned. The room interface supports Russian and English. The first upgrade from 0.1.0 is manual; subsequent releases can be checked inside the app and are verified before installation.
+[SHA256 checksums](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/SHA256SUMS). Linux was launch-tested. Android installation and upgrade were checked in an Android 35 emulator; Windows launch was checked under Wine. Physical Android and Windows devices, external-network voice, VPN and TURN relay have not been verified. Windows EXE is unsigned. The room interface supports Russian and English. The first upgrade from 0.1.0 is manual; subsequent releases can be checked inside the app and are verified before installation.
 
 Android launcher: **wwatcher 🍿**. Package ID: `io.github.romantrnt.wwatcher`.
 
