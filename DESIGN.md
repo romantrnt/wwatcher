@@ -1,6 +1,6 @@
 ---
 name: wwatcher
-description: Transparent monochrome application surfaces, localized handwritten questions and live public rooms.
+description: Monochrome web surfaces and separate local desktop/Material Android rooms around the shared video engine.
 colors:
   page: '#08080a'
   body: '#ededef'
@@ -112,6 +112,7 @@ rounded:
   player: 12px
   admission: 14px
   overlay: 16px
+  desktop-stage: 10px
 spacing:
   compact: 8px
   control: 12px
@@ -120,6 +121,8 @@ spacing:
   dialog-inset: 24px
   admission: 28px
   shell-gutter: 40px
+  desktop-stage-inset: 20px
+  desktop-rail-inset: 14px
 components:
   button-primary:
     backgroundColor: '{colors.primary}'
@@ -162,6 +165,17 @@ components:
     rounded: '{rounded.overlay}'
   locale-trigger:
     height: 36px
+  desktop-stage:
+    backgroundColor: '#000'
+    rounded: '{rounded.desktop-stage}'
+  desktop-queue-rail:
+    backgroundColor: color-mix(in srgb,var(--page) 40%,transparent)
+    padding: 18px 14px 14px
+    width: 260px
+  desktop-conversation:
+    backgroundColor: color-mix(in srgb,var(--page) 46%,transparent)
+    padding: 18px 16px 0
+    width: 328px
 ---
 
 # Design System: wwatcher
@@ -170,15 +184,16 @@ components:
 
 **Creative North Star: "An open screen, a quiet room"**
 
-This record describes the current implemented system across the web shell, desktop setup and Android presentation sources. It supersedes the rejected v5 documentation. Black translucent materials and stock monochrome Knowns controls give video and conversation a quiet surround. The landing uses one localized handwritten question across two intentional lines, then two actions; ordinary text stays in Onest. Provider glyphs are white assets, inverted in light mode. There is no lime action override or colored pixel-provider direction.
+This record describes the ordinary website and separate native room presentation sources. The saved native UI checkpoint is `4e3643bd1c858ca9e6c7089e28746920e907abdd`; the current reported functional integration is `ca34d71`. Black translucent materials and stock monochrome Knowns controls give video and conversation a quiet surround. The landing uses one localized handwritten question across two intentional lines, then two actions; ordinary text stays in Onest. Provider glyphs are white assets, inverted in light mode. There is no lime action override or colored pixel-provider direction.
 
-The exact supplied Tiles film remains full viewport behind the application. A live summary and public-room catalogue extend the landing below the hero. In a room, the player sits left and chat/queue/people sit right; settings open as an edge Sheet. This records source facts and supplied screenshot evidence, not user approval or production acceptance. The latest integrated locale/entry candidate still needs Android and Linux runtime verification; earlier package captures are tracked separately. Reading client-specific CSS or Java does not certify packaged applications.
+The exact supplied dark/light fish films remain full-window atmosphere. The ordinary website keeps its landing, discovery and player/companion composition. Desktop is a separate local React/Knowns workspace around a sandboxed engine view; Android is real Material Views around a Main-owned WebView stage. Explicit trusted `wwatcherClient.attach()` selects engine-only presentation. UA or query parameters alone do not do that, and the website stays intact without attach. This records source and screenshot evidence, not visual approval or production acceptance. Source Electron composite captures predate final gear/mix fixes; the functional executor reports fast mix 3/3 and RTP on `ca34d71`. Latest Android runtime, packaged AppImage/EXE, physical Windows and cross-network acceptance remain open.
 
 **Key Characteristics:**
 - Transparent black or pale materials over the full-viewport film.
 - Standard monochrome Knowns controls and white provider glyphs.
 - A two-line question with locale-specific handwriting and plain Onest controls.
-- Live discovery, explicit room visibility and a separate room companion.
+- Live discovery and explicit room visibility on the ordinary website.
+- A local desktop workspace and real Android pages around a shared engine stage.
 
 ## Colors
 
@@ -224,15 +239,20 @@ The room is capped at (1440px), width `calc(100% - 64px)`. Its grid uses a flexi
 
 At widths up to (680px), the masthead is (72px), final horizontal inset (16px), wordmark (124px), and hero actions stack with minimum width (220px). The room inset is (40px), companion height is `clamp(300px,44dvh,380px)`, and primary playback targets become (44px). Resync, cinema and fullscreen move into a real Menu. Dialogs remain centered and fit within `calc(100% - 24px)`; the settings Sheet remains a right-edge task, width `min(400px,100vw)`. Below (350px), in-room wordmark and secondary metadata compress further.
 
-Desktop-client CSS fits the room to the window: masthead (56px), room height `calc(100dvh - 56px)`, inset padding (8px 20px 20px), companion (330px), flexible screen with automatic aspect ratio, and no room-body scrolling. Android-client CSS uses a compact (52px) web header without duplicate identity, full-width player, a stacked companion `clamp(340px,50dvh,560px)`, and chat/queue/people navigation at the bottom. Its final tab target is (64px) with stacked icon/label. These are implemented client rules, not proof of device execution.
+The separate desktop room fills its local window with a (64px) draggable titlebar, logo width (138px), source/queue rail (260px), flexible stage column with minimum width (280px), and conversation column (328px). The centre has a (54px) source heading, flexible black stage with minimum height (160px), and local transport. At widths up to (1180px), columns become (220px / minmax(260px,1fr) / 300px); up to (960px), (200px / minmax(260px,1fr) / 280px); up to (850px), (180px / minmax(220px,1fr) / 260px). The 800px layout stays a desktop three-column workspace. Narrow states reduce decorative metadata and the local video-volume control instead of turning it into the mobile website. Focus mode hides the side rails and reduces titlebar height to (48px).
 
-Desktop setup is a separate preferences surface: padding (26px 28px), wordmark (160px), vertical navigation (146px), gap (24px), and a divider before content. Below (480px) it stacks navigation above content. Android StudioChrome adds a real (60dp) app bar, logo height (24dp), settings target (48dp), and a WebView filling the remaining height.
+Desktop local home/admission use a public-room rail plus their own create/join workspace; native room headings stay plain Onest. Local stage bounds are measured with ResizeObserver/window resize and reported to main; the sandboxed WebContentsView is hidden when a local modal would intersect it. The local UI does not render the video into a React component. Main validates content-relative bounds and owns engine navigation. Desktop connection/update setup remains a separate local preferences surface.
+
+Android RoomScreen owns the visible pages, transport and sheets. Compact layout places a width-matched (16:9) stage above chat/queue/people and a native bottom navigation bar. At (600dp) width and above it uses a (76dp) navigation rail and split stage/page workspace. Its native app bar is (64dp), logo (114dp × 24dp), and invite/settings targets (48dp). The existing Main-owned WebView is reparented into the stage; it is hidden on native home/admission routes.
+
+Android short-height mode below (620dp) reduces auxiliary media chrome. With a focused composer and IME height loss above (140dp), the stage becomes (96dp), and transport, voice dock and bottom navigation yield space to editing. Fullscreen hides other native sections and provides exit/play controls over the stage. Back dismisses an existing confirmation, then an owned sheet, then fullscreen, then secondary page; at the root room it asks before leaving. Snapshot refresh must not recreate fields or lose focus, draft or scroll. These source rules are not a final Android runtime result.
+
 
 ## Elevation & Depth
 
 Translucency and background blur carry most depth; borders separate nearby layers. Menus use page mixed at (86%), blur (16px), saturation (140%), inset light and a compact diffuse shadow. The companion uses glass with blur (16px). Transport uses toolbar gray with blur (12px). Dialogs use the same page mix, rounded corners and a backdrop with blur (3px). The edge settings panel uses a (90%) page mix, blur (24px), and a shadow cast to the left. Room cards use glass and blur (20px); hover changes their border over (150ms).
 
-Knowns buttons retain their thin top light, variant shadows and short press feedback. Shared declarations are (180ms), fast (120ms), ease-out `cubic-bezier(.22,1,.36,1)` and ease-in-out `cubic-bezier(.65,0,.35,1)`. Header ThemeToggle uses its circle transition with duration (360ms); desktop setup requests the fade variant. Global base focus is a (2px) ring offset (4px), with component focus rings preserved. Reduced-motion CSS shortens durations to (.01ms), limits animation to one iteration and disables smooth scrolling. Native icon buttons use a real RippleDrawable.
+Knowns buttons retain their thin top light, variant shadows and short press feedback. Shared declarations are (180ms), fast (120ms), ease-out `cubic-bezier(.22,1,.36,1)` and ease-in-out `cubic-bezier(.65,0,.35,1)`. Header ThemeToggle uses its circle transition with duration (360ms); desktop setup requests the fade variant. Global base focus is a (2px) ring offset (4px), with component focus rings preserved. Reduced-motion CSS shortens durations to (.01ms), limits animation to one iteration and disables smooth scrolling. Native icon buttons use a real RippleDrawable. The local desktop reduced-motion rule sets transition/animation duration to zero and neutralizes scale. Android uses its animator-enabled setting to decide whether decorative video may run.
 
 ## Shapes
 
@@ -264,11 +284,23 @@ The dark stage uses actual Empty, source recovery and standard monochrome contro
 
 The supplied local Tiles MP4 remains fixed to all viewport edges at height (100dvh), cover-sized and pointer-inert, behind the entire application without a containing frame. Dark mode uses screen blending at opacity (.56); light mode uses multiply at (.66), with their own shades. On desktop-width web rooms above (900px), opacity drops to (.25). This is visual treatment of the original film, not a substituted or recolored asset. Cover may crop the source aspect ratio.
 
-### Desktop and Android presentation
+### Separate desktop room
 
-DesktopSetup uses actual Knowns vertical Tabs, Button, Input and ThemeToggle for connection, custom-server entry and update tasks. Its locally hosted theme-specific film is background atmosphere at opacity (.13). The current-language menu and setup/update labels support RU/EN/中文 through the shared native-copy dictionary. The native bridge persists a whitelisted language and synchronizes the own-origin room; renderer-only checks do not prove packaged persistence. It resolves theme selection to dark unless explicitly light; do not infer native system-theme parity from this component.
+`ui/native/desktop-room.tsx` uses original Knowns Button, Input, Slider, Switch, SegmentedControl, ChatComposer, Avatar, Empty as local application controls. Source/queue remains visible on the left, video and transport centre, chat/composer/voice on the right. Participant mixer and room preferences occupy the right inspector, keeping video visible and the chat draft/scroll mounted. Input and scroll state persist across (500ms) presentation snapshots. Transport pending feedback does not invent playback success. Seek preserves the version captured when the gesture starts. Desired per-peer gain and mute compose together and serialize until acknowledged, so a stale poll cannot reset a rapid gain→mute→unmute sequence.
 
-Android NativeUi uses Onest from resources, MaterialButton outlined style, minimum height (48dp), radius (12dp), stroke (1dp), and normal-case (14sp) labels. Address fields use Material TextInputLayout; the current-language control uses MaterialAutoCompleteTextView. Language choice persists separately and updates the trusted room without reloading it. Image buttons have (12dp) inset padding, (14dp) corners and real ripple feedback. Text helper chooses weight (600) at sizes at least (20sp), otherwise (400). Light/dark logo and colors resolve through Android resources; their exact resource palette is not duplicated here because these Java files do not define it. These are native Material surfaces, not a claim that Knowns React runs in native dialogs.
+The renderer uses a narrow local preload API for commands, stage bounds, own-room sharing, app settings and fullscreen. The remote engine has no privileged IPC. Commands are validated against the v1 bridge and existing controller/server authority; accepted/pending is not authoritative server confirmation. Command errors persist until a new action or dismissal. Shortcuts skip editable, menu, dialog and slider focus. This is a separate local client, not an embedded screencast of web-room controls.
+
+### Real Android room
+
+RoomScreen is a native FrameLayout with Material navigation, Sliders, TextInputLayout/TextInputEditText, MaterialButton, SwitchMaterial, BottomSheetDialog, MaterialAlertDialog and native progress/status. Chat, queue and people are actual native pages. Source, participant mixing, room preferences, invitation and root Back/leave tasks are native. MainActivity owns the engine WebView, origin guards, permissions, SSL, trusted JS invocation, lifecycle and system share; RoomScreen does not reconfigure those. No remote HTML, JS, media URL or arbitrary backend object is displayed as native field content.
+
+RoomViews supplies activity-backed light/dark themed presentation. Local native text uses resource Onest for RU/EN; its Chinese branch currently chooses platform sans-serif. Shared native-copy and packaged font-coverage work are recorded elsewhere; this method alone does not establish a specific Chinese typeface in final Android rendering. Material inputs have (12dp) corners, outlined style, (16sp) text, minimum height (56dp), padding (16dp 12dp), and up to four lines for multiline fields. Local translucent native surfaces use alpha (0xDF) and corners (16dp). Material icons are actual drawable paths and tinted provider marks; no text glyph substitutes are prescribed. Source-sheet command errors stay on its field, and success closes only after an accepted reply. Lifecycle disposal dismisses owned sheets and detaches, but never destroys the Main-owned engine.
+
+### Native fish and verification boundary
+
+Canonical dark/light films are packaged locally. Desktop atmosphere uses cover video, opacity (.20) with screen blending in dark mode, (.38) with multiply in light mode, plus a (64%) page shade. Android decorates its real view hierarchy with TextureView/MediaPlayer and matching poster, alpha (.18) dark or (.24) light; cover transform preserves source aspect ratio. Reduced motion uses poster/still handling; visibility, fullscreen and detach stop unnecessary ambient work and release resources. Native attach pauses/unloads only the remote website's decorative film, not provider playback or voice.
+
+Actual source Electron composite evidence exists at 1280px and 800px, including the child engine view. Those captures are earlier than the last gear/mixer corrections. A functional executor reports rapid mix 3/3 and RTP on current integration `ca34d71`; the documentation task did not reproduce those runtime checks. Latest Android runtime remains unverified despite an earlier successful working compile. Packaged AppImage/EXE, physical Windows and cross-network checks remain open. Nothing here certifies a production release or Roman's visual acceptance.
 
 ## Do's and Don'ts
 
@@ -276,11 +308,13 @@ Android NativeUi uses Onest from resources, MaterialButton outlined style, minim
 - **Do** retain stock monochrome Knowns controls and translucent local materials.
 - **Do** keep the localized question on two intentional lines, with no landing subtitle.
 - **Do** show one current language code, the real theme control and live discovery states.
-- **Do** keep the player left and companion right on wide web screens, with explicit client adaptations.
-- **Do** distinguish source implementation, screenshot evidence and pending native runtime verification.
+- **Do** preserve the ordinary web layout without attach, and build native presentation through its separate local/native components.
+- **Do** preserve native drafts, focus, scroll, desired participant mix and source-version intent across snapshots.
+- **Do** distinguish source implementation, earlier composite evidence and remaining native runtime checks.
 
 ### Don't:
 - **Don't** restore lime overrides, colored provider glyphs, the v5 console or the horizontal room tray.
 - **Don't** fabricate online counts, public rooms, thumbnails or successful access changes.
 - **Don't** frame or replace the supplied viewport film.
-- **Don't** imply user visual acceptance, production deployment or certified Android/Linux runtime from these documents.
+- **Don't** activate native engine-only mode from UA or query parameters, expose privileged APIs to the engine, or treat pending as server success.
+- **Don't** imply visual approval, production acceptance, final Android runtime or packaged/physical/cross-network certification.

@@ -595,6 +595,7 @@ installNativeClient({
    roomError:message('roomError'),sourceError:message('sourceError'),homeError:message('homeError'),busy:launching||joining,discovery:globalThis.wwatcherUI?.discovery?.()};
  },
  execute(request,current){
+  msg('roomError');msg('sourceError');
   const pending={pending:true};
   switch(request.type){
    case 'create':{

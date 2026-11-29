@@ -8,7 +8,7 @@ export function createDesiredPeerMix(initial,send,publish=()=>{}){
   value:()=>({...desired}),
   snapshot(value){actual=normalizePeerMix(value);if(!optimistic||equal(actual,desired)){optimistic=false;desired={...actual};emit();}},
   change(patch){if(disposed)return Promise.resolve({ok:false});desired=normalizePeerMix({...desired,...patch});optimistic=true;const next={...desired},ticket=++sequence;emit();
-   serial=serial.catch(()=>{}).then(()=>disposed?{ok:false}:send(next)).then(result=>{if(result?.ok===false&&!disposed&&ticket===sequence){optimistic=false;desired={...actual};emit();}return result;});return serial;
+   serial=serial.catch(()=>{}).then(()=>send(next)).then(result=>{if(result?.ok===false&&!disposed&&ticket===sequence){optimistic=false;desired={...actual};emit();}return result;});return serial;
   },
   dispose(){disposed=true;}
  };

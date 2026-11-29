@@ -163,7 +163,11 @@ final class NativeStrings {
   {"Можно вернуться по приглашению.","You can return with the invitation.","可以通过邀请链接返回。"},
   {"Остаться","Stay","留下"},
   {"Выйти","Leave","离开"},
-  {"Применяем…","Applying…","正在应用…"}
+  {"Применяем…","Applying…","正在应用…"},
+  {"Сохраняем…","Saving…","正在保存…"},
+  {"Сохранено","Saved","已保存"},
+  {"Несохранённые изменения","Unsaved changes","未保存的更改"},
+  {"Изменения не подтверждены. Попробуй ещё раз.","Changes were not confirmed. Try again.","更改未确认，请重试。"}
  };
  static String translate(String value,String language){
   if(value==null||value.isEmpty()||"ru".equals(language))return value;

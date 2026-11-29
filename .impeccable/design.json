@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T03:27:34.397242+00:00",
+  "generatedAt": "2026-11-29T06:31:25.931635+00:00",
   "title": "Design System: wwatcher",
   "extensions": {
     "colorMeta": {
@@ -946,6 +946,16 @@
         "name": "reduced-motion",
         "value": "animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important",
         "purpose": "Project fallback. Native icon feedback uses RippleDrawable."
+      },
+      {
+        "name": "native-desktop-reduced",
+        "value": "transition-duration:0s!important;animation-duration:0s!important;scale:1!important;scroll-behavior:auto!important",
+        "purpose": "Separate local desktop room reduced-motion rule."
+      },
+      {
+        "name": "native-android-ambient",
+        "value": "ValueAnimator.areAnimatorsEnabled(); visibility/fullscreen/detach lifecycle",
+        "purpose": "Local decorative TextureView/MediaPlayer, poster fallback, no remote film duplication."
       }
     ],
     "breakpoints": [
@@ -972,6 +982,26 @@
       {
         "name": "desktop-setup-stack-max",
         "value": "480px"
+      },
+      {
+        "name": "desktop-room-compact-max",
+        "value": "1180px"
+      },
+      {
+        "name": "desktop-room-narrow-max",
+        "value": "960px"
+      },
+      {
+        "name": "desktop-room-small-max",
+        "value": "850px"
+      },
+      {
+        "name": "android-expanded-min",
+        "value": "600dp"
+      },
+      {
+        "name": "android-short-height-max",
+        "value": "620dp"
       }
     ]
   },
@@ -1038,16 +1068,33 @@
       "html": "<label class=\"ds-input-label\">Video link<input class=\"ds-input\" placeholder=\"https://…\" /></label>",
       "css": ".ds-input-label{font-family:Onest,Noto Sans SC,system-ui,sans-serif;display:grid;gap:9px;font-size:12px;color:var(--dim,#a3a3ac)}.ds-input{font-family:Onest,Noto Sans SC,system-ui,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--input,oklch(100% 0 0 / .15));border-radius:10px;background:transparent;color:var(--foreground,oklch(98.5% 0 0));font-size:14px}.ds-input:focus-visible{outline:2px solid var(--ring,oklch(55.6% 0 0));outline-offset:4px;}",
       "description": "Conservative size and semantic-color sample; full InputGroup mechanics remain in real Knowns."
+    },
+    {
+      "name": "Local desktop queue rail",
+      "kind": "card",
+      "refersTo": "desktop-queue-rail",
+      "description": "Local native-client React rail; queue/source behavior is implemented by the real Knowns workspace.",
+      "html": "<aside class=\"ds-native-queue\"><h2>Queue <span>0</span></h2><p>No videos queued</p></aside>",
+      "css": ".ds-native-queue{font-family:Onest,Noto Sans SC,system-ui,sans-serif;width:260px;padding:18px 14px 14px;border-right:1px solid var(--rule,rgba(255,255,255,.12));background:color-mix(in srgb,var(--page,#08080a) 40%,transparent);color:var(--body,#ededef)}.ds-native-queue h2{display:flex;align-items:center;gap:9px;margin:0;padding-bottom:14px;font-size:13px;font-weight:550}.ds-native-queue h2 span{color:var(--dim,#a3a3ac);font-size:11px}.ds-native-queue p{font-size:12px;color:var(--dim,#a3a3ac)}"
+    },
+    {
+      "name": "Local desktop conversation",
+      "kind": "card",
+      "refersTo": "desktop-conversation",
+      "description": "Local conversation material. The actual engine view occupies a separate measured stage, not this renderer sample.",
+      "html": "<aside class=\"ds-native-chat\"><h2>Chat</h2><article><strong>You</strong><p>Ready to watch.</p></article></aside>",
+      "css": ".ds-native-chat{font-family:Onest,Noto Sans SC,system-ui,sans-serif;width:328px;padding:18px 16px 0;border-left:1px solid var(--rule,rgba(255,255,255,.12));background:color-mix(in srgb,var(--page,#08080a) 46%,transparent);color:var(--body,#ededef)}.ds-native-chat h2{font-size:13px;font-weight:550;margin:0;padding-bottom:14px}.ds-native-chat article{padding:9px 0}.ds-native-chat strong{font-size:11px;font-weight:550}.ds-native-chat p{font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}"
     }
   ],
   "narrative": {
     "northStar": "An open screen, a quiet room",
-    "overview": "This record describes the current implemented system across the web shell, desktop setup and Android presentation sources. It supersedes the rejected v5 documentation. Black translucent materials and stock monochrome Knowns controls give video and conversation a quiet surround. The landing uses one localized handwritten question across two intentional lines, then two actions; ordinary text stays in Onest. Provider glyphs are white assets, inverted in light mode. There is no lime action override or colored pixel-provider direction.\n\nThe exact supplied Tiles film remains full viewport behind the application. A live summary and public-room catalogue extend the landing below the hero. In a room, the player sits left and chat/queue/people sit right; settings open as an edge Sheet. This records source facts and supplied screenshot evidence, not user approval or production acceptance. Updated Android and Linux runtime verification is still pending; reading client-specific CSS or Java does not certify packaged applications.",
+    "overview": "This record describes the ordinary website and separate native room presentation sources. The saved native UI checkpoint is `4e3643bd1c858ca9e6c7089e28746920e907abdd`; the current reported functional integration is `ca34d71`. Black translucent materials and stock monochrome Knowns controls give video and conversation a quiet surround. The landing uses one localized handwritten question across two intentional lines, then two actions; ordinary text stays in Onest. Provider glyphs are white assets, inverted in light mode. There is no lime action override or colored pixel-provider direction.\n\nThe exact supplied dark/light fish films remain full-window atmosphere. The ordinary website keeps its landing, discovery and player/companion composition. Desktop is a separate local React/Knowns workspace around a sandboxed engine view; Android is real Material Views around a Main-owned WebView stage. Explicit trusted `wwatcherClient.attach()` selects engine-only presentation. UA or query parameters alone do not do that, and the website stays intact without attach. This records source and screenshot evidence, not visual approval or production acceptance. Source Electron composite captures predate final gear/mix fixes; the functional executor reports fast mix 3/3 and RTP on `ca34d71`. Latest Android runtime, packaged AppImage/EXE, physical Windows and cross-network acceptance remain open.",
     "keyCharacteristics": [
       "Transparent black or pale materials over the full-viewport film.",
       "Standard monochrome Knowns controls and white provider glyphs.",
       "A two-line question with locale-specific handwriting and plain Onest controls.",
-      "Live discovery, explicit room visibility and a separate room companion."
+      "Live discovery and explicit room visibility on the ordinary website.",
+      "A local desktop workspace and real Android pages around a shared engine stage."
     ],
     "rules": [
       {
@@ -1060,14 +1107,16 @@
       "**Do** retain stock monochrome Knowns controls and translucent local materials.",
       "**Do** keep the localized question on two intentional lines, with no landing subtitle.",
       "**Do** show one current language code, the real theme control and live discovery states.",
-      "**Do** keep the player left and companion right on wide web screens, with explicit client adaptations.",
-      "**Do** distinguish source implementation, screenshot evidence and pending native runtime verification."
+      "**Do** preserve the ordinary web layout without attach, and build native presentation through its separate local/native components.",
+      "**Do** preserve native drafts, focus, scroll, desired participant mix and source-version intent across snapshots.",
+      "**Do** distinguish source implementation, earlier composite evidence and remaining native runtime checks."
     ],
     "donts": [
       "**Don't** restore lime overrides, colored provider glyphs, the v5 console or the horizontal room tray.",
       "**Don't** fabricate online counts, public rooms, thumbnails or successful access changes.",
       "**Don't** frame or replace the supplied viewport film.",
-      "**Don't** imply user visual acceptance, production deployment or certified Android/Linux runtime from these documents."
+      "**Don't** activate native engine-only mode from UA or query parameters, expose privileged APIs to the engine, or treat pending as server success.",
+      "**Don't** imply visual approval, production acceptance, final Android runtime or packaged/physical/cross-network certification."
     ]
   }
 }

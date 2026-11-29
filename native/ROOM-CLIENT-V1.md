@@ -72,7 +72,7 @@ Local bootstrap: `native/desktop/room.html?language=ru|en|zh`, root `#native-roo
 
 - `subscribe(callback) -> unsubscribe`: events `{kind:'state',snapshot}`, `{kind:'result',result}`, `{kind:'window',fullscreen:boolean}`, `{kind:'error',code,message}`. Publish latest state immediately after subscription.
 - `command(request) -> Promise<reply>`; strict v1 validation in both main and engine.
-- `stageBounds({x,y,width,height,visible})`: CSS pixels relative to local content viewport. Main validates finite bounds, clamps to content/DPI and hides on invalid/out-of-bounds. UI marks hidden while modal overlays would intersect it.
+- `stageBounds({x,y,width,height,visible})`: CSS pixels relative to local content viewport. Main validates finite bounds, clamps to content/DPI and hides on invalid/out-of-bounds. UI hides the stage only when an overlay would intersect it; the right-side participant/preferences inspector does not intersect the stage and keeps it visible.
 - `share(invitePath,mode:'copy'|'share')`, `settings()`, `fullscreen(boolean)`; main validates own room path and every privileged action.
 
 The local root reports stage bounds using ResizeObserver plus window resize. Main owns window controls and engine navigation; engine has no privileged IPC. Keyboard shortcuts ignore input/editable/menu/dialog/slider focus. Local UI preserves draft, scroll and source edits across snapshots. A dead/invalid engine keeps native connection/settings access available. No changes to Roman's manual Android/QA origin/profile are authorized by this contract.

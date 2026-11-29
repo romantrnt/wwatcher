@@ -1,0 +1,34 @@
+// Controlled native-renderer state test. It does not certify packaged media or native Android.
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+import {mkdir} from 'node:fs/promises';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');
+const out=process.env.WWATCHER_UI_EVIDENCE||'dist/ui-preview/evidence';await mkdir(out,{recursive:true});
+import {nativeSnapshot} from '../public/native-client.js';
+import assert from 'node:assert/strict';
+const snapshot=nativeSnapshot({route:'room',roomId:'abcdefghijklmnopqrstuvwx',localId:'me',hostId:'me',connected:true,canControl:true,state:{sourceVersion:4,visibility:'private',title:'Our room',source:{type:'direct',title:'Film',url:'https://example.com/movie.mp4'},playing:true,queue:[]},participants:[{id:'me',name:'Me'},{id:'peer',name:'Long participant name'}],messages:Array.from({length:50},(_,i)=>({id:'msg'+i,name:'Peer',text:'Message '+i,senderId:'peer',at:i})),preferences:{language:'en',theme:'dark',nickname:'Me',volume:75,voiceVolume:100},duration:60,position:10,ready:true});
+snapshot.transport.ready=true;snapshot.room.title='Our room';
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+const page=await browser.newPage({viewport:{width:1280,height:820}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.addInitScript(({snapshot})=>{window.testSnapshot=snapshot;window.calls=[];window.bounds=[];window.testReply='pending';window.wwatcherDesktop={subscribe(fn){window.publish=value=>{window.testSnapshot=structuredClone(value);fn({kind:'state',snapshot:structuredClone(value)})};setTimeout(()=>window.publish(snapshot),0);return()=>{}},command:async request=>{window.calls.push(request);return {version:1,requestId:request.requestId,ok:window.testReply!=='fail',code:window.testReply==='fail'?'FORBIDDEN':'OK',pending:true}},stageBounds:v=>window.bounds.push(v),settings(){},share:async()=>({ok:true}),fullscreen(){}}},{snapshot});
+await page.goto(pathToFileURL(resolve('native/desktop/room.html')).href);
+await page.locator('#desktop-message').fill('keep my draft');
+await page.locator('.desktop-messages').evaluate(e=>e.scrollTop=120);
+await page.waitForTimeout(80);
+await page.getByRole('button',{name:'Room settings',exact:true}).click();
+await page.locator('#desktop-room-title').fill('New room');
+await page.locator('.desktop-preferences form').last().getByRole('button',{name:'Save',exact:true}).click();
+assert.match(await page.locator('#desktop-access-status').innerText(),/Saving/);
+await page.evaluate(()=>window.publish(window.testSnapshot));
+assert.match(await page.locator('#desktop-access-status').innerText(),/Saving/);
+assert.equal(await page.evaluate(()=>window.bounds.at(-1).visible),true);
+await page.evaluate(()=>{let s=structuredClone(window.testSnapshot);s.room.title='New room';window.publish(s)});
+await page.getByText('Saved',{exact:true}).waitFor();
+await page.locator('#desktop-room-title').fill('Retry room');await page.evaluate(()=>window.testReply='fail');
+await page.locator('.desktop-preferences form').last().getByRole('button',{name:'Save',exact:true}).click();
+assert.match(await page.locator('#desktop-access-status').innerText(),/not confirmed/);
+await page.getByRole('button',{name:'Chat',exact:true}).click();
+assert.equal(await page.locator('#desktop-message').inputValue(),'keep my draft');
+assert.equal(await page.locator('.desktop-messages').evaluate(e=>e.scrollTop),120);
+for(const width of [1280,800]){await page.setViewportSize({width,height:width===800?600:820});await page.getByRole('button',{name:'Room settings',exact:true}).click();await page.waitForTimeout(80);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.equal(await page.evaluate(()=>window.bounds.at(-1).visible),true);await page.screenshot({path:`${out}/native-inspector-${width}.png`});await page.getByRole('button',{name:'Chat',exact:true}).click();}
+for(const language of ['ru','zh']){await page.evaluate(language=>{const s=structuredClone(window.testSnapshot);s.preferences.language=language;s.preferences.theme='light';window.publish(s)},language);await page.getByRole('button',{name:language==='ru'?'Настройки комнаты':'房间设置',exact:true}).click();await page.waitForTimeout(80);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.equal(await page.locator('#desktop-room-title').count(),1);await page.screenshot({path:`${out}/native-inspector-${language}-light.png`});await page.locator('.desktop-inspector header button').click();}assert.deepEqual(errors,[]);await browser.close();console.log('Inspector pending/authoritative ack/failure, video bounds, draft/scroll, 1280/800 layout PASS');
