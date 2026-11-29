@@ -1,0 +1,27 @@
+name: Native Qt Windows candidate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install one coherent Qt SDK
+        shell: pwsh
+        run: |
+          python -m pip install aqtinstall==3.3.0
+          python -m aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 --outputdir "$env:RUNNER_TEMP/Qt" -m qtwebengine qtwebchannel qtpositioning qtmultimedia qtshadertools qtimageformats
+      - name: Compile native QML application and deploy runtime
+        shell: pwsh
+        run: ./scripts/native-qt-windows.ps1 -QtPrefix "$env:RUNNER_TEMP/Qt/6.8.3/msvc2022_64"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wwatcher-native-qt-windows-candidate
+          path: dist/native/qt-windows/
+          if-no-files-found: error

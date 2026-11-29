@@ -15,7 +15,9 @@ WWATCHER_QT_PREFIX=/path/to/qt scripts/native-qt-build.sh
 WWATCHER_QT_PREFIX=/path/to/qt scripts/native-qt-run.sh
 ```
 
-Local Linux Qt 6.12 acceptance confirmed native room creation, source entry, decoded MP4 playback, pause and seek, animated fish, and light/中文 at 800×600. The executable is `dist/native/qt-build/wwatcher-qt`; this is a local candidate, not an AppImage or Windows release. Qt packaging, Windows runtime and its update integration remain unfinished.
+Local Linux Qt 6.12 acceptance confirmed native room creation, source entry, decoded MP4 playback, pause and seek, animated fish, and light/中文 at 800×600. The executable is `dist/native/qt-build/wwatcher-qt`. The local packaged candidate is `dist/native/qt-package/wwatcher-qt-preview-linux-x86_64.AppImage` (SHA256 `34b8ae393eea1a5ab6b46aa2c741c1404287071f14c00d5558fd6b8404294992`): an ordinary FUSE launch on this Arch Linux laptop opened the native window with its bundled Qt/Multimedia runtime. For the matching local server, launch it with `--server http://127.0.0.1:19846/`. Other Linux distributions remain unverified. The AppImage is a candidate, not a published release. Windows runtime and native Qt update integration remain unfinished.
+
+`scripts/native-qt-package.py` bundles the coherent Linux SDK with a trusted `WWATCHER_APPIMAGE_RUNTIME`. Windows uses `scripts/native-qt-windows.ps1 -QtPrefix ...` with MSVC 2022 and the manual **Native Qt Windows candidate** workflow; its artifacts do not publish a release.
 
 ### Historical Electron build
 
