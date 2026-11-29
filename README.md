@@ -9,7 +9,7 @@
 
 **A room and a link. Watch together.**
 
-[Downloads](https://github.com/romantrnt/wwatcher/releases/tag/v0.2.0-rc.1) · [Deploy](DEPLOY.md) · [Build](NATIVE.md) · [Test results](tests/SOURCES-RESULTS.md)
+[Downloads](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) · [Deploy](DEPLOY.md) · [Build](NATIVE.md) · [Test results](tests/SOURCES-RESULTS.md)
 
 <img src="docs/assets/platforms/web-room.png" alt="wwatcher room in the browser: one video, shared controls and chat" width="960">
 
@@ -75,14 +75,13 @@ YouTube, Rutube, public Drive, MP4, WebM and HLS samples passed separate local t
 
 ## downloads
 
-The links below are the earlier published **0.2.0-rc.1**. Its desktop clients use Electron; they do not contain the Qt interface shown above. The new candidate is not yet a full production release.
+[0.3.0-rc.1 release](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) contains the new Qt/Android clients below. **The public server still needs the matching frontend deployment**; use a compatible self-hosted server or the local preview while VPS access is restored. This is a release candidate, not a claim of completed public production acceptance.
 
-| Platform | Installer |
+| Platform | Package |
 | --- | --- |
-| Android 8+ | [Signed release APK](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-android-release.apk) |
-| Linux x86-64 | [AppImage](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-linux-x86_64.AppImage) |
-| Windows x64 | [Portable EXE](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-win-x64.exe) |
+| Android 8+ | [Release-signed APK](https://github.com/romantrnt/wwatcher/releases/download/v0.3.0-rc.1/wwatcher-0.3.0-android-release.apk) |
+| Linux x86-64 | [Native Qt AppImage](https://github.com/romantrnt/wwatcher/releases/download/v0.3.0-rc.1/wwatcher-0.3.0-linux-x86_64.AppImage) |
+| Windows x64 | [Native Qt installer](https://github.com/romantrnt/wwatcher/releases/download/v0.3.0-rc.1/wwatcher-0.3.0-win-x64.exe) |
+| Web / self-hosting | [Matching source and built frontend](https://github.com/romantrnt/wwatcher/archive/refs/tags/v0.3.0-rc.1.tar.gz) · [Deployment](DEPLOY.md) |
 
-[SHA256 checksums](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/SHA256SUMS). Linux was launch-tested. Android installation and upgrade were checked in an Android 35 emulator; Windows launch was checked under Wine. Physical Android and Windows devices, external-network voice, VPN and TURN relay have not been verified. Windows EXE is unsigned. The published room interface supports Russian and English. The development candidate adds 中文; its platform acceptance is still in progress. Native setup/settings localization is tracked separately. The first upgrade from 0.1.0 is manual; subsequent releases can be checked inside the app and are verified before installation.
-
-Android launcher: **wwatcher 🍿**. Package ID: `io.github.romantrnt.wwatcher`.
+[SHA256 checksums](https://github.com/romantrnt/wwatcher/releases/download/v0.3.0-rc.1/SHA256SUMS) · [Signed update manifest](https://github.com/romantrnt/wwatcher/releases/download/v0.3.0-rc.1/update-manifest.txt). The apps verify update signatures and file hashes before installation; replacement/restart requires confirmation. Android retains package `io.github.romantrnt.wwatcher` and its existing release certificate. Windows EXE has no Authenticode publisher certificate. Older Electron packages remain under [0.2.0-rc.1](https://github.com/romantrnt/wwatcher/releases/tag/v0.2.0-rc.1); they do not contain this Qt interface.

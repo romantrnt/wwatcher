@@ -75,16 +75,13 @@ npm start
 
 ## скачать
 
-Ниже ссылки на прежний опубликованный **0.2.0-rc.1**. Его десктопные приложения используют Electron и не содержат показанный выше Qt-интерфейс. Новый кандидат пока не объявлен полноценным продакшен-релизом.
+[Выпуск 0.3.0-rc.1](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) содержит новые Qt/Android-клиенты. **Публичному серверу ещё нужна выкладка совпадающего frontend**; до восстановления доступа к VPS используйте совместимый собственный сервер или локальный preview. Это релиз-кандидат, а не заявление о завершённой приёмке всего публичного продакшена.
 
-| Платформа | Сборка |
+| Платформа | Пакет |
 | --- | --- |
-| Android 8+ | [Подписанный APK](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-android-release.apk) |
-| Linux x86-64 | [AppImage](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-linux-x86_64.AppImage) |
-| Windows x64 | [Портативный EXE](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-win-x64.exe) |
+| Android 8+ | [Подписанный release APK](https://github.com/romantrnt/wwatcher/releases/download/v0.3.0-rc.1/wwatcher-0.3.0-android-release.apk) |
+| Linux x86-64 | [Нативный Qt AppImage](https://github.com/romantrnt/wwatcher/releases/download/v0.3.0-rc.1/wwatcher-0.3.0-linux-x86_64.AppImage) |
+| Windows x64 | [Установщик нативного Qt-клиента](https://github.com/romantrnt/wwatcher/releases/download/v0.3.0-rc.1/wwatcher-0.3.0-win-x64.exe) |
+| Веб / свой сервер | [Совпадающие исходники и собранный frontend](https://github.com/romantrnt/wwatcher/archive/refs/tags/v0.3.0-rc.1.tar.gz) · [Развёртывание](DEPLOY.md) |
 
-[Контрольные суммы SHA256](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/SHA256SUMS). AppImage запускался на Linux. Установка и обновление Android проверены в эмуляторе Android 35, запуск Windows — через Wine. Физические Android и Windows, голос между разными сетями, VPN и TURN relay не проверены. EXE без подписи Authenticode. Переход с 0.1.0 на 0.2.0 делается вручную; дальше клиент проверяет выпуски и подпись внутри приложения.
-
-На Android приложение называется **wwatcher 🍿**. Идентификатор: `io.github.romantrnt.wwatcher`.
-
-Интерфейс опубликованной комнаты поддерживает русский и английский. В локальном кандидате добавлен 中文; платформенные проверки ещё идут. Локализация нативных настроек проверяется отдельно.
+[Суммы SHA256](https://github.com/romantrnt/wwatcher/releases/download/v0.3.0-rc.1/SHA256SUMS) · [Подписанный manifest обновлений](https://github.com/romantrnt/wwatcher/releases/download/v0.3.0-rc.1/update-manifest.txt). Приложения проверяют подпись и хэши до установки; замена и перезапуск требуют подтверждения. Android сохраняет ID `io.github.romantrnt.wwatcher` и прежний release-сертификат. EXE не имеет подписи издателя Authenticode. Старые Electron-сборки остаются в [0.2.0-rc.1](https://github.com/romantrnt/wwatcher/releases/tag/v0.2.0-rc.1), нового Qt-интерфейса в них нет.
