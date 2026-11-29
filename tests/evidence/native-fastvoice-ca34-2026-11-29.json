@@ -1,0 +1,389 @@
+{
+  "candidate": "ca34d71bbc9a3c51ca9f1116ce0ec24dbdadf8bb",
+  "scope": "Focused actual source Electron private-Xvfb + independent Chromium voice-only; no playback rerun",
+  "fingerprints": {
+    "candidate": "ca34d71bbc9a3c51ca9f1116ce0ec24dbdadf8bb",
+    "files": [
+      {
+        "path": "native/desktop/main.cjs",
+        "sha256": "5f1f1f579f8850910db44adc1510e50e3d275854843b718037f3bc20d3a8dc03",
+        "matchesCandidate": true
+      },
+      {
+        "path": "native/desktop/room-host.cjs",
+        "sha256": "b78f6af78c096d6207de3edb6059df0e3f14f0575fdcedccff4f237ac835bc79",
+        "matchesCandidate": true
+      },
+      {
+        "path": "native/desktop/room-preload.cjs",
+        "sha256": "51f231fb0c285fff41044f0600b3beb03d5448404c2fc720a5faadc3fc82e245",
+        "matchesCandidate": true
+      },
+      {
+        "path": "native/desktop/room.js",
+        "sha256": "467c938d36a154b26f9a2858950ca0bdbfe79f1ae3c9590f20d98a13131af93f",
+        "matchesCandidate": true
+      },
+      {
+        "path": "native/desktop/room.css",
+        "sha256": "785f43124595aa8d1d0488c198ac1874fdc4e127a6372de4d947fde0931fade0",
+        "matchesCandidate": true
+      },
+      {
+        "path": "native/desktop/room.html",
+        "sha256": "d2fa5daeb64eaf46178b3d7a9bd94cf3d089bd565aeb27da1c1869ab6585f251",
+        "matchesCandidate": true
+      },
+      {
+        "path": "public/app.js",
+        "sha256": "ed00179457312410c8f35ff6106dee6ceceaa1491b46517eb165ca6fca53c81c",
+        "matchesCandidate": true
+      },
+      {
+        "path": "public/native-client.js",
+        "sha256": "3d5b81154680227d3619f2e087aaf83015de13b38e489a43b5b624c45c499391",
+        "matchesCandidate": true
+      },
+      {
+        "path": "public/native-peer-mix.js",
+        "sha256": "9e5b3e142a9a14838bcc309be57dfaf29a5b31cb704ea17c10cedc73fe679a34",
+        "matchesCandidate": true
+      },
+      {
+        "path": "public/sources.js",
+        "sha256": "01d0da8080e8bf45556dc533a4acdd7bdac6711fdfeada21c41704df47d1dc95",
+        "matchesCandidate": true
+      },
+      {
+        "path": "public/voice.js",
+        "sha256": "e31468b41a417ef991fa3554f7a19fd9990afd14c85666cf6f1976e15d21f254",
+        "matchesCandidate": true
+      },
+      {
+        "path": "server/index.mjs",
+        "sha256": "bd7654fd33f141906a6d05a13d191e38e171097b55e182050600b833ed764008",
+        "matchesCandidate": true
+      }
+    ]
+  },
+  "fastVoice": true,
+  "settledFlag": false,
+  "waitForUi45": false,
+  "microphones": "simulated",
+  "runs": [
+    {
+      "iteration": 1,
+      "status": "passed",
+      "checks": [
+        {
+          "check": "ordinary-native-empty-create-and-separated-engine"
+        },
+        {
+          "check": "native-microphone-and-web-guest-two-way-rtp",
+          "rtp": [
+            {
+              "inbound": [
+                {
+                  "packets": 6,
+                  "energy": 1.8627588412730607e-10
+                }
+              ],
+              "outbound": [
+                {
+                  "packets": 10
+                }
+              ]
+            },
+            {
+              "inbound": [
+                {
+                  "packets": 15,
+                  "energy": 4.5637591611189993e-10
+                }
+              ],
+              "outbound": [
+                {
+                  "packets": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "check": "native-fast-gain-mute-unmute-retains-desired",
+          "gestureMs": 410,
+          "waitedForUiGain": false,
+          "hostAudio": [
+            {
+              "volume": 0.45,
+              "muted": false
+            }
+          ]
+        },
+        {
+          "check": "native-fast-mix-and-master-compose",
+          "hostAudio": [
+            {
+              "volume": 0.225,
+              "muted": true
+            }
+          ]
+        },
+        {
+          "check": "native-voice-reconnect-new-peer-connections",
+          "rtp": [
+            {
+              "inbound": [
+                {
+                  "packets": 7,
+                  "energy": 0
+                }
+              ],
+              "outbound": [
+                {
+                  "packets": 6
+                }
+              ]
+            },
+            {
+              "inbound": [
+                {
+                  "packets": 6,
+                  "energy": 1.565648806090008e-05
+                }
+              ],
+              "outbound": [
+                {
+                  "packets": 7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "check": "native-voice-reconnect-retains-local-mix"
+        },
+        {
+          "check": "native-microphone-off"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "iteration": 2,
+      "status": "passed",
+      "checks": [
+        {
+          "check": "ordinary-native-empty-create-and-separated-engine"
+        },
+        {
+          "check": "native-microphone-and-web-guest-two-way-rtp",
+          "rtp": [
+            {
+              "inbound": [
+                {
+                  "packets": 8,
+                  "energy": 3.352965914291509e-10
+                }
+              ],
+              "outbound": [
+                {
+                  "packets": 10
+                }
+              ]
+            },
+            {
+              "inbound": [
+                {
+                  "packets": 9,
+                  "energy": 4.098069450800733e-10
+                }
+              ],
+              "outbound": [
+                {
+                  "packets": 7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "check": "native-fast-gain-mute-unmute-retains-desired",
+          "gestureMs": 449,
+          "waitedForUiGain": false,
+          "hostAudio": [
+            {
+              "volume": 0.45,
+              "muted": false
+            }
+          ]
+        },
+        {
+          "check": "native-fast-mix-and-master-compose",
+          "hostAudio": [
+            {
+              "volume": 0.225,
+              "muted": true
+            }
+          ]
+        },
+        {
+          "check": "native-voice-reconnect-new-peer-connections",
+          "rtp": [
+            {
+              "inbound": [
+                {
+                  "packets": 6,
+                  "energy": 0
+                }
+              ],
+              "outbound": [
+                {
+                  "packets": 6
+                }
+              ]
+            },
+            {
+              "inbound": [
+                {
+                  "packets": 6,
+                  "energy": 0.07967909077109181
+                }
+              ],
+              "outbound": [
+                {
+                  "packets": 6
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "check": "native-voice-reconnect-retains-local-mix"
+        },
+        {
+          "check": "native-microphone-off"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "iteration": 3,
+      "status": "passed",
+      "checks": [
+        {
+          "check": "ordinary-native-empty-create-and-separated-engine"
+        },
+        {
+          "check": "native-microphone-and-web-guest-two-way-rtp",
+          "rtp": [
+            {
+              "inbound": [
+                {
+                  "packets": 9,
+                  "energy": 4.098069450800733e-10
+                }
+              ],
+              "outbound": [
+                {
+                  "packets": 12
+                }
+              ]
+            },
+            {
+              "inbound": [
+                {
+                  "packets": 12,
+                  "energy": 4.470621219055346e-10
+                }
+              ],
+              "outbound": [
+                {
+                  "packets": 9
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "check": "native-fast-gain-mute-unmute-retains-desired",
+          "gestureMs": 459,
+          "waitedForUiGain": false,
+          "hostAudio": [
+            {
+              "volume": 0.45,
+              "muted": false
+            }
+          ]
+        },
+        {
+          "check": "native-fast-mix-and-master-compose",
+          "hostAudio": [
+            {
+              "volume": 0.225,
+              "muted": true
+            }
+          ]
+        },
+        {
+          "check": "native-voice-reconnect-new-peer-connections",
+          "rtp": [
+            {
+              "inbound": [
+                {
+                  "packets": 9,
+                  "energy": 0
+                }
+              ],
+              "outbound": [
+                {
+                  "packets": 9
+                }
+              ]
+            },
+            {
+              "inbound": [
+                {
+                  "packets": 9,
+                  "energy": 9.279936701666325e-05
+                }
+              ],
+              "outbound": [
+                {
+                  "packets": 9
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "check": "native-voice-reconnect-retains-local-mix"
+        },
+        {
+          "check": "native-microphone-off"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "unit": {
+    "passed": 87,
+    "failed": 0,
+    "skipped": 5
+  },
+  "earlierProbe": {
+    "classification": "test-pointer-geometry error",
+    "actualGain": 0.49,
+    "muted": false,
+    "correction": "ordinary Home/PageUp/ArrowRight keys select exact45 without awaiting UI gain",
+    "includedInPassingRuns": false
+  },
+  "result": "af203 stale-snapshot desktop fast-mix blocker closed for this source candidate",
+  "limits": [
+    "Not packaged AppImage/EXE acceptance",
+    "Not Android runtime/physical devices",
+    "Not physical audible conversation",
+    "Not external networks/VPN/TURN",
+    "No rollout or publication; manual Roman AVD/profile/backend untouched"
+  ]
+}

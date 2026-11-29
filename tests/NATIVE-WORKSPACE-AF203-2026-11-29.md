@@ -29,3 +29,5 @@ The ordinary fast path failed and is retained as a failure. The separate settled
 Sanitized evidence: `evidence/native-workspace-af203-2026-11-29.json`. Full logs under `/home/khugardin/Documents/wwatcher-functional-checks/native-af203db/`: `run3.log` (core PASS, fast mixer FAIL), `voice-settled.log` (remaining voice PASS), and `product-fingerprints.json`. Playwright local-workspace screenshots do not include the separate WebContentsView composition and must not be used as full-window playback captures.
 
 Exact archive `npm test`:85 passed/0 failed/5 skipped. New native UI mixer requires correction/retest. Packaged AppImage, AndroidRoomScreen/APK, Windows, real microphones, external sources in this new workspace and independent networks/VPN/TURN are not established by this pass. Previous web/AppImage acceptance is not substituted for those cases.
+
+Follow-up: `NATIVE-FASTVOICE-CA34-2026-11-29.md` records three real fast-path passes after the integrated UI fix, without the settled flag. The af203 failure remains preserved as the before-fix evidence; its blocker is closed only for the explicitly tested ca34 Linux source candidate.
