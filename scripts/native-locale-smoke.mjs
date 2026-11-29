@@ -46,6 +46,7 @@ try{
  }
  await page.locator('#custom > summary').click();await page.locator('#address').fill(origin);await page.locator('form button[type=submit]').click();
  await page.waitForURL(origin+'/');await page.locator('#language .locale-trigger').waitFor();
+ await page.waitForFunction(()=>document.documentElement.lang==='zh');
  result.connectedRendererLanguage=await page.locator('html').getAttribute('lang');
  assert.equal(result.connectedRendererLanguage,'zh','Native language choice must survive first connection to the room renderer');
  assert.deepEqual(result.errors,[]);result.status='passed';
