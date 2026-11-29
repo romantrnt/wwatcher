@@ -1,0 +1,65 @@
+{
+  "uiSha": "52237971a085643b72464dcfc782108400d97208",
+  "serverSha": "e1b6e83020fbd455ea7ad503fbd3b53acfe6734f",
+  "realLocalBrowser": true,
+  "externalNetworkVerified": false,
+  "checks": [
+    {
+      "name": "ordinary creation defaults private; no catalog entry"
+    },
+    {
+      "name": "host publishes confirmed title; title is rendered as text"
+    },
+    {
+      "name": "source selected through UI exposes only approved preview metadata",
+      "imageState": {
+        "src": "https://i.ytimg.com/vi/M7lc1UVf-VE/hqdefault.jpg",
+        "complete": true,
+        "width": 480
+      },
+      "playbackVerified": false
+    },
+    {
+      "name": "duplicate landing tab adds one connection and no user",
+      "before": 3,
+      "after": 3,
+      "connectionsBefore": 4,
+      "connectionsAfter": 5
+    },
+    {
+      "name": "catalog tile opens ordinary invitation gate; live participant count becomes two"
+    },
+    {
+      "name": "guest settings cannot change publication"
+    },
+    {
+      "name": "host private transition removes tile through SSE"
+    },
+    {
+      "name": "private invitation and reload retain room access"
+    },
+    {
+      "name": "host republish and rename update tile"
+    },
+    {
+      "name": "explicit Public/title creation; last participant close removes tile"
+    },
+    {
+      "name": "visible online summary matches live server snapshot",
+      "onlineUsers": 4,
+      "onlineConnections": 8
+    }
+  ],
+  "errors": [],
+  "baseline": {
+    "onlineUsers": 1,
+    "onlineConnections": 1,
+    "publicRoomCount": 0
+  },
+  "after": {
+    "onlineUsers": 1,
+    "onlineConnections": 1,
+    "publicRoomCount": 0
+  },
+  "status": "passed"
+}
