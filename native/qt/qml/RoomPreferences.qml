@@ -27,7 +27,7 @@ ScrollView {
         width: settings.availableWidth
         spacing: 14
         Label { text:app.tr("Твоё имя");color:app.dim;font.pixelSize:12 }
-        TextField { id:name;Layout.fillWidth:true;maximumLength:32;selectByMouse:true;onTextEdited:settings.editingName=true }
+        AppField { id:name;Layout.fillWidth:true;maximumLength:32;selectByMouse:true;onTextEdited:settings.editingName=true }
         AppButton { text:app.tr("Сохранить");onClicked:{var value=name.text;app.send("preferences",{values:{nickname:value}},function(r){if(r.ok&&name.text===value)settings.editingName=false})} }
         Rectangle { Layout.fillWidth:true;Layout.preferredHeight:1;color:app.rule;Layout.topMargin:10 }
         RowLayout {
@@ -54,7 +54,7 @@ ScrollView {
             RadioButton { text:app.tr("Публичная");checked:settings.accessVisibility==="public";enabled:!settings.savingAccess;onClicked:{settings.accessVisibility="public";settings.editingAccess=true;settings.saveStatus="Несохранённые изменения"} }
         }
         Label { visible:app.room.isHost;text:app.tr("Название комнаты");color:app.dim;font.pixelSize:12 }
-        TextField { id:title;visible:app.room.isHost;Layout.fillWidth:true;maximumLength:64;selectByMouse:true;enabled:!settings.savingAccess;onTextEdited:{settings.accessTitle=text;settings.editingAccess=true;settings.saveStatus="Несохранённые изменения"} }
+        AppField { id:title;visible:app.room.isHost;Layout.fillWidth:true;maximumLength:64;selectByMouse:true;enabled:!settings.savingAccess;onTextEdited:{settings.accessTitle=text;settings.editingAccess=true;settings.saveStatus="Несохранённые изменения"} }
         AppButton {
             visible:app.room.isHost
             text:app.tr(settings.savingAccess?"Сохраняем…":"Сохранить")

@@ -276,7 +276,7 @@ ApplicationWindow {
             width:parent.width;spacing:14
             Label{text:"wwatcher · "+Client.nativeVersion;color:root.dim;font.pixelSize:12}
             Label{text:root.tr("Адрес сервера");font.pixelSize:12}
-            TextField{id:serverField;text:String(Client.serverUrl);selectByMouse:true;maximumLength:4096;Layout.fillWidth:true;placeholderText:"https://…"}
+            AppField{id:serverField;text:String(Client.serverUrl);selectByMouse:true;maximumLength:4096;Layout.fillWidth:true;placeholderText:"https://…"}
             Label{text:Client.connectionError;visible:text.length>0;textFormat:Text.PlainText;wrapMode:Text.Wrap;color:root.errorInk;Layout.fillWidth:true}
             RowLayout {
                 Layout.fillWidth:true

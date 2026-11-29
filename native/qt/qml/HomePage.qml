@@ -25,14 +25,14 @@ ScrollView {
             Layout.fillWidth: true
             spacing: 12
             Label { text: app.tr("Название комнаты"); color: app.dim; font.pixelSize: 12 }
-            TextField { id: title; placeholderText: app.tr("Необязательно"); maximumLength: 64; Layout.fillWidth: true; selectByMouse: true }
+            AppField { id: title; placeholderText: app.tr("Необязательно"); maximumLength: 64; Layout.fillWidth: true; selectByMouse: true }
             Label { text: app.tr("Доступ к комнате"); color: app.dim; font.pixelSize: 12; Layout.topMargin: 8 }
             RowLayout {
                 RadioButton { id: privateRoom; text: app.tr("Приватная"); checked: true }
                 RadioButton { text: app.tr("Публичная") }
             }
             Label { text: app.tr("Ссылка на видео"); color: app.dim; font.pixelSize: 12 }
-            TextField { id: url; placeholderText: app.tr("Можно добавить позже"); Layout.fillWidth: true; selectByMouse: true; maximumLength: 2048 }
+            AppField { id: url; placeholderText: app.tr("Можно добавить позже"); Layout.fillWidth: true; selectByMouse: true; maximumLength: 2048 }
             AppButton {
                 text: app.tr("Создать комнату"); symbol: "plus"; primary: true
                 enabled: app.ready && !app.busy
@@ -46,7 +46,7 @@ ScrollView {
             Layout.fillWidth: true
             spacing: 12
             Label { text: app.tr("Ссылка на комнату"); color: app.dim; font.pixelSize: 12 }
-            TextField { id: invite; placeholderText: "https://…/r/…"; Layout.fillWidth: true; selectByMouse: true; maximumLength: 2048; onAccepted: if(joinButton.enabled)joinButton.clicked() }
+            AppField { id: invite; placeholderText: "https://…/r/…"; Layout.fillWidth: true; selectByMouse: true; maximumLength: 2048; onAccepted: if(joinButton.enabled)joinButton.clicked() }
             AppButton { id: joinButton; text: app.tr("Войти"); symbol: "share"; primary: true; enabled: app.ready && !app.busy && invite.text.trim().length > 0; onClicked: app.send("join",{invitation:invite.text}) }
         }
         ColumnLayout {
