@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
    roomScreen.setImeVisible(keyboard);return insets;
   });
   web.setBackgroundColor(chrome.base);
-  WebSettings s=web.getSettings(); s.setUserAgentString(s.getUserAgentString()+" wwatcher/android"); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); s.setMediaPlaybackRequiresUserGesture(true);
+  WebSettings s=web.getSettings(); s.setUserAgentString(s.getUserAgentString()+" wwatcher/android"); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); s.setMediaPlaybackRequiresUserGesture(false);
   CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
   web.setWebViewClient(new WebViewClient() {
    @Override public void onPageStarted(WebView view,String url,android.graphics.Bitmap icon){roomState=null;view.setVisibility(View.INVISIBLE);if(roomBridge!=null)roomBridge.stop();}
@@ -157,7 +157,7 @@ public class MainActivity extends Activity {
   if (persist) getSharedPreferences(PREF,MODE_PRIVATE).edit().putString("server",url).apply();
   finishMic(false);
   if(roomBridge!=null)roomBridge.stop();roomState=null;
-  web.getSettings().setMediaPlaybackRequiresUserGesture(true);
+  web.getSettings().setMediaPlaybackRequiresUserGesture(false);
   server=url; failed=false; web.stopLoading(); web.loadUrl(url);
  }
  private void offline(String message) {
