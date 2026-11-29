@@ -37,7 +37,15 @@
       "setup-assets/**",
       "icons/icon.png",
       "locale.cjs",
-      "native-copy.cjs"
+      "native-copy.cjs",
+      "room.html",
+      "room.js",
+      "room.css",
+      "room-assets/**",
+      "room-host.cjs",
+      "room-preload.cjs",
+      "room-policy.cjs",
+      "room-client-v1.schema.json"
     ],
     "linux": {
       "category": "AudioVideo",

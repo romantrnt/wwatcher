@@ -5,9 +5,10 @@ const policy=require('./room-policy.cjs');
 
 /** Local workspace capabilities. The remote stage has no preload or privileged IPC. */
 class RoomHost {
- constructor(win,{own,settings,external,failure,ready,language}){
+ constructor(win,{own,settings,external,failure,ready,language,acceptState=()=>true}){
   this.win=win;this.own=own;this.settings=settings;this.external=external;this.failure=failure;this.ready=ready;this.language=language;
   this.roomFile=path.join(__dirname,'room.html');this.revision=0;this.closed=false;this.state=null;this.stage=null;this.busy=false;
+  this.acceptState=acceptState;
   this.view=new WebContentsView({webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true}});
   this.view.setVisible(false);win.contentView.addChildView(this.view);
   const wc=this.view.webContents;
@@ -63,7 +64,7 @@ class RoomHost {
   try{
    const state=await this.evaluate('(()=>{const c=window.wwatcherClient;if(!c)return null;c.attach();return c.snapshot();})()',false,1500);
    if(this.closed||revision!==this.revision||url!==wc.getURL())return;
-   if(policy.valid('snapshot',state)&&state.attached){this.state=state;this.publish({kind:'state',snapshot:state});this.layout();}
+   if(policy.valid('snapshot',state)&&state.attached){if(this.acceptState(state)){this.state=state;this.publish({kind:'state',snapshot:state});this.layout();}}
    else {this.view.setVisible(false);this.publish({kind:'error',code:'NOT_READY',message:''});}
   }catch{if(!this.closed&&revision===this.revision){this.view.setVisible(false);this.publish({kind:'error',code:'OFFLINE',message:''});}}
   if(!this.closed&&revision===this.revision)this.timer=setTimeout(()=>this.poll(),500).unref();

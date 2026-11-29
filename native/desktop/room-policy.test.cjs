@@ -25,7 +25,8 @@ test('stage bounds hide on malformed, hidden or off-window rectangles and respec
 });
 test('sharing constructs only the current room invitation on its engine origin',()=>{
  const p='/r/'+'A'.repeat(24),state={route:'room',room:{invitePath:p}};
- assert.equal(invite(state,p,'https://example.org/r/old'),'https://example.org'+p);
+ assert.equal(invite(state,p,'https://example.org'+p),'https://example.org'+p);
+ assert.equal(invite(state,p,'https://example.org/r/old'),null);
  for(const bad of ['https://evil.org'+p,'//evil.org'+p,'/r/'+'B'.repeat(24),'/r/short'])assert.equal(invite(state,bad,'https://example.org'),null);
  assert.equal(invite(state,p,'file:///app/room.html'),null);
  assert.equal(invite({...state,route:'home'},p,'https://example.org'),null);

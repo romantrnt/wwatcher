@@ -8,12 +8,14 @@ const {checkSigned,downloadVerified,verifyFile,replaceAppImage} = require('./upd
 const {DELAY_MS,shouldDiscover,availableHint}=require('./discovery.cjs');
 const {languageCode}=require('./locale.cjs');
 const {translate}=require('./native-copy.cjs');
+const {RoomHost}=require('./room-host.cjs');
 const OFFICIAL = 'https://170.168.16.240/';
 const setupFile = path.join(__dirname, 'setup.html');
 const prefs = {nodeIntegration:false, contextIsolation:true, sandbox:true, webSecurity:true};
 let win, panel, baseUrl, chosenUrl, failed = false, navigation = 0;
 let pendingRelease, releaseResult, discovery, checking, installing = false;
-let uiLanguage='ru', pendingLanguage=false;
+let uiLanguage='ru', pendingLanguage=false, roomHost;
+const remote=()=>roomHost?.webContents;
 const nativeText=text=>translate(text,uiLanguage);
 function localePath(){return path.join(app.getPath('userData'),'ui-language.json');}
 function saveLanguage(value,pending=false){
@@ -22,22 +24,22 @@ function saveLanguage(value,pending=false){
   if(app.isReady()) refreshMenu();
   return true;
 }
-async function applyPendingLanguage(attempt=0,url=win?.webContents.getURL(),revision=navigation){
-  if(!pendingLanguage||!win||win.isDestroyed()||!own(url)||exactSetup(url)||url!==win.webContents.getURL()||revision!==navigation)return;
+async function applyPendingLanguage(attempt=0,url=remote()?.getURL(),revision=navigation){
+  if(!pendingLanguage||!remote()||remote().isDestroyed()||!own(url)||url!==remote().getURL()||revision!==navigation)return;
   const language=uiLanguage,detail=JSON.stringify({language});
   let applied=false;
-  try{applied=await win.webContents.executeJavaScript("(()=>{if(!globalThis.wwatcherUI)return false;dispatchEvent(new CustomEvent('wwatcher:settings-change',{detail:"+detail+"}));return document.documentElement.lang==="+JSON.stringify(language)+"})()");}catch{}
-  if(!win||win.isDestroyed()||revision!==navigation||url!==win.webContents.getURL()||language!==uiLanguage)return;
+  try{applied=await remote().executeJavaScript("(()=>{if(!globalThis.wwatcherUI)return false;dispatchEvent(new CustomEvent('wwatcher:settings-change',{detail:"+detail+"}));return document.documentElement.lang==="+JSON.stringify(language)+"})()");}catch{}
+  if(!remote()||remote().isDestroyed()||revision!==navigation||url!==remote().getURL()||language!==uiLanguage)return;
   if(applied)saveLanguage(language,false);
   else if(attempt<50)setTimeout(()=>applyPendingLanguage(attempt+1,url,revision).catch(()=>{}),100).unref();
 }
 async function captureRemoteLanguage(){
-  if(pendingLanguage||!win||win.isDestroyed())return;
-  const url=win.webContents.getURL(),revision=navigation;
+  if(pendingLanguage||!remote()||remote().isDestroyed())return;
+  const url=remote().getURL(),revision=navigation;
   if(!own(url)||exactSetup(url))return;
   try{
-    const value=await Promise.race([win.webContents.executeJavaScript('document.documentElement.lang'),new Promise(resolve=>setTimeout(resolve,600))]);
-    if(!win.isDestroyed()&&revision===navigation&&url===win.webContents.getURL()&&own(url))saveLanguage(value);
+    const value=await Promise.race([remote().executeJavaScript('document.documentElement.lang'),new Promise(resolve=>setTimeout(resolve,600))]);
+    if(!remote().isDestroyed()&&revision===navigation&&url===remote().getURL()&&own(url))saveLanguage(value);
   }catch{}
 }
 const fsp = fs.promises;
@@ -73,7 +75,7 @@ function connect(url, persist = false) {
     try { fs.mkdirSync(app.getPath('userData'),{recursive:true}); fs.writeFileSync(configPath(),JSON.stringify({url}),{mode:0o600}); }
     catch { dialog.showErrorBox('wwatcher', nativeText('Не удалось сохранить адрес между запусками.')); }
   }
-  win.loadURL(url).catch(() => {
+  roomHost.connect(url).catch(() => {
     if (n !== navigation || win.isDestroyed()) return;
     failed = true; baseUrl = null; setup(win);
   });
@@ -205,13 +207,12 @@ function guard(target) {
     return {action:'deny'};
   });
   target.webContents.on('will-navigate',(event,url) => {
-    if (target === win && own(url) && !exactSetup(target.webContents.getURL())) return;
     event.preventDefault();
     if (url.startsWith('wwatcher-config:') && exactSetup(target.webContents.getURL())) command(target,url).catch(() => {});
     else if (url === ORIGIN && target === win) openSettings();
     else external(url);
   });
-  target.webContents.on('will-redirect',(event,url) => { if (target !== win || !own(url)) event.preventDefault(); });
+  target.webContents.on('will-redirect',event => event.preventDefault());
 }
 function refreshMenu(){
   Menu.setApplicationMenu(Menu.buildFromTemplate([
@@ -223,21 +224,18 @@ app.whenReady().then(() => {
   try{const saved=JSON.parse(fs.readFileSync(localePath(),'utf8'));const code=languageCode(saved.language);uiLanguage=code||'ru';pendingLanguage=Boolean(code&&saved.pending===true);}catch{}
   // Layout hint only; it never grants access or changes the room URL.
   app.userAgentFallback = app.userAgentFallback + " wwatcher/desktop";
-  win = new BrowserWindow({width:1180,height:800,minWidth:360,minHeight:520,backgroundColor:'#141414',autoHideMenuBar:true,icon:path.join(__dirname,'icons/icon.png'),webPreferences:prefs});
+  win = new BrowserWindow({width:1180,height:800,minWidth:360,minHeight:520,backgroundColor:'#141414',autoHideMenuBar:true,icon:path.join(__dirname,'icons/icon.png'),webPreferences:{...prefs,preload:path.join(__dirname,'room-preload.cjs')}});
+  roomHost=new RoomHost(win,{own,settings:openSettings,external:url=>{if(url===ORIGIN)openSettings();else external(url);},language:()=>uiLanguage,acceptState:state=>{if(pendingLanguage)return false;const code=languageCode(state.preferences.language);if(code&&code!==uiLanguage)saveLanguage(code);return true;},ready:()=>applyPendingLanguage().catch(()=>{}),failure:()=>{if(!win.isDestroyed()){failed=true;baseUrl=null;setup(win);}}});
   refreshMenu();
-  session.defaultSession.setPermissionCheckHandler((_wc, permission, origin) => permission === 'media' && own(origin));
+  session.defaultSession.setPermissionCheckHandler((wc, permission, origin) => wc===remote() && permission === 'media' && own(origin));
   session.defaultSession.setPermissionRequestHandler(async (wc, permission, callback, details) => {
-    if (wc !== win.webContents || permission !== 'media' || !own(details.requestingUrl) || !details.mediaTypes?.length || details.mediaTypes.some(t => t !== 'audio')) return callback(false);
+    if (wc !== remote() || permission !== 'media' || !own(details.requestingUrl) || !details.mediaTypes?.length || details.mediaTypes.some(t => t !== 'audio')) return callback(false);
     const origin = new URL(baseUrl).origin;
     const answer = await dialog.showMessageBox(win,{type:'question',buttons:['Нет','Разрешить'].map(nativeText),defaultId:0,cancelId:0,message:nativeText('Разрешить микрофон для разговора в комнате?'),detail:origin});
     callback(answer.response === 1 && own(details.requestingUrl));
   });
   guard(win);
-  win.webContents.on('did-finish-load',()=>applyPendingLanguage().catch(()=>{}));
   win.webContents.on('will-prevent-unload',e => e.preventDefault());
-  win.webContents.on('did-navigate',(_event,url,code) => {
-    if (own(url) && code >= 500) { failed = true; baseUrl = null; setup(win); }
-  });
 
   discovery=loadDiscovery();
   connect(validUrl(process.env.WWATCHER_URL||'')||loadConfig()||OFFICIAL);

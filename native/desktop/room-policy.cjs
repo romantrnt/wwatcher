@@ -48,6 +48,6 @@ function bounds(value,width,height,zoom=1){
 }
 function invite(snapshot,invitePath,engineURL){
  if(!snapshot||snapshot.route!=='room'||snapshot.room?.invitePath!==invitePath||!/^\/r\/[A-Za-z0-9_-]{24}$/.test(invitePath))return null;
- try{const base=validUrl(engineURL);return base?new URL(invitePath,base).href:null;}catch{return null;}
+ try{const base=validUrl(engineURL);if(!base)return null;const url=new URL(base);if(url.pathname.replace(/^\/room\//,'/r/').replace(/\/$/,'')!==invitePath)return null;return new URL(invitePath,url.origin).href;}catch{return null;}
 }
 module.exports={valid,trusted,bounds,invite};

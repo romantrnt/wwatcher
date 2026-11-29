@@ -22,7 +22,7 @@ test('remote/subframe callers cannot reach desktop room host capabilities',async
  assert.equal(settings,0);await handlers.get('wwatcher:room-settings')(trusted);assert.equal(settings,1);
  await handlers.get('wwatcher:room-fullscreen')(trusted,'true');assert.equal(fullscreen,false);
  await handlers.get('wwatcher:room-fullscreen')(trusted,true);assert.equal(fullscreen,true);
- const invitePath='/r/'+'A'.repeat(24);host.state={route:'room',room:{invitePath}};
+ const invitePath='/r/'+'A'.repeat(24);host.state={route:'room',room:{invitePath}};host.webContents.url='https://example.org'+invitePath;
  assert.equal((await handlers.get('wwatcher:room-share')(trusted,invitePath,'copy')).ok,true);assert.equal(copied[0],'https://example.org'+invitePath);
  assert.equal((await handlers.get('wwatcher:room-share')(trusted,'https://evil.org','copy')).code,'FORBIDDEN');
  const request={version:1,requestId:'test_1',type:'playPause',sourceVersion:0};
