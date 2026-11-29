@@ -37,6 +37,7 @@ async function until(fn) {
     const call=(method,params={})=>new Promise((resolve,reject)=>{const n=++id;const timer=setTimeout(()=>{pending.delete(n);reject(Error(`CDP timeout: ${method}`));},5000);pending.set(n,{resolve,reject,timer});ws.send(JSON.stringify({id:n,method,params}));});
     const evaluate=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true})).result.value;
     await until(()=>evaluate("!!document.querySelector('#connection:not([hidden])') && !!document.querySelector('form')"));
+    if(process.env.WWATCHER_SMOKE_TAG) assert.equal(await evaluate("new URL(location.href).searchParams.get('version')"),process.env.WWATCHER_SMOKE_TAG);
     assert.equal(await evaluate("typeof require + '/' + typeof process"),'undefined/undefined');
     const screenshot=await call('Page.captureScreenshot',{format:'png'});
     await fs.writeFile(path.join(output,'linux-setup.png'),Buffer.from(screenshot.data,'base64'));

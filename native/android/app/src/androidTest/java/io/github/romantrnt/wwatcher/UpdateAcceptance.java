@@ -1,0 +1,70 @@
+package io.github.romantrnt.wwatcher;
+
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import java.io.*;
+import java.net.*;
+import java.security.MessageDigest;
+import java.security.cert.Certificate;
+import javax.net.ssl.HttpsURLConnection;
+
+/** Emulator acceptance only; never included in the production APK. */
+public final class UpdateAcceptance extends Instrumentation {
+ private Bundle options;
+ private byte[] served;
+ @Override public void onCreate(Bundle args) { options=args==null?new Bundle():args;start(); }
+ private byte[] asset(String name)throws Exception {
+  try(InputStream in=getContext().getAssets().open(name);ByteArrayOutputStream out=new ByteArrayOutputStream()){in.transferTo(out);return out.toByteArray();}
+ }
+ private String hash(byte[] bytes)throws Exception {
+  StringBuilder s=new StringBuilder();for(byte b:MessageDigest.getInstance("SHA-256").digest(bytes))s.append(String.format("%02x",b&255));return s.toString();
+ }
+ private Updates.Candidate candidate(byte[] bytes)throws Exception {
+  return new Updates.Candidate("v0.2.1-rc.1","wwatcher-0.2.1-android-release.apk",hash(bytes),3,bytes.length);
+ }
+ private void require(boolean ok,String message){if(!ok)throw new AssertionError(message);}
+ private void reject(Updates.Candidate c,byte[] bytes,Context context)throws Exception {
+  served=bytes;
+  try{File f=Updates.download(c,context);f.delete();throw new AssertionError("Untrusted APK accepted");}catch(SecurityException expected){}
+ }
+ @Override public void onStart() {
+  Bundle result=new Bundle();
+  try {
+   Context context=getTargetContext();
+   require(context.getPackageManager().getPackageInfo(context.getPackageName(),0).getLongVersionCode()==2,"Install published code 2 baseline first");
+   // Only the instrumentation process substitutes transport; production trust and PackageManager stay real.
+   URL.setURLStreamHandlerFactory(protocol->"https".equals(protocol)?new URLStreamHandler(){
+    @Override protected URLConnection openConnection(URL url){return new HttpsURLConnection(url){
+     @Override public void connect(){} @Override public void disconnect(){} @Override public boolean usingProxy(){return false;}
+     @Override public int getResponseCode(){return 200;}
+     @Override public InputStream getInputStream(){return new ByteArrayInputStream(served);}
+     @Override public String getCipherSuite(){return "acceptance fixture";}
+     @Override public Certificate[] getLocalCertificates(){return null;}
+     @Override public Certificate[] getServerCertificates(){return null;}
+    };}
+   }:null);
+   byte[] valid=asset("valid.apk"),unsigned=asset("unsigned.apk");
+   Updates.Candidate update=candidate(valid);
+   served=valid;File verified=Updates.download(update,context);require(verified.isFile(),"Verified file missing");verified.delete();
+   reject(candidate(unsigned),unsigned,context); // Correct hash: signer gate must reject.
+   byte[] damaged=valid.clone();damaged[damaged.length/2]^=1;reject(update,damaged,context);
+   File cache=new File(context.getCacheDir(),Updates.DIRECTORY);
+   require(cache.listFiles()!=null&&cache.listFiles().length==0,"Rejected APK left in cache");
+   context.getSharedPreferences("wwatcher",Context.MODE_PRIVATE).edit().putString("native_acceptance","preserve-through-update").commit();
+   result.putString("checks","production APK accepted; unsigned APK rejected with correct SHA; corrupted APK rejected; failed staging cleaned");
+   if("install".equals(options.getString("mode"))) {
+    served=valid;File staged=Updates.download(update,context);
+    MainActivity activity=(MainActivity)startActivitySync(new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    runOnMainSync(()->{try{
+     var field=MainActivity.class.getDeclaredField("stagedUpdate");field.setAccessible(true);field.set(activity,staged);
+     var method=MainActivity.class.getDeclaredMethod("installPending",boolean.class);method.setAccessible(true);method.invoke(activity,true);
+    }catch(Exception e){throw new RuntimeException(e);}});
+    result.putString("installer","normal installPending handler; awaiting Android permission and installer confirmation");
+    sendStatus(0,result); // Keep provider alive until the operator confirms or cancels the system UI.
+   }else finish(Activity.RESULT_OK,result);
+  }catch(Throwable error){result.putString("failure",error.toString());finish(Activity.RESULT_CANCELED,result);}
+ }
+}

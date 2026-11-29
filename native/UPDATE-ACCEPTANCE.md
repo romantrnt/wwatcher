@@ -19,3 +19,13 @@ Completed so far: 11 desktop policy/release/update tests; Android verifier and d
 A separate local 0.2.1 candidate is being built under `dist/native/upgrade-candidate/` solely for upgrade acceptance. It is not a published release or a version bump of the source checkout. Physical Android: `adb devices` was empty. Physical Windows: unavailable. Further acceptance results will be appended before handoff.
 
 Designer coordination was sent to task `6b0b6a45-21b0-83ea-a5d8-8ea3519340f1`: this work owns packaging/update verification; existing screen files and designer styling remain in that task's scope. No release or deployment is authorized by this parallel task.
+
+## Resumed acceptance
+
+Separate candidate `v0.2.1-rc.1`, code 3, has been built locally with the original APK key. Candidate APK SHA256: `dfc550dfe53b9091aa7fef767eace72fd62e27d0af0324cd8e4986aa2455940f`; AppImage: `bbaf4fcdf86733aaf938a9b17fb28386d59b0cf42d4a2a57df72aa9fac4785ec`; EXE: `9c9af0def014772bf0fce0ea1263db4a992cc9d3bc19e69eea012bb3fe18fd61`. The Windows acceptance build uses `compression=store` to bound resource use; production packaging settings are unchanged. These candidates are not published releases.
+
+`scripts/native-update-acceptance.cjs` passed with actual packages: unsigned/tampered metadata and replay are rejected; damaged bytes on each platform are rejected and removed; real AppImage atomic replacement retains an independent original backup and an adjacent profile marker. Manifest transport uses fixture responses and an ephemeral in-memory test key; production pins and the manifest private key are untouched. The replaced AppImage then passed the real entry-point smoke with expected tag `v0.2.1-rc.1`.
+
+Android 35 KVM emulator: the actual published release APK installed successfully. The instrumentation runner invokes the installed production `Updates.download` with local transport fixtures and the real Android PackageManager. It accepted the separately built release, rejected a hash-correct unsigned APK at identity/signature validation, rejected corrupted bytes, and verified failed staging cleanup. System installer interaction is in progress; do not count it as passed yet. Physical Android and physical Windows remain unavailable.
+
+Original package-icon selection received: `87EB28E3-F27C-4959-A7FF-0215BDD0C30D.jpg` (Library `libfile_fde3_f-c6c73c9aea9481918988ca42698ea204_d3b254e88cd0819185a0024bd7f7605f`). Designer task was asked for final PNG/ICO/Android launcher resources. This task has not altered graphics or substituted the corner wordmark as a package icon.
