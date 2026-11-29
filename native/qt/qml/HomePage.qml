@@ -59,13 +59,14 @@ ScrollView {
             Repeater {
                 model: app.publicRooms
                 delegate: ItemDelegate {
+                    id: publicRoom
                     required property var modelData
                     Layout.fillWidth: true
                     implicitHeight: 64
                     text: (modelData.title || app.tr("Комната без названия")) + " · " + modelData.participants
                     icon.source: "qrc:/wwatcher/assets/icons/people.svg"
                     icon.color: app.ink
-                    contentItem: Label { text: parent.text; textFormat: Text.PlainText; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight; leftPadding: 36 }
+                    contentItem: RowLayout { spacing:12; Image { source: "qrc:/wwatcher/assets/icons/people.svg"; Layout.preferredWidth:18; Layout.preferredHeight:18; opacity:app.light?0.65:1 } Label { text:publicRoom.text; textFormat:Text.PlainText; elide:Text.ElideRight; Layout.fillWidth:true } }
                     background: Rectangle { color: app.panel; radius: 10 }
                     onClicked: app.send("join",{invitation:"/r/"+modelData.id})
                 }

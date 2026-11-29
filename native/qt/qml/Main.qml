@@ -273,7 +273,17 @@ ApplicationWindow {
             Label{text:"wwatcher · "+Client.nativeVersion;color:root.dim;font.pixelSize:12}
             Label{text:root.tr("Адрес сервера");font.pixelSize:12}
             TextField{id:serverField;text:String(Client.serverUrl);selectByMouse:true;maximumLength:4096;Layout.fillWidth:true;placeholderText:"https://…"}
-            Label{text:Client.connectionError;visible:text.length>0;wrapMode:Text.Wrap;color:root.errorInk;Layout.fillWidth:true}
+            Label{text:Client.connectionError;visible:text.length>0;textFormat:Text.PlainText;wrapMode:Text.Wrap;color:root.errorInk;Layout.fillWidth:true}
+            RowLayout {
+                Layout.fillWidth:true
+                Label{text:root.tr("Язык");Layout.fillWidth:true}
+                ComboBox { model:[{code:"ru",label:"Русский"},{code:"en",label:"English"},{code:"zh",label:"中文"}];textRole:"label";valueRole:"code";currentIndex:root.lang==="en"?1:root.lang==="zh"?2:0;displayText:root.lang==="zh"?"中文":root.lang.toUpperCase();enabled:root.ready;onActivated:root.send("preferences",{values:{language:currentValue}}) }
+            }
+            RowLayout {
+                Layout.fillWidth:true
+                Label{text:root.tr("Тема");Layout.fillWidth:true}
+                ComboBox {model:[root.tr("Тёмная тема"),root.tr("Светлая тема")];currentIndex:root.light?1:0;enabled:root.ready;onActivated:root.send("preferences",{values:{theme:currentIndex===1?"light":"dark"}})}
+            }
             CheckBox{text:root.tr("Движущийся фон");checked:root.backgroundMotion;onToggled:root.backgroundMotion=checked}
             AppButton{text:root.tr("Подключиться");primary:true;onClicked:if(Client.connectServer(serverField.text))connectionDialog.close()}
         }
