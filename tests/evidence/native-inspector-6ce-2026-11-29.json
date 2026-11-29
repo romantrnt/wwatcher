@@ -1,0 +1,252 @@
+{
+  "candidate": "6ce5487a89b1b24a55a90f89df43b25d2a24566d",
+  "scope": "one actual source Electron inspector/media/draft/server-ack focused case",
+  "fingerprints": {
+    "candidate": "6ce5487a89b1b24a55a90f89df43b25d2a24566d",
+    "files": [
+      {
+        "path": "native/desktop/main.cjs",
+        "sha256": "5f1f1f579f8850910db44adc1510e50e3d275854843b718037f3bc20d3a8dc03",
+        "matchesCandidate": true
+      },
+      {
+        "path": "native/desktop/room-host.cjs",
+        "sha256": "b78f6af78c096d6207de3edb6059df0e3f14f0575fdcedccff4f237ac835bc79",
+        "matchesCandidate": true
+      },
+      {
+        "path": "native/desktop/room-preload.cjs",
+        "sha256": "51f231fb0c285fff41044f0600b3beb03d5448404c2fc720a5faadc3fc82e245",
+        "matchesCandidate": true
+      },
+      {
+        "path": "native/desktop/room.js",
+        "sha256": "beeab2d0d5138a229f1334a607a23c37c6c5fe876e9d3cde086f7d1ae5a2a355",
+        "matchesCandidate": true
+      },
+      {
+        "path": "native/desktop/room.css",
+        "sha256": "50f34eeaaa370b762177df0f43240c5b6cdbc349cfb2698ec66648114184a38e",
+        "matchesCandidate": true
+      },
+      {
+        "path": "native/desktop/room.html",
+        "sha256": "d2fa5daeb64eaf46178b3d7a9bd94cf3d089bd565aeb27da1c1869ab6585f251",
+        "matchesCandidate": true
+      },
+      {
+        "path": "public/app.js",
+        "sha256": "c655537a8d3d1a30cfd1161fd38fa7932fb3da5f71d045b4478c2606f22446a5",
+        "matchesCandidate": true
+      },
+      {
+        "path": "public/native-client.js",
+        "sha256": "3d5b81154680227d3619f2e087aaf83015de13b38e489a43b5b624c45c499391",
+        "matchesCandidate": true
+      },
+      {
+        "path": "public/native-peer-mix.js",
+        "sha256": "a39e1e94580fd5e2c218187b3ae6f0aeccf383ae82ffcad520d8ae86de182f72",
+        "matchesCandidate": true
+      },
+      {
+        "path": "public/sources.js",
+        "sha256": "01d0da8080e8bf45556dc533a4acdd7bdac6711fdfeada21c41704df47d1dc95",
+        "matchesCandidate": true
+      },
+      {
+        "path": "public/voice.js",
+        "sha256": "e31468b41a417ef991fa3554f7a19fd9990afd14c85666cf6f1976e15d21f254",
+        "matchesCandidate": true
+      },
+      {
+        "path": "server/index.mjs",
+        "sha256": "bd7654fd33f141906a6d05a13d191e38e171097b55e182050600b833ed764008",
+        "matchesCandidate": true
+      }
+    ]
+  },
+  "focusedResult": {
+    "candidate": "6ce5487a89b1b24a55a90f89df43b25d2a24566d",
+    "scope": "one actual source Electron inspector/media/draft/server-ack focused case",
+    "fixtureMedia": true,
+    "syntheticMicrophones": true,
+    "checks": [
+      {
+        "check": "long-mp4-actual-autostart-or-local-unlock",
+        "media": {
+          "position": 0.2595,
+          "duration": 120,
+          "playing": true,
+          "ended": false,
+          "ready": 4,
+          "frames": 10
+        }
+      },
+      {
+        "check": "participants-inspector-main-frames-continue",
+        "before": {
+          "position": 2.9332,
+          "duration": 120,
+          "playing": true,
+          "ended": false,
+          "ready": 4,
+          "frames": 74
+        },
+        "after": {
+          "position": 3.5519,
+          "duration": 120,
+          "playing": true,
+          "ended": false,
+          "ready": 4,
+          "frames": 90
+        },
+        "nativeStage": {
+          "visible": true,
+          "bounds": {
+            "x": 280,
+            "y": 118,
+            "width": 652,
+            "height": 590
+          }
+        }
+      },
+      {
+        "check": "inspector-fast-mix-master",
+        "gestureMs": 225,
+        "waitedForUi45": false,
+        "audio": [
+          {
+            "volume": 0.225,
+            "muted": false
+          }
+        ]
+      },
+      {
+        "check": "fast-mix-does-not-hide-or-stop-main-video",
+        "before": {
+          "position": 3.822,
+          "duration": 120,
+          "playing": true,
+          "ended": false,
+          "ready": 4,
+          "frames": 96
+        },
+        "after": {
+          "position": 4.441,
+          "duration": 120,
+          "playing": true,
+          "ended": false,
+          "ready": 4,
+          "frames": 112
+        },
+        "nativeStage": {
+          "visible": true,
+          "bounds": {
+            "x": 280,
+            "y": 118,
+            "width": 652,
+            "height": 590
+          }
+        }
+      },
+      {
+        "check": "mounted-chat-draft-scroll-and-hidden-incoming-message",
+        "scroll": 120
+      },
+      {
+        "check": "settings-inspector-pending-keeps-main-playing",
+        "before": {
+          "position": 4.8437,
+          "duration": 120,
+          "playing": true,
+          "ended": false,
+          "ready": 4,
+          "frames": 119
+        },
+        "after": {
+          "position": 5.457,
+          "duration": 120,
+          "playing": true,
+          "ended": false,
+          "ready": 4,
+          "frames": 135
+        },
+        "nativeStage": {
+          "visible": true,
+          "bounds": {
+            "x": 280,
+            "y": 118,
+            "width": 652,
+            "height": 590
+          }
+        }
+      },
+      {
+        "check": "access-remains-pending-until-real-server-frame",
+        "backendVisibility": "public",
+        "clientVisibility": "private",
+        "heldFrames": 1
+      },
+      {
+        "check": "access-saved-only-after-exact-authoritative-snapshot"
+      },
+      {
+        "check": "connection-loss-save-is-unconfirmed-not-saved",
+        "backendUnchanged": true,
+        "forgedResponses": false,
+        "serverForbiddenNotTested": true
+      },
+      {
+        "check": "unconfirmed-save-still-keeps-main-playing",
+        "before": {
+          "position": 11.9612,
+          "duration": 120,
+          "playing": true,
+          "ended": false,
+          "ready": 4,
+          "frames": 291
+        },
+        "after": {
+          "position": 12.579,
+          "duration": 120,
+          "playing": true,
+          "ended": false,
+          "ready": 4,
+          "frames": 306
+        },
+        "nativeStage": {
+          "visible": true,
+          "bounds": {
+            "x": 280,
+            "y": 118,
+            "width": 652,
+            "height": 590
+          }
+        }
+      }
+    ],
+    "errors": [],
+    "status": "passed"
+  },
+  "unit": {
+    "passed": 88,
+    "failed": 0,
+    "skipped": 5
+  },
+  "separateFinding": {
+    "status": "confirmed_on_6ce_fix949172d_awaits_integrated_runtime",
+    "description": "Accepted message with trailing raw whitespace remains in composer because raw draft is compared with trimmed submission",
+    "beforeFixEvidence": "/home/khugardin/Documents/wwatcher-functional-checks/native-6ce5487/inspector2/failure-local-ui.png"
+  },
+  "faultModel": {
+    "positive": "Real room backend state frame held then forwarded unchanged via Playwright connectToServer; no synthetic state",
+    "negative": "Owned WS disconnected before second save delivery; unchanged real backend, unconfirmed timeout; FORBIDDEN not fabricated"
+  },
+  "limits": [
+    "Source Electron/private Xvfb, not packaged release",
+    "Fixture MP4 and synthetic microphones",
+    "No Android/Windows/VPN/TURN or physical-device acceptance",
+    "User AVD/preview/profiles untouched"
+  ]
+}
