@@ -59,6 +59,8 @@ The room server shares playback state and chat, and coordinates voice connection
 
 ## apps and acceptance
 
+The desktop design shown below was rejected in manual review and is being redesigned; it is not accepted for final release. Android acceptance continues separately.
+
 The new apps use separate room interfaces around the existing media engine: Android Material screens with native sheets and composer; a local desktop workspace with queue, video and chat lanes. The web keeps its own interface. All clients connect to the same room server.
 
 | Actual Linux AppImage 0.2.7 | Windows EXE 0.2.7 under Wine |

@@ -169,5 +169,7 @@
     "Public trusted HTTPS candidate blocked by unavailable VPS administrative access; production untouched",
     "External networks/VPN/TURN relay not verified; no configured authorized TURN",
     "Native provider VK fallback disabled; unstable public DOM controller probes are not support"
-  ]
+  ],
+  "desktopManualUiAccepted": false,
+  "desktopManualFeedback": "Roman rejected the0.2.7 desktop workspace; existing designer is rebuilding desktop UX, theme-aware custom titlebar and full fish background. Package smoke remains factual historical evidence only."
 }
