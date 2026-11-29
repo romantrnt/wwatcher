@@ -176,6 +176,8 @@ function guard(target) {
   target.webContents.on('will-redirect',(event,url) => { if (target !== win || !own(url)) event.preventDefault(); });
 }
 app.whenReady().then(() => {
+  // Layout hint only; it never grants access or changes the room URL.
+  app.userAgentFallback = app.userAgentFallback + " wwatcher/desktop";
   win = new BrowserWindow({width:1180,height:800,minWidth:360,minHeight:520,backgroundColor:'#141414',autoHideMenuBar:true,webPreferences:prefs});
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     {label:'wwatcher',submenu:[{label:'Настройки приложения',accelerator:'CmdOrCtrl+Shift+S',click:openSettings},{role:'quit',label:'Закрыть'}]},

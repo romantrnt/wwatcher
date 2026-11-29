@@ -19,7 +19,8 @@ async function until(fn) {
   await fs.mkdir(output, {recursive:true});
   const profile = await fs.mkdtemp(path.join(os.tmpdir(),'wwatcher-smoke-'));
   const smokeTitle = `wwatcher smoke room ${Date.now()}`;
-  const server = createServer((req,res) => { res.setHeader('Content-Type','text/html'); res.end(`<!doctype html><title>${smokeTitle}</title><h1>Connected to the test room</h1>`); });
+  let fixtureUserAgent;
+  const server = createServer((req,res) => { fixtureUserAgent=req.headers['user-agent']; res.setHeader('Content-Type','text/html'); res.end(`<!doctype html><title>${smokeTitle}</title><h1>Connected to the test room</h1>`); });
   await new Promise(r => server.listen(0,'127.0.0.1',r));
   const live = process.env.WWATCHER_SMOKE_URL;
   const url = live || `http://127.0.0.1:${server.address().port}/room/native-smoke`;
@@ -46,6 +47,11 @@ async function until(fn) {
     await evaluate(`document.querySelector('input').value=${JSON.stringify(url)}; document.querySelector('form').requestSubmit()`);
     await until(()=>evaluate(live ? `location.href === ${JSON.stringify(url)} && !document.querySelector('#connection')` : `document.title === ${JSON.stringify(smokeTitle)}`));
     assert.equal(await evaluate('location.href'),url);
+    if(process.env.WWATCHER_SMOKE_CLIENT){
+      const marker='wwatcher/'+process.env.WWATCHER_SMOKE_CLIENT;
+      assert.ok((await evaluate('navigator.userAgent')).endsWith(marker));
+      if(!live) assert.ok(fixtureUserAgent.endsWith(marker));
+    }
     assert.equal(await evaluate("typeof require + '/' + typeof process"),'undefined/undefined');
     assert.equal(JSON.parse(await fs.readFile(path.join(profile,'server.json'),'utf8')).url,url);
     const roomShot=await call('Page.captureScreenshot',{format:'png'});

@@ -33,7 +33,8 @@
       "releases.cjs",
       "update.cjs",
       "discovery.cjs",
-      "update-public.pem"
+      "update-public.pem",
+      "setup-assets/**"
     ],
     "linux": {
       "category": "AudioVideo",

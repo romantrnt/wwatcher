@@ -45,3 +45,9 @@ The newly staged Windows EXE also started successfully in the same isolated Wine
 The owned Android AVD was shut down cleanly after the screenshots and update checks. No physical device, user AVD or user Wine prefix was modified. The original chosen package icon and the distinct UI contract remain pending designer handoff; test packages deliberately retain the baseline graphics.
 
 A separate functional task reported successful published-AppImage playback against its local backend, using an independent profile. Its evidence is `/tmp/wwatcher-desktop-playback-functional.log` and `tests/playback-functional.mjs` in `/home/khugardin/Documents/wwatcher-playback-check`; this task did not rerun or modify those playback tests.
+
+## Agreed UI packaging contract
+
+Designer task confirmed: keep the existing room URL and APIs, append `wwatcher/android` to WebView User-Agent and `wwatcher/desktop` to Electron User-Agent, using these only as layout hints. The web UI owns `data-client` selection. The package file list now includes `setup-assets/**` for the designer's future dark/light videos. Desktop setup UI and Android settings/StudioChrome remain designer-owned.
+
+Launcher assets were copied byte-for-byte from designer commit `778154ba4aea0b8d05197cfccc2be764811c7905`. Android now references `@mipmap/ic_launcher` for standard and round launchers. Source/target hashes are recorded in `native/acceptance/brand-assets-2026-11-29.json`. The source desktop PNG is 508x512; the designer was asked for a final square export rather than changing artwork in this task. New UI snapshots remain pending the separate UI commit.
