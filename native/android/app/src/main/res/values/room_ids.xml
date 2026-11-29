@@ -1,4 +1,5 @@
 <resources>
+ <item type="id" name="native_room_watch"/>
  <item type="id" name="native_room_nav"/>
  <item type="id" name="native_room_source_url"/>
  <item type="id" name="native_room_message"/>
