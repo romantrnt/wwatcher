@@ -14,11 +14,14 @@ The first viewport contains the two-line handwritten question and actions, witho
 
 Web uses player left / companion right, stacked on narrow screens. Desktop adds a window-filling watch layout and a separate connection/update React view (`ui/desktop.tsx`). Android has a native app bar, bottom room navigation and Material settings bottom sheet. The platform marker is the agreed `wwatcher/android` or `wwatcher/desktop` UA suffix; room URLs and functional actions are unchanged.
 
-UI changes do not replace the functional executor's playback/voice commits. Preserve c71d565 playback hunks and 22fd221 voice work when merging. `tests/browser-smoke.mjs` now uses honest Node polling for RTP; an older async browser predicate was insufficient evidence. Native executor owns packaging/installer/updates. This UI checkpoint still needs real integrated Android/Linux captures and Windows runtime acceptance.
+UI changes do not replace the functional executor's playback/voice commits. Preserve c71d565 playback hunks and 22fd221 voice work when merging. `tests/browser-smoke.mjs` now uses honest Node polling for RTP; an older async browser predicate was insufficient evidence. Native executor owns packaging/installer/updates. The final locale/empty-room UI still needs the native executor's new integrated Android/Linux captures. Earlier real Android release, Linux AppImage and EXE-under-Wine runs exist, but do not certify this latest candidate or physical Windows.
 
 ## Current checks
 
-- Unit suite: 58 passed, 0 failed, 5 optional external-source skips.
+- Unit suite: 61 passed, 0 failed, 5 optional external-source skips.
+- Ordinary empty creation: six Chromium web/Android-UA/desktop-UA private/public paths open without a source dialog or source autofocus. Explicit Add Video opens it; creation with a URL decodes the real video. UA layout checks are not native package execution.
+- Shared native copy: RU/EN/中文 dictionaries, exact OS prompt keys, safe template substitution and CJS/ES agreement. Native desktop renderer locale menu/update states pass all three languages. Native integration/persistence are checked separately.
+- Clean transparent ww favicon verified in real Chromium light/dark browser tabs. The favicon does not replace the package launcher or wordmark.
 - Responsive UI acceptance: 320/390/768/1024/1440px. Create/join, invitation errors, source detection/error, keyboard tabs, participant mix controls, clipboard, settings, preference persistence; no overflow or page errors.
 - Frontend regressions: original Knowns button geometry/skin, popup escape/clipping, modal ownership, stable nodes, immutable assets and cached reload passed.
 - Discovery UI: actual public creation, tile entry gate, participants, title update, private removal and republication passed on exact e1b6e83 backend. RU/EN/ZH, dark/light at390/1440 passed.
@@ -26,7 +29,7 @@ UI changes do not replace the functional executor's playback/voice commits. Pres
 
 ## Preview backend
 
-For discovery, the process on19832 uses an exact temporary copy of server/ from e1b6e83 at `/tmp/wwatcher-discovery-preview-e1b6e83`, with public/ symlinked to this worktree. UI tree server files are unchanged. A clean integration must include e1b6e83 from the functional task.
+For discovery, the process on19832 uses an exact copy of server/ from e1b6e83 at `dist/ui-preview/backend-e1b6e83`, with public/ symlinked to this worktree. Transient user services `wwatcher-ui-preview19832` and `wwatcher-ui-watch19832` keep the local preview and save/rebuild loop alive across tool disconnects; they are not enabled for boot or public deployment. UI tree server files are unchanged. A clean integration must include e1b6e83 from the functional task.
 
 ## Asset provenance
 
@@ -37,3 +40,9 @@ Exact Devault films: `/art/devault-tiles.mp4` from `u-pa7qt6jf/full-927cce7d.mp4
 Fonts are self-hosted with OFL licenses: Onest, Bad Script, regular Playwrite AU SA (no guide lines), LXGW WenKai TC, Noto Sans SC, Geist Mono. Chinese font subsets include current interface strings. Trial SONKO and type-study pages are local experiments and are not included in the checkpoint.
 
 Knowns: https://ui.knowns.dev/r/ (MIT). ascii-reveal0.3.0: https://github.com/quanhoangindex/ascii-reveal (MIT); real dither skeleton/reveal follow resource readiness. Source icons use monochrome Simple Icons marks (CC0). Lucide icons use their shipped ISC license.
+
+## Latest handoff
+
+Product UI: `e7722ec8eb2c71737505c7d3606c217362b0774c`, after native locale/composer fix `d12e648`. Native Back contract is `window.wwatcherUI.back():boolean`; true consumes a UI layer, false permits the native fallback. Keep the native executor's origin-scoped bridge and timeout. The native shell owns connection/update/language settings; media, chat and queue still use the shared renderer. Do not label those surfaces fully native Views.
+
+Fresh web captures and captions: `docs/ui-acceptance/2026-11-29/web-captures.json`. They show the real Chromium renderer and decoded CC0 media on the local candidate, not production or a native package. Latest package locale, full-process host-right persistence, complete Android RTP and physical Windows remain separate checks.

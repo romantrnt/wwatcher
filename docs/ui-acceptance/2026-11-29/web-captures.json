@@ -1,0 +1,15 @@
+{
+  "commit": "e7722ec8eb2c71737505c7d3606c217362b0774c",
+  "backend": "e1b6e83",
+  "source": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+  "realDecodedVideo": true,
+  "errors": [],
+  "scope": "Actual Chromium web UI, not native package or production deployment",
+  "captions": {
+    "web-home-ru-dark.png": "Web — Russian home, exact supplied ASCII background.",
+    "web-language-zh.png": "Web — Chinese selected; other languages appear only in the open Knowns menu.",
+    "web-room-en-dark.png": "Web — real decoded CC0 MP4, player and chat side by side.",
+    "web-room-en-light.png": "Web — light room theme, same live room.",
+    "web-room-zh-mobile.png": "Mobile web — Chinese room with stacked player and chat."
+  }
+}
