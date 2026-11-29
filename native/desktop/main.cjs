@@ -28,7 +28,7 @@ function setup(target, custom = false) {
 function openSettings() {
   if (failed) { setup(win); return; }
   if (panel && !panel.isDestroyed()) { panel.focus(); return; }
-  panel = new BrowserWindow({parent:win,modal:true,width:580,height:580,minWidth:350,minHeight:440,autoHideMenuBar:true,backgroundColor:'#141414',webPreferences:prefs});
+  panel = new BrowserWindow({parent:win,modal:true,width:580,height:580,minWidth:350,minHeight:440,autoHideMenuBar:true,backgroundColor:'#141414',icon:path.join(__dirname,'icons/icon.png'),webPreferences:prefs});
   panel.on('closed', () => { panel = undefined; });
   guard(panel);
   setup(panel);
@@ -178,7 +178,7 @@ function guard(target) {
 app.whenReady().then(() => {
   // Layout hint only; it never grants access or changes the room URL.
   app.userAgentFallback = app.userAgentFallback + " wwatcher/desktop";
-  win = new BrowserWindow({width:1180,height:800,minWidth:360,minHeight:520,backgroundColor:'#141414',autoHideMenuBar:true,webPreferences:prefs});
+  win = new BrowserWindow({width:1180,height:800,minWidth:360,minHeight:520,backgroundColor:'#141414',autoHideMenuBar:true,icon:path.join(__dirname,'icons/icon.png'),webPreferences:prefs});
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     {label:'wwatcher',submenu:[{label:'Настройки приложения',accelerator:'CmdOrCtrl+Shift+S',click:openSettings},{role:'quit',label:'Закрыть'}]},
     {label:'Вид',submenu:[{role:'reload',label:'Обновить страницу'},{role:'togglefullscreen',label:'На весь экран'}]},

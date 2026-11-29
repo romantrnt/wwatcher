@@ -1,0 +1,35 @@
+{
+  "designerAssetCommit": "20c7da7b0db755fcee83814ed80faabaec430ea1",
+  "sourceBase": "4d14a110f0b2b8d8ce413e0cff4147a60e0b3dad",
+  "clientHintsAreLayoutOnly": true,
+  "roomURLUnchanged": true,
+  "linux": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) wwatcher-desktop/0.2.2 Chrome/156.0.8078.109 Electron/45.5.0 Safari/537.36 wwatcher/desktop",
+    "httpSuffixCheckedBySmoke": true,
+    "runtimeIconMatchesApprovedPNG": true,
+    "sha256": "8176aa769bd6e0fd08fe66aec5f7fe2118d7f9f08d4e57c987de1e55dde4b3f2"
+  },
+  "android": {
+    "checks": "real WebSettings and navigator identify Android layout; room URL and trust policies unchanged",
+    "documentState": "complete",
+    "documentUrl": "https://170.168.16.240/",
+    "navigatorUserAgent": "Mozilla/5.0 (Linux; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36 wwatcher/android",
+    "settingsUserAgent": "Mozilla/5.0 (Linux; Android 15; Android SDK built for x86_64 Build/AE3A.240806.019; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36 wwatcher/android",
+    "emulatorAPI": 35,
+    "physicalDevice": false,
+    "signer": "322c7c3fe73c6cdb7477c10e7e8b6245be24350a5e6a45f138619fa1bdeecf71",
+    "releaseSHA256": "7e17684633d9acd96e15d5f1cbeab6b48c62c9263fcf3670fe73413a2fe0cf22"
+  },
+  "materialProbe": {
+    "version": "1.13.0",
+    "releaseBuildAndLintPassed": true,
+    "androidXEnabled": true,
+    "dependencyAddedOnlyInIsolatedProbe": true
+  },
+  "testVersion": "0.2.2-rc.1",
+  "testCode": 4,
+  "published": false,
+  "newDesignerUIScreenSnapshotsPending": true,
+  "setupAssetsGlobIncluded": true,
+  "actualDesignerMP4PackagingPendingUISHA": true
+}

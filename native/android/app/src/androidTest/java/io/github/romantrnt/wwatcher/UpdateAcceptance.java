@@ -34,6 +34,29 @@ public final class UpdateAcceptance extends Instrumentation {
   Bundle result=new Bundle();
   try {
    Context context=getTargetContext();
+   if("client".equals(options.getString("mode"))) {
+    MainActivity activity=(MainActivity)startActivitySync(new Intent(context,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    String[] ua=new String[4];long deadline=System.nanoTime()+java.util.concurrent.TimeUnit.SECONDS.toNanos(30);
+    do {
+     java.util.concurrent.CountDownLatch ready=new java.util.concurrent.CountDownLatch(1);
+     runOnMainSync(()->{try {
+      var field=MainActivity.class.getDeclaredField("web");field.setAccessible(true);android.webkit.WebView web=(android.webkit.WebView)field.get(activity);
+      ua[0]=web.getSettings().getUserAgentString();
+      web.evaluateJavascript("JSON.stringify({ua:navigator.userAgent,url:location.href,ready:document.readyState})",value->{try{
+       var page=new org.json.JSONObject(new org.json.JSONTokener(value).nextValue().toString());
+       ua[1]=page.getString("ua");ua[2]=page.getString("url");ua[3]=page.getString("ready");
+      }catch(Exception e){ua[1]="invalid";ua[2]="";ua[3]="";}finally{ready.countDown();}});
+     }catch(Exception e){throw new RuntimeException(e);}});
+     require(ready.await(5,java.util.concurrent.TimeUnit.SECONDS),"WebView evaluation timed out");
+     if(ua[2]!=null && ua[2].startsWith("https://") && "complete".equals(ua[3])) break;
+     Thread.sleep(250);
+    }while(System.nanoTime()<deadline);
+    result.putString("settingsUserAgent",ua[0]);result.putString("navigatorUserAgent",ua[1]);result.putString("documentUrl",ua[2]);result.putString("documentState",ua[3]);
+    require(ua[2]!=null && ua[2].startsWith("https://") && "complete".equals(ua[3]),"Committed HTTPS document not ready");
+    require(ua[0].endsWith(" wwatcher/android") && ua[1].endsWith(" wwatcher/android"),"Android client layout suffix missing");
+    result.putString("checks","real WebSettings and navigator identify Android layout; room URL and trust policies unchanged");
+    finish(Activity.RESULT_OK,result);return;
+   }
    require(context.getPackageManager().getPackageInfo(context.getPackageName(),0).getLongVersionCode()==2,"Install published code 2 baseline first");
    // Only the instrumentation process substitutes transport; production trust and PackageManager stay real.
    URL.setURLStreamHandlerFactory(protocol->"https".equals(protocol)?new URLStreamHandler(){

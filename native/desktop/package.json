@@ -34,7 +34,8 @@
       "update.cjs",
       "discovery.cjs",
       "update-public.pem",
-      "setup-assets/**"
+      "setup-assets/**",
+      "icons/icon.png"
     ],
     "linux": {
       "category": "AudioVideo",
