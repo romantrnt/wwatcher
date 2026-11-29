@@ -19,6 +19,7 @@ function Click([int]$x,[int]$y){[NativeWindow]::SetCursorPos($x,$y)|Out-Null;[Na
 function State { $s=& node "$Root/scripts/native-qt-inspect.mjs"; if($LASTEXITCODE -eq 0){return $s|ConvertFrom-Json};return $null }
 function Capture([string]$Name){$b=New-Object Drawing.Bitmap 800,600;$g=[Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save((Join-Path $Out $Name));$g.Dispose();$b.Dispose()}
 $env:HOST='127.0.0.1';$env:PORT='19846'
+$env:QT_FORCE_STDERR_LOGGING='1'
 $env:QTWEBENGINE_REMOTE_DEBUGGING='127.0.0.1:19860';$env:QT_SCALE_FACTOR='1';$env:QT_ENABLE_HIGHDPI_SCALING='0'
 $server=$null;$app=$null
 try {
