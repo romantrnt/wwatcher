@@ -15,7 +15,17 @@ WWATCHER_QT_PREFIX=/path/to/qt scripts/native-qt-build.sh
 WWATCHER_QT_PREFIX=/path/to/qt scripts/native-qt-run.sh
 ```
 
-Local Linux Qt 6.12 acceptance confirmed native room creation, source entry, decoded MP4 playback, pause and seek, animated fish, and light/中文 at 800×600. The executable is `dist/native/qt-build/wwatcher-qt`. The local packaged candidate is `dist/native/qt-package/wwatcher-qt-preview-linux-x86_64.AppImage` (SHA256 `34b8ae393eea1a5ab6b46aa2c741c1404287071f14c00d5558fd6b8404294992`): an ordinary FUSE launch on this Arch Linux laptop opened the native window with its bundled Qt/Multimedia runtime. For the matching local server, launch it with `--server http://127.0.0.1:19846/`. Other Linux distributions remain unverified. The AppImage is a candidate, not a published release. A newer local candidate adds a separate App settings screen, System/Light/Dark themes and native locale persistence through connection errors/retry. Native room/player/chat state remains mounted when opening settings. The first Windows WebView2 build passed ordinary native Create/Play on Windows CI (13 decoded H.264 frames); physical Windows remains unverified.
+The current local candidate uses source `ef437b2078e79fead578eab02442a90ad6f492a9` (0.3.0-rc.1). Linux acceptance confirmed ordinary room entry, native playback/queue/chat, preserved state through settings, English before the first visible frame and through connection errors, System/Light/Dark themes, fish recovery and persistent animation-off. The microphone permission bug was an incorrectly unscoped Qt permission enum. The corrected native Allow action captured the laptop's real input; an independent browser peer received increasing RTP packets and audio energy. This was a same-laptop test, not external-network acceptance.
+
+Ready local files (not a published release):
+
+| Platform | File | SHA256 |
+| --- | --- | --- |
+| Linux | `dist/native/qt-native-current/wwatcher-0.3.0-linux-x86_64.AppImage` | `e33112c2fee9c291ca278ba36c7d18e0718d2d69678c4f450f6958944b4af657` |
+| Windows | `dist/native/qt-native-current/windows/wwatcher-0.3.0-win-x64.exe` | `17bc8fde9abf509e3aad2973f897ca3f3eb910481fde2ff4f588c0b76484eaa0` |
+| Android | `dist/native/qt-release-candidate/wwatcher-0.3.0-android-release.apk` | `87a69071ef9916a3e4ba3f3e4db24a1a2c66141bb2b920506cb9762da86433d7` |
+
+For the matching local server: `./dist/native/qt-native-current/wwatcher-0.3.0-linux-x86_64.AppImage --server http://127.0.0.1:19846/`. Other Linux distributions remain unverified. Windows [CI run 46268237412](https://github.com/romantrnt/wwatcher/actions/runs/46268237412) installed the per-user EXE, retained the profile, decoded H.264 and checked Leave/Escape with the same player and restored focus. The EXE has no Authenticode publisher certificate. Physical Windows microphone acceptance remains open. Android signed code16 upgraded code15 in place and retained English/light preferences; native peer gain 43%, mute/unmute and master 50% produced actual audio volume 0.215. Its package ID and production signer remain unchanged.
 
 `scripts/native-qt-package.py` bundles the coherent Linux SDK with a trusted `WWATCHER_APPIMAGE_RUNTIME`. Windows uses `scripts/native-qt-windows.ps1 -QtPrefix ...` with MSVC 2022 and the manual **Native Qt Windows candidate** workflow; its artifacts do not publish a release.
 

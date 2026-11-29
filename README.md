@@ -59,30 +59,23 @@ The room server shares playback state and chat, and coordinates voice connection
 
 ## apps and acceptance
 
-The desktop design shown below was rejected in manual review and is being redesigned; it is not accepted for final release. Android acceptance continues separately.
+The current 0.3.0-rc.1 candidate has three separate interfaces: web, Android Material screens, and native Qt Quick on Linux/Windows. Qt uses a browser engine only for the video stage and room controller. Electron is historical and is not the new desktop release.
 
-The new apps use separate room interfaces around the existing media engine: Android Material screens with native sheets and composer; a local desktop workspace with queue, video and chat lanes. The web keeps its own interface. All clients connect to the same room server.
-
-| Actual Linux AppImage 0.2.7 | Windows EXE 0.2.7 under Wine |
+| Linux Qt AppImage | Windows Qt, installed in Windows CI |
 | --- | --- |
-| <img src="native/acceptance/screenshots/linux-room-027-1280.png" alt="Actual AppImage: queue, video and chat in a desktop workspace" width="580"> | <img src="native/acceptance/screenshots/windows-room-027-wine-zh.png" alt="Actual Windows EXE under Wine with Chinese settings and video" width="580"> |
+| <img src="docs/assets/platforms/current/linux-qt-room.png" alt="Actual Linux Qt AppImage with native controls and an active microphone" width="580"> | <img src="docs/assets/platforms/current/windows-qt-room.png" alt="Installed native Qt Windows app after returning from Leave with Escape" width="580"> |
 
-<img src="native/acceptance/screenshots/android-native-home-027.png" alt="Actual Android Material home on the disposable Android35 emulator" width="250">
+<img src="docs/assets/platforms/current/android-rooms.png" alt="Android35 emulator: native Rooms screen in signed code16" width="250"> <img src="docs/assets/platforms/current/android-watch.png" alt="Android native Watch and four room destinations" width="250">
 
-*These are local QA builds, not the published downloads below. Linux and Wine captures show the real app window and decoded video. Android0.2.7 upgraded in place with the existing signer and retained settings; its native home and empty-room entry ran, but a small-screen navigation defect remains open. Android video/voice acceptance is in progress. Wine is not physical Windows.*
+These are real candidate captures, not the published 0.2.0 downloads. Linux microphone permission and audio transmission to an independent browser peer passed with the laptop's real audio input. Windows CI installed the per-user EXE, retained its profile, decoded video, and returned from Leave with Escape without replacing the player. Android upgraded code15→16 without uninstalling and retained English/light preferences; its participant mute/volume and master volume compose correctly. Physical phones, physical Windows microphones and voice across external networks remain unverified.
 
-| Environment | Confirmed | Remaining acceptance |
-| --- | --- | --- |
-| Web | Earlier two-client video, queue, late join, reconnect and measured two-way RTP/mixer; exact-source reports linked below. | Final integrated public deployment, external networks, VPN/TURN relay. |
-| Android35 emulator | Signed code7→9 update without data removal, same signer/ID, normal HTTPS QA entry and Material room creation. | Small-screen navigation fix, daily room flow, video/voice, IME/Back/rotation/locales; physical phone. |
-| Linux AppImage0.2.7 | Actual package: create/chat/MP4 decode/pause/seek, 1280/800 layout. Earlier exact-source inspector/media continuity, acknowledged access save and fast mixer/RTP passed separately. | Final package after remaining Android fixes; physical microphone and external networks. |
-| Windows EXE0.2.7 | Actual portable EXE under Wine: create/chat/MP4/pause/seek; RU/EN/中文 and host authority retained after normal restart. | Physical Windows, real microphone and external networks. The EXE has no Authenticode signature. |
+The apps keep the player and chat state when visiting settings. Qt provides System/Light/Dark themes, persistent RU/EN/中文, native microphone confirmation and signed update verification. [Build and current candidate details](NATIVE.md) · [Windows candidate artifacts](https://github.com/romantrnt/wwatcher/actions/runs/46268237412)
 
-[Qualified package evidence and hashes](native/acceptance/room-packages-027-2026-11-29.md) · [Inspector/video acceptance](tests/NATIVE-INSPECTOR-6CE-2026-11-29.md) · [Chat acknowledgement](tests/NATIVE-CHAT-6A93018-2026-11-29.md)
-
-YouTube, Rutube, public Drive, MP4, WebM and HLS samples passed separate local tests; this does not guarantee every video. Provider access and embedding restrictions apply. VK support is not accepted: the official embed denied tested clips, and a top-level DOM pilot had unstable pause/seek. No unsupported native provider bridge is enabled. External relay acceptance is described in [HTTPS acceptance](tests/HTTPS-ACCEPTANCE.md).
+YouTube, Rutube, public Drive, MP4, WebM and HLS samples passed separate local tests. This does not guarantee every video or establish final native acceptance for every provider. VK is included with an explicit instability warning: official iframe playback failed on the tested VPN-routed connection while top-level playback worked. A direct Russian-connection comparison is unavailable; the VPN hypothesis is unverified. No unstable DOM controller is enabled. Public deployment and external-network/TURN acceptance are also pending.
 
 ## downloads
+
+The links below are the earlier published **0.2.0-rc.1**. Its desktop clients use Electron; they do not contain the Qt interface shown above. The new candidate is not yet a full production release.
 
 | Platform | Installer |
 | --- | --- |

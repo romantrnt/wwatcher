@@ -59,7 +59,7 @@ function signedApk(apk,tag,code) {
  const matches=[...signers.matchAll(/^Signer #\d+ certificate SHA-256 digest: ([a-f0-9]{64})\s*$/gm)];
  check(matches.length===1 && matches[0][1]===cert,'Android release APK must have the unchanged production signing certificate');
  const badging=execFileSync(path.join(build,'aapt'),['dump','badging',apk],{encoding:'utf8'});
- const appVersion=version(tag).slice(0,3).join('.');
+ const appVersion=tag.slice(1); // Exact release tag, including its prerelease suffix.
  check(badging.includes("package: name='io.github.romantrnt.wwatcher' versionCode='"+code+"' versionName='"+appVersion+"'") && !badging.includes('application-debuggable'),'APK package, version or debug flag mismatch');
 }
 async function makeEnvelope(dir,tag,code,privateKey) {

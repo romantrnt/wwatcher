@@ -1,7 +1,13 @@
-# wwatcher 0.1.0 · релиз-кандидат
+# wwatcher 0.3.0-rc.1
 
-В `dist/native/`: Linux AppImage, Windows EXE, подписанный Android release APK и контрольные суммы. Не путать с debug APK. Клиенты используют общий HTTPS-адрес сервера комнат; его задают при первом запуске. Дистрибутивы не опубликованы в магазинах.
+Native Qt Quick desktop on Linux and Windows; Android Material room screens; separate web interface. Electron is not included in these desktop packages.
 
-Проверено: 38 автоматических проверок, локальный прогон двух Chromium с MP4/HLS, чатом, синхроном и тестовым микрофоном, восстановление комнаты после рестарта; повторный прогон публичного Drive с реальными кадрами и перемоткой. Образ Dockerfile собран через Podman и запущен: health, создание комнаты, файл состояния с правами 0600. AppImage запускался через реальный вход; Windows EXE и APK проверены как пакеты, а не на физических устройствах.
+- Qt: in-window settings, System/Light/Dark themes, persistent English/Russian/中文, fish animation, compact Now/Queue, native Leave and shortcuts dialogs. Linux's microphone permission bug is fixed; a browser peer received real laptop-microphone audio. Windows per-user installation, profile preservation, H.264 playback and Leave/Escape passed in Windows CI.
+- Android: signed code16, unchanged package/signing identity, upgraded in place; native room navigation, video/chat mini-player and participant/master mixer. Physical phone acceptance remains open.
+- Signed update manifest covers the exact APK, AppImage and Windows installer. Windows app has no Authenticode publisher certificate.
 
-Не закрыто: постоянно доступный HTTPS-хост, звонок между разными физическими сетями, стабильный YouTube/Rutube/VK по всей матрице. Rutube один раз прошёл в двух браузерах; YouTube и VK не подтверждены в двух браузерах. Встроенный Drive работает только для разрешённых публичных файлов подходящего формата и размера. Подробности: `DEPLOY.md`, `tests/SOURCES-RESULTS.md`, `native/BUILD-RESULTS.md`.
+VK is included as potentially unstable, with a UI warning. Official embeds failed on the tested VPN exit while top-level playback worked; synchronized VK playback is not guaranteed. Other source samples passed earlier separate tests; new native Rutube-after-ads, physical Windows audio and external-network/TURN acceptance remain incomplete.
+
+**Deployment status:** the public HTTPS service is reachable but still serves the earlier frontend without the native adapter. SSH closes before authentication. These packages require the matching server/frontend; the coordinated production deployment is pending access through the VPS provider console. This RC is not a claim that the whole public production service has been upgraded.
+
+See [NATIVE.md](NATIVE.md) for exact files/hashes and [README](README.md) for first viewing steps.
