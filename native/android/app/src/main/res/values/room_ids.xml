@@ -1,0 +1,16 @@
+<resources>
+ <item type="id" name="native_room_nav"/>
+ <item type="id" name="native_room_source_url"/>
+ <item type="id" name="native_room_message"/>
+ <item type="id" name="native_room_play"/>
+ <item type="id" name="native_room_queue"/>
+ <item type="id" name="native_room_chat"/>
+ <item type="id" name="native_room_people"/>
+ <item type="id" name="native_room_add"/>
+ <item type="id" name="native_room_invite"/>
+ <item type="id" name="native_room_settings"/>
+ <item type="id" name="native_room_seek"/>
+ <item type="id" name="native_room_title"/>
+ <item type="id" name="native_room_voice"/>
+ <item type="id" name="native_room_stage"/>
+</resources>
