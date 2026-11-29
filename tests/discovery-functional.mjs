@@ -17,9 +17,9 @@ try{
  const tab=await contexts[0].newPage();await tab.goto(origin);await subscribe(tab);await check(2,5,0,'two sessions, duplicate tab, private room');
  // Server contract command; no publish control exists in this old isolated UI baseline.
  await host.evaluate(()=>window.acceptanceSocket.send(JSON.stringify({type:'room-visibility',visibility:'public',title:'Browser acceptance'})));
- const directory=await check(2,5,1,'explicit host publication');assert.equal(directory.publicRooms[0].participants,2);
- await visitor.goto(origin+'/r/'+directory.publicRooms[0].id);await visitor.locator('#enterRoom').click();await visitor.waitForFunction(()=>window.acceptanceState);await subscribe(visitor);await check(3,7,1,'join public directory target through ordinary room gate');
- await host.evaluate(()=>window.acceptanceSocket.send(JSON.stringify({type:'room-visibility',visibility:'private'})));await check(3,7,0,'hide room immediately');
+ const directory=await check(2,5,1,'explicit host publication');assert.equal(directory.publicRooms[0].participants,2);await tab.waitForFunction(()=>window.acceptanceDiscovery?.publicRooms[0]?.participants===2);
+ await visitor.goto(origin+'/r/'+directory.publicRooms[0].id);await visitor.locator('#enterRoom').click();await visitor.waitForFunction(()=>window.acceptanceState);await subscribe(visitor);await check(3,7,1,'join public directory target through ordinary room gate');await tab.waitForFunction(()=>window.acceptanceDiscovery?.onlineUsers===3&&window.acceptanceDiscovery?.publicRooms[0]?.participants===3);
+ await host.evaluate(()=>window.acceptanceSocket.send(JSON.stringify({type:'room-visibility',visibility:'private'})));await check(3,7,0,'hide room immediately');await tab.waitForFunction(()=>window.acceptanceDiscovery?.publicRooms.length===0);
  await visitor.reload();await visitor.waitForFunction(()=>window.acceptanceState);assert.equal(await visitor.evaluate(()=>window.acceptanceState.visibility),'private');await subscribe(visitor);await check(3,7,0,'private invite and reconnect still work');
  await contexts[2].close();await check(2,5,0,'visitor disconnected');await contexts[1].close();await check(1,3,0,'guest disconnected');await tab.close();await check(1,2,0,'duplicate tab disconnected');await contexts[0].close();await check(0,0,0,'all disconnected');
  console.log(JSON.stringify({status:'passed',realLocalBrowser:true,uiPublicationAndTilesVerified:false,checks}));
