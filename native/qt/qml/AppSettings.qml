@@ -80,7 +80,7 @@ FocusScope {
                             onActivated:Client.setUiThemeMode(currentValue)
                         }
                     }
-                    CheckBox { text:app.tr("Движущийся фон");checked:app.backgroundMotion;onToggled:app.backgroundMotion=checked }
+                    CheckBox { text:app.tr("Движущийся фон");checked:app.backgroundMotion;onToggled:Client.setUiMotion(checked) }
                 }
                 Rectangle { Layout.fillWidth:true;Layout.preferredHeight:1;color:app.rule }
                 ColumnLayout {

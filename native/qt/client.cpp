@@ -14,6 +14,7 @@ ClientController::ClientController(const QString&p,QObject*parent):QObject(paren
  QDir().mkpath(p);QFile::setPermissions(p,QFileDevice::ReadOwner|QFileDevice::WriteOwner|QFileDevice::ExeOwner);m_poll.setInterval(500);connect(&m_poll,&QTimer::timeout,this,&ClientController::poll);
  QFile f(p+"/server.json");if(f.open(QIODevice::ReadOnly))m_config=QJsonDocument::fromJson(f.read(16384)).object();
  m_server=QUrl(m_config["server"].toString());if(!validServer(m_server))m_server=QUrl("https://170.168.16.240/");
+ m_uiMotion=m_config.value("uiMotion").toBool(true);
  const auto language=m_config["uiLanguage"].toString();if(QStringList{"ru","en","zh"}.contains(language)){m_uiLanguage=language;m_haveLanguage=true;}
  const auto theme=m_config["uiThemeMode"].toString();if(QStringList{"system","light","dark"}.contains(theme)){m_themeMode=theme;m_haveTheme=true;}
  connect(QGuiApplication::styleHints(),&QStyleHints::colorSchemeChanged,this,[this]{if(m_themeMode=="system"){m_uiSyncPending=false;emit uiPreferencesChanged();syncUiPreferences();}});
@@ -25,10 +26,11 @@ QString ClientController::uiTheme()const{
  return QGuiApplication::palette().color(QPalette::Window).lightness()<128?"dark":"light";
 }
 void ClientController::saveConfig(){
- m_config["server"]=m_server.toString();if(m_haveLanguage)m_config["uiLanguage"]=m_uiLanguage;if(m_haveTheme)m_config["uiThemeMode"]=m_themeMode;
+ m_config["uiMotion"]=m_uiMotion;m_config["server"]=m_server.toString();if(m_haveLanguage)m_config["uiLanguage"]=m_uiLanguage;if(m_haveTheme)m_config["uiThemeMode"]=m_themeMode;
  QSaveFile f(m_profile+"/server.json");if(!f.open(QIODevice::WriteOnly)){error("Cannot save application settings.");return;}
  f.setPermissions(QFileDevice::ReadOwner|QFileDevice::WriteOwner);f.write(QJsonDocument(m_config).toJson(QJsonDocument::Compact));if(!f.commit())error("Cannot save application settings.");
 }
+void ClientController::setUiMotion(bool enabled){if(m_uiMotion==enabled)return;m_uiMotion=enabled;saveConfig();emit uiPreferencesChanged();}
 bool ClientController::setUiLanguage(const QString&language){
  if(!QStringList{"ru","en","zh"}.contains(language))return false;
  if(m_haveLanguage&&m_uiLanguage==language)return true;m_uiLanguage=language;m_haveLanguage=true;m_uiSyncPending=false;saveConfig();emit uiPreferencesChanged();syncUiPreferences();return true;

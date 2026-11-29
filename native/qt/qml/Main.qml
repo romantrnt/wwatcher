@@ -8,7 +8,8 @@ import "Strings.js" as Copy
 ApplicationWindow {
     id: root
     objectName: "wwatcherNativeWindow"
-    visible: true
+    property bool bootReady: false
+    visible: bootReady
     width: 1280; height: 820
     minimumWidth: 800; minimumHeight: 600
     flags: Qt.Window | Qt.FramelessWindowHint
@@ -50,7 +51,7 @@ ApplicationWindow {
     property real sourceIntent: 0
     property string feedback: ""
     property string currentRoom: ""
-    property bool backgroundMotion: true
+    readonly property bool backgroundMotion: Client.uiMotion
     property bool wasMaximized: false
     property var callbacks: ({})
     property var desiredMixes: ({})
@@ -127,7 +128,7 @@ ApplicationWindow {
         }syncModel(memberStore,people,"personId")
     }
     onSnapshotChanged: Qt.callLater(updateModels)
-    Component.onCompleted: Qt.callLater(updateModels)
+    Component.onCompleted: Qt.callLater(function(){updateModels();root.bootReady=true})
     Timer { id: feedbackTimer; interval:3000;onTriggered:root.feedback="" }
     Connections {
         target: Client
@@ -151,10 +152,18 @@ ApplicationWindow {
             videoOutput:fishOutput
             audioOutput:AudioOutput{muted:true}
             loops:MediaPlayer.Infinite
-            autoPlay:root.backgroundMotion&&root.visible&&root.visibility!==Window.Minimized&&!root.full
+            autoPlay:false
+            readonly property bool shouldAnimate:root.backgroundMotion&&root.visible&&root.visibility!==Window.Minimized&&!root.full
+            function reconcile() {
+                if(!shouldAnimate){if(playbackState===MediaPlayer.PlayingState)pause();return}
+                if(mediaStatus===MediaPlayer.LoadedMedia||mediaStatus===MediaPlayer.BufferedMedia||mediaStatus===MediaPlayer.EndOfMedia)play()
+            }
+            onShouldAnimateChanged:Qt.callLater(reconcile)
+            onSourceChanged:Qt.callLater(reconcile)
+            onMediaStatusChanged:Qt.callLater(reconcile)
         }
         Rectangle { anchors.fill:parent;color:root.displayLight?"#bfffffff":"#a6000000" }
-        Connections { target:root;function onVisibilityChanged(){if(root.backgroundMotion&&root.visible&&root.visibility!==Window.Minimized&&!root.full)fish.play();else fish.pause()}function onBackgroundMotionChanged(){if(root.backgroundMotion)fish.play();else fish.pause()} }
+
     }
     header: TitleBar { app:root;visible:!root.full;height:visible?48:0 }
     footer: Transport { app:root;enabled:!root.settingsOpen;opacity:root.settingsOpen?0:1;Behavior on opacity { NumberAnimation { duration:160 } }visible:root.inRoom;height:visible?102:0 }
@@ -274,8 +283,19 @@ ApplicationWindow {
     AppSettings { id:connectionDialog;app:root }
     Dialog {
         id:exitDialog;title:root.tr("Выйти из комнаты?");modal:true;anchors.centerIn:parent
-        Label{text:root.tr("Можно вернуться по приглашению.")}
-        footer:DialogButtonBox{Button{text:root.tr("Остаться");DialogButtonBox.buttonRole:DialogButtonBox.RejectRole}Button{text:root.tr("Выйти");DialogButtonBox.buttonRole:DialogButtonBox.AcceptRole}}
+        width:Math.min(420,root.width-48);padding:24
+        closePolicy:Popup.CloseOnEscape|Popup.CloseOnPressOutside
+        background:Rectangle { radius:16;color:root.barColor;border.color:root.rule }
+        Overlay.modal:Rectangle { color:"#66000000" }
+        header:Label { text:exitDialog.title;color:root.ink;font.pixelSize:20;font.weight:Font.DemiBold;wrapMode:Text.Wrap;padding:24;bottomPadding:0 }
+        Label { text:root.tr("Можно вернуться по приглашению.");color:root.dim;wrapMode:Text.Wrap;width:parent.width }
+        footer:Item {
+            implicitHeight:76
+            RowLayout { anchors.right:parent.right;anchors.bottom:parent.bottom;anchors.margins:24;spacing:10
+                AppButton { text:root.tr("Отмена");onClicked:exitDialog.reject() }
+                AppButton { text:root.tr("Выйти");primary:true;onClicked:exitDialog.accept() }
+            }
+        }
         onAccepted:root.send("leave",{})
     }
     Dialog {

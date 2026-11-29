@@ -19,7 +19,23 @@ ColumnLayout {
         Label { text: app.tr("Ссылка на видео"); color: app.dim; font.pixelSize: 12 }
         AppField { id: sourceField; objectName: "sourceInput"; placeholderText: "https://…"; maximumLength: 2048; selectByMouse: true; Layout.fillWidth: true; onAccepted: if(add.enabled)add.clicked() }
         RowLayout {
-            AppComboBox { id: mode; model:[app.tr("Сейчас"),app.tr("В очередь")]; currentIndex: app.sourceMode === "source" ? 0 : 1; onActivated: app.sourceMode=currentIndex===0?"source":"queueAdd"; Layout.fillWidth: true }
+            spacing:10
+            Rectangle {
+                implicitWidth:choices.implicitWidth+6;implicitHeight:42;radius:10;color:app.soft;border.color:app.rule
+                ButtonGroup { id:modeGroup;exclusive:true }
+                RowLayout {
+                    id:choices;anchors.fill:parent;anchors.margins:3;spacing:2
+                    Repeater {
+                        model:[{type:"source",text:"Сейчас"},{type:"queueAdd",text:"В очередь"}]
+                        delegate:AppButton {
+                            id:choice;required property var modelData
+                            text:app.tr(modelData.text);checkable:true;checked:app.sourceMode===modelData.type;ButtonGroup.group:modeGroup
+                            onClicked:app.sourceMode=modelData.type
+                            background:Rectangle { radius:7;color:choice.checked?app.selection:choice.hovered?app.hover:"transparent";border.width:choice.activeFocus?2:0;border.color:app.ink }
+                        }
+                    }
+                }
+            }
             AppButton {
                 id: add
                 text: app.tr(app.sourceMode==="source"?"Смотреть":"Добавить")
@@ -33,6 +49,7 @@ ColumnLayout {
                     })
                 }
             }
+            Item { Layout.fillWidth:true }
         }
         Label { text: "YouTube · Rutube · VK Video · Google Drive · MP4 / HLS"; wrapMode: Text.Wrap; color: app.dim; font.pixelSize: 11; Layout.fillWidth: true }
     }
