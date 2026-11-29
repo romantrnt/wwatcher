@@ -31,7 +31,7 @@ ColumnLayout {
                 Label{text:app.tr(peer.isHost?"Ведущий":"Участник");color:app.dim;font.pixelSize:11}
                 RowLayout {
                     visible:!peer.isSelf
-                    Slider {
+                    AppSlider {
                         id:gain
                         from:0;to:100;stepSize:1
                         value:peer.desired.gain*100
@@ -46,5 +46,5 @@ ColumnLayout {
         }
     }
     Label{text:app.tr("Громкость голоса");color:app.dim;font.pixelSize:12}
-    Slider{from:0;to:100;value:app.prefs.voiceVolume===undefined?100:app.prefs.voiceVolume;Layout.fillWidth:true;Accessible.name:app.tr("Громкость голоса");onMoved:app.send("preferences",{values:{voiceVolume:value}})}
+    AppSlider{from:0;to:100;value:app.prefs.voiceVolume===undefined?100:app.prefs.voiceVolume;Layout.fillWidth:true;Accessible.name:app.tr("Громкость голоса");onMoved:app.send("preferences",{values:{voiceVolume:value}})}
 }

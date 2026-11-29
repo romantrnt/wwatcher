@@ -6,6 +6,7 @@ Rectangle {
     id: transport
     required property var app
     property real seekVersion: -1
+    property real seekPosition: 0
     property bool dragging: false
     property bool playPending: false
     property bool requestedPlaying: false
@@ -23,7 +24,7 @@ Rectangle {
         RowLayout {
             spacing: 16
             Label { text: app.time(seek.pressed ? seek.value : transport.playback.position || 0); font.pixelSize: 11; font.features: {"tnum": 1}; color: app.dim; Layout.minimumWidth: 36 }
-            Slider {
+            AppSlider {
                 id: seek
                 Layout.fillWidth: true
                 from: 0; to: Math.max(1, transport.playback.duration || 0)
@@ -32,10 +33,10 @@ Rectangle {
                 enabled: app.connected && app.room.canControl && transport.playback.ready && transport.playback.duration > 0
                 Accessible.name: app.tr("Позиция видео")
                 onPressedChanged: {
-                    if (pressed) { transport.dragging=true; transport.seekVersion=app.s.sourceVersion; }
-                    else if (transport.dragging) { transport.dragging=false; app.send("seek",{position:value,sourceVersion:transport.seekVersion}); }
+                    if (pressed) { transport.dragging=true; transport.seekVersion=app.s.sourceVersion; transport.seekPosition=value; }
+                    else if (transport.dragging) { transport.dragging=false; app.send("seek",{position:transport.seekPosition,sourceVersion:transport.seekVersion}); }
                 }
-                onMoved: { if (!pressed) app.send("seek",{position:value,sourceVersion:app.s.sourceVersion}); }
+                onMoved: { if (pressed)transport.seekPosition=value;else app.send("seek",{position:value,sourceVersion:app.s.sourceVersion}); }
             }
             Label { text: app.time(transport.playback.duration || 0); font.pixelSize: 11; font.features: {"tnum": 1}; color: app.dim; Layout.minimumWidth: 36; horizontalAlignment: Text.AlignRight }
         }
@@ -50,7 +51,7 @@ Rectangle {
             }
             AppButton { symbol: "next"; hint: app.tr("Следующее видео"); enabled: app.connected && app.room.canControl && app.queue.length > 0; onClicked: app.send("queueNext",{}) }
             AppButton { symbol: app.prefs.muted ? "volume_off" : "volume"; hint: app.tr(app.prefs.muted ? "Включить звук видео" : "Выключить звук видео"); onClicked: app.send("preferences",{values:{muted:!app.prefs.muted}}) }
-            Slider { from: 0; to: 100; value: app.prefs.volume === undefined ? 100 : app.prefs.volume; Layout.preferredWidth: 84; Accessible.name: app.tr("Громкость видео"); onMoved: app.send("preferences",{values:{volume:value}}) }
+            AppSlider { from: 0; to: 100; value: app.prefs.volume === undefined ? 100 : app.prefs.volume; Layout.preferredWidth: 84; Accessible.name: app.tr("Громкость видео"); onMoved: app.send("preferences",{values:{volume:value}}) }
             Label { text: transport.playPending ? app.tr("Применяем…") : transport.playback.status || (!app.room.canControl ? app.tr("Управляет только ведущий") : ""); color: app.dim; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true }
             AppButton { symbol: "refresh"; hint: app.tr("Синхронизировать"); enabled: app.connected && transport.playback.ready; onClicked: app.send("resync",{}) }
             AppButton { symbol: "fullscreen"; hint: app.tr("Во весь экран"); onClicked: app.toggleFullscreen() }
