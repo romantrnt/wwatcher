@@ -56,12 +56,15 @@ exec "$APPDIR/usr/bin/wwatcher-qt" "$@"
 '''
 (app/'AppRun').write_text(launcher);(app/'AppRun').chmod(0o755)
 shutil.copy2(root/'native/desktop/icons/icon.png',app/'wwatcher.png')
+shutil.copy2(root/'native/qt/THIRD-PARTY.md',app/'THIRD-PARTY.md')
+shutil.copy2(root/'native/qt/assets/OFL-cjk.txt',app/'OFL-cjk.txt')
 (app/'wwatcher.desktop').write_text('[Desktop Entry]\nType=Application\nName=wwatcher\nExec=wwatcher-qt\nIcon=wwatcher\nCategories=AudioVideo;Network;\n')
 runtime=Path(os.environ.get('WWATCHER_APPIMAGE_RUNTIME',''))
 if not runtime.is_file():raise SystemExit('Set WWATCHER_APPIMAGE_RUNTIME to a trusted x86_64 AppImage runtime; AppDir is ready.')
 squash=out/'wwatcher.squashfs'
 subprocess.run(['mksquashfs',str(app),str(squash),'-noappend','-comp','gzip','-processors','2'],check=True)
-image=out/'wwatcher-qt-preview-linux-x86_64.AppImage'
+version=re.search(r'WWATCHER_VERSION\[\]="([^"]+)"',(root/'native/qt/version.h').read_text()).group(1).split('-')[0]
+image=out/('wwatcher-'+version+'-linux-x86_64.AppImage')
 with image.open('wb') as dst:
  for src in [runtime,squash]:
   with src.open('rb') as stream:shutil.copyfileobj(stream,dst)

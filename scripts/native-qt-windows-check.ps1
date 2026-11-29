@@ -50,7 +50,7 @@ try {
  Capture 'native-video.png'
  if(!($s.media.frames -gt 5 -and $s.media.position -gt .2)){throw 'Native Windows video did not decode after ordinary Create/Play gestures'}
  Click 776 24
- $app.WaitForExit(4000)|Out-Null
+ if (!$app.WaitForExit(5000)) { throw "Native close button did not close the application" }
  Write-Output 'PASS: native Windows EXE opened, created a room and decoded direct MP4 via native gestures.'
 } finally {
  if($app){$app.Refresh();if(!$app.HasExited){taskkill /PID $app.Id /T /F | Out-Null}}

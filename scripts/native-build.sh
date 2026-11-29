@@ -11,7 +11,8 @@ case "${1:-}" in
   cd "$root/native/android"
   : "${ANDROID_HOME:?Set ANDROID_HOME to an Android SDK with platform 35 and build-tools 35.0.0}"
   : "${JAVA_HOME:?Set JAVA_HOME to JDK 17 or 21}"
-  version="$(sed -n "s/.*versionName '\([0-9][0-9.]*\)'.*/\1/p" app/build.gradle)"
+  version="$(sed -n "s/.*versionName '\([^']*\)'.*/\1/p" app/build.gradle)"
+  version="${version%%-*}"
   [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Cannot determine Android version' >&2; exit 1; }
   task=assembleDebug
   source_apk=app/build/outputs/apk/debug/app-debug.apk

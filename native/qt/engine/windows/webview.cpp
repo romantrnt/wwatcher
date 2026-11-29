@@ -56,12 +56,12 @@ void WindowsWebView::initialize(){
  if(portOk&&port>=1024&&port<=65535)arguments+=" --remote-debugging-address=127.0.0.1 --remote-debugging-port="+QString::number(port);
  options->put_AdditionalBrowserArguments(arguments.toStdWString().c_str());
  const auto hr=CreateCoreWebView2EnvironmentWithOptions(nullptr,folder.c_str(),options.Get(),Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>([self](HRESULT result,ICoreWebView2Environment*env)->HRESULT{
-  if(!self)return S_OK;if(FAILED(result)||!env){self->d->client->pageFailed();return S_OK;}
+  if(!self)return S_OK;if(FAILED(result)||!env){self->d->client->engineUnavailable();return S_OK;}
   env->CreateCoreWebView2Controller(reinterpret_cast<HWND>(self->window()->winId()),Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>([self](HRESULT result,ICoreWebView2Controller*controller)->HRESULT{
    if(!self)return S_OK;if(FAILED(result)||!controller){self->d->client->pageFailed();return S_OK;}
    self->d->controller=controller;controller->put_IsVisible(FALSE);controller->get_CoreWebView2(&self->d->web);self->configure();self->navigate();self->tick();return S_OK;
   }).Get());return S_OK;
- }).Get());if(FAILED(hr))d->client->pageFailed();
+ }).Get());if(FAILED(hr))d->client->engineUnavailable();
 }
 void WindowsWebView::configure(){
  QPointer<WindowsWebView> self(this);auto web=d->web;EventRegistrationToken token;

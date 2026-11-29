@@ -31,6 +31,15 @@ FocusScope {
     Keys.onEscapePressed: function(event) { close();event.accepted=true }
     Rectangle { anchors.fill:parent;color:app.barColor;opacity:0.97 }
     MouseArea { anchors.fill:parent;onPressed:function(mouse){mouse.accepted=true} }
+    Dialog {
+        id:updateConfirm;anchors.centerIn:parent;modal:true;title:app.tr("Установить обновление?")
+        Label { text:Updates.version;textFormat:Text.PlainText }
+        footer:DialogButtonBox {
+            Button { text:app.tr("Отмена");DialogButtonBox.buttonRole:DialogButtonBox.RejectRole }
+            Button { text:app.tr("Установить");DialogButtonBox.buttonRole:DialogButtonBox.AcceptRole }
+        }
+        onAccepted:Updates.install()
+    }
     ColumnLayout {
         anchors.fill:parent;spacing:0
         RowLayout {
@@ -84,6 +93,23 @@ FocusScope {
                         Label { text:app.tr("Подключение…");color:app.dim;visible:!app.ready&&!Client.connectionError;Layout.fillWidth:true }
                     }
                     Label { text:app.tr(Client.connectionError);visible:text.length>0;textFormat:Text.PlainText;wrapMode:Text.Wrap;color:app.errorInk;Layout.fillWidth:true }
+                }
+                Rectangle { Layout.fillWidth:true;Layout.preferredHeight:1;color:app.rule }
+                ColumnLayout {
+                    Layout.fillWidth:true;spacing:12
+                    Label { text:app.tr("Обновления");color:app.ink;font.weight:Font.DemiBold }
+                    Label {
+                        Layout.fillWidth:true;color:Updates.state==="error"?app.errorInk:app.dim;wrapMode:Text.Wrap;textFormat:Text.PlainText
+                        text:Updates.state==="checking"?app.tr("Проверяем обновления…"):Updates.state==="current"?app.tr("Установлена последняя версия"):Updates.state==="available"?app.tr("Доступна новая версия")+" "+Updates.version:Updates.state==="downloading"?app.tr("Загрузка…")+" "+Math.round(100*Updates.progress)+"%":Updates.state==="ready"?app.tr("Обновление проверено и готово к установке"):Updates.state==="installed"?app.tr("Обновление установлено. Перезапусти приложение."):Updates.state==="installer"?app.tr("Установщик открыт. Следуй его шагам."):Updates.state==="error"?app.tr("Не удалось проверить обновление. Повтори или открой все сборки."):app.tr("Установлена версия %s").replace("%s",Client.nativeVersion)
+                    }
+                    RowLayout {
+                        Layout.fillWidth:true;spacing:12
+                        AppButton { text:app.tr("Проверить");enabled:Updates.state!=="checking"&&Updates.state!=="downloading"&&Updates.state!=="installed";onClicked:Updates.check() }
+                        AppButton { text:app.tr("Скачать обновление");visible:Updates.state==="available";primary:true;onClicked:Updates.download() }
+                        AppButton { text:app.tr("Установить");visible:Updates.state==="ready";primary:true;onClicked:updateConfirm.open() }
+                        AppButton { text:app.tr("Перезапустить");visible:Updates.state==="installed";primary:true;onClicked:Updates.restart() }
+                        AppButton { text:app.tr("Все сборки");onClicked:Updates.openReleases() }
+                    }
                 }
                 Item { Layout.preferredHeight:24 }
             }

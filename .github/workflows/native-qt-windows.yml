@@ -44,9 +44,24 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
-      - name: Native Windows Create and Play
+      - name: Native signed update verifier
+        run: node scripts/native-qt-update-check.mjs dist/native/qt-windows-build/Release/wwatcher-update-check.exe
+      - name: Build per-user native installer
         shell: pwsh
-        run: ./scripts/native-qt-windows-check.ps1 -Application "$PWD/dist/native/qt-windows/wwatcher.exe"
+        run: |
+          $compiler = 'C:/Program Files (x86)/NSIS/makensis.exe'
+          if (!(Test-Path $compiler)) { choco install nsis --version=3.11 --yes --no-progress }
+          python scripts/native-qt-installer.py --source dist/native/qt-windows --output dist/native/qt-installer/wwatcher-0.3.0-win-x64.exe --makensis $compiler --webview-bootstrapper "$env:RUNNER_TEMP/MicrosoftEdgeWebview2Setup.exe"
+          Get-FileHash dist/native/qt-installer/wwatcher-0.3.0-win-x64.exe -Algorithm SHA256
+      - name: Install and launch native Windows application
+        shell: pwsh
+        run: ./scripts/native-qt-windows-install-check.ps1 -Installer "$PWD/dist/native/qt-installer/wwatcher-0.3.0-win-x64.exe"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wwatcher-native-qt-installer
+          path: dist/native/qt-installer/*.exe
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:

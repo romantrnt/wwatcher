@@ -7,6 +7,7 @@
 #include <QHash>
 #include <QTimer>
 #include "roomcontract.h"
+#include "version.h"
 class ClientController final:public QObject {
  Q_OBJECT
  Q_PROPERTY(QVariantMap snapshot READ snapshot NOTIFY snapshotChanged)
@@ -21,7 +22,7 @@ class ClientController final:public QObject {
 public:
  explicit ClientController(const QString&profile,QObject*parent=nullptr);
  QVariantMap snapshot()const{return m_snapshot.toVariantMap();} QString connectionError()const{return m_error;} QUrl serverUrl()const{return m_server;}
- QString profilePath()const{return m_profile;} QString nativeVersion()const{return "0.0.1-qt-preview";} QString userAgentSuffix()const{return " wwatcher/desktop";}
+ QString profilePath()const{return m_profile;} QString nativeVersion()const{return WWATCHER_VERSION;} QString userAgentSuffix()const{return " wwatcher/desktop";}
  QString uiLanguage()const{return m_uiLanguage;} QString uiTheme()const; QString uiThemeMode()const{return m_themeMode;}
  Q_INVOKABLE bool setUiLanguage(const QString&language);
  Q_INVOKABLE bool setUiThemeMode(const QString&mode);
@@ -33,6 +34,7 @@ public:
  Q_INVOKABLE void pageReady(const QUrl&url);
  Q_INVOKABLE void pageLocationChanged(const QUrl&url);
  Q_INVOKABLE void pageFailed();
+ void engineUnavailable(){error("Microsoft Edge WebView2 Runtime is required. Install it and restart wwatcher.");}
  Q_INVOKABLE void scriptResult(const QString&ticket,const QString&json,const QUrl&page);
  Q_INVOKABLE bool requestMicrophone(const QUrl&origin);
  Q_INVOKABLE void answerMicrophone(bool allow);

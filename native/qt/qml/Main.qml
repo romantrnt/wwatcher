@@ -181,7 +181,7 @@ ApplicationWindow {
                 Rectangle { anchors.bottom:parent.bottom;width:parent.width;height:1;color:root.rule }
             }
             Rectangle {
-                visible:root.feedback.length>0||(root.s.errors&&(root.s.errors.room||root.s.errors.home))
+                visible:root.feedback.length>0||!!(root.s.errors&&(root.s.errors.room||root.s.errors.home))
                 color:root.panel
                 Layout.fillWidth:true;Layout.preferredHeight:feedbackText.implicitHeight+20
                 RowLayout { anchors.fill:parent;anchors.margins:10;Label{id:feedbackText;textFormat:Text.PlainText;text:root.feedback||(root.s.errors?root.s.errors.room||root.s.errors.home:"");wrapMode:Text.Wrap;Layout.fillWidth:true}AppButton{symbol:"close";hint:root.tr("Закрыть");onClicked:root.feedback=""} }
@@ -312,8 +312,11 @@ ApplicationWindow {
     Shortcut{sequence:"Space";enabled:root.inRoom&&root.shortcutsAllowed();onActivated:root.send(root.transport.blocked?"unlock":"playPause",{})}
     Shortcut{sequence:"F";enabled:root.inRoom&&root.shortcutsAllowed();onActivated:root.toggleFullscreen()}
     Shortcut{sequence:"Escape";enabled:root.full;onActivated:root.toggleFullscreen()}
-    Repeater {
+    Item {
+      parent:Overlay.overlay;anchors.fill:parent;z:100
+      Repeater {
         model:[{edge:Qt.LeftEdge|Qt.TopEdge,cursor:Qt.SizeFDiagCursor,x:0,y:0,w:6,h:6},{edge:Qt.RightEdge|Qt.TopEdge,cursor:Qt.SizeBDiagCursor,x:root.width-6,y:0,w:6,h:6},{edge:Qt.LeftEdge|Qt.BottomEdge,cursor:Qt.SizeBDiagCursor,x:0,y:root.height-6,w:6,h:6},{edge:Qt.RightEdge|Qt.BottomEdge,cursor:Qt.SizeFDiagCursor,x:root.width-6,y:root.height-6,w:6,h:6},{edge:Qt.LeftEdge,cursor:Qt.SizeHorCursor,x:0,y:6,w:5,h:root.height-12},{edge:Qt.RightEdge,cursor:Qt.SizeHorCursor,x:root.width-5,y:6,w:5,h:root.height-12},{edge:Qt.TopEdge,cursor:Qt.SizeVerCursor,x:6,y:0,w:root.width-12,h:5},{edge:Qt.BottomEdge,cursor:Qt.SizeVerCursor,x:6,y:root.height-5,w:root.width-12,h:5}]
-        delegate:MouseArea{required property var modelData;parent:Overlay.overlay;visible:!root.full&&root.visibility!==Window.Maximized;x:modelData.x;y:modelData.y;width:modelData.w;height:modelData.h;cursorShape:modelData.cursor;onPressed:root.startSystemResize(modelData.edge)}
+        delegate:MouseArea{required property var modelData;visible:!root.full&&root.visibility!==Window.Maximized;x:modelData.x;y:modelData.y;width:modelData.w;height:modelData.h;cursorShape:modelData.cursor;onPressed:root.startSystemResize(modelData.edge)}
+    }
     }
 }
