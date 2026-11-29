@@ -39,6 +39,8 @@ Rectangle {
                     icon.source: "qrc:/wwatcher/assets/icons/" + modelData.icon + ".svg"
                     icon.width: 17; icon.height: 17; icon.color: app.page === modelData.key ? app.ink : app.dim
                     highlighted: app.page === modelData.key
+                    palette.highlightedText:app.ink
+                    palette.text:app.dim
                     font.pixelSize: 12
                     background: Rectangle { radius: 8; color: navItem.highlighted ? app.selection : navItem.hovered ? app.hover : "transparent" }
                     onClicked: app.navigate(modelData.key)
@@ -58,7 +60,7 @@ Rectangle {
             Layout.fillWidth: true
             spacing: 4
             AppButton { visible: app.inRoom; text: app.tr("Выйти из комнаты"); symbol: "back"; Layout.fillWidth: true; onClicked: app.leaveDialog.open() }
-            AppButton { text: app.tr("Настройки приложения"); symbol: "settings"; Layout.fillWidth: true; onClicked: app.settingsDialog.open() }
+            AppButton { text: app.tr("Настройки");hint:app.tr("Настройки приложения"); symbol: "settings"; Layout.fillWidth: true; onClicked: app.settingsDialog.open() }
         }
     }
     Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: app.rule }

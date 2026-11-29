@@ -136,12 +136,16 @@ ApplicationWindow {
         function onMicrophoneRequested(origin) { microphoneDialog.origin=origin;microphoneDialog.open() }
     }
 
-    background: Item {
+    Item {
+        id:ambientLayer
+        objectName:"ambientLayer"
+        anchors.fill:parent
         Rectangle { anchors.fill:parent;color:root.barColor }
         Image { anchors.fill:parent;source:"qrc:/wwatcher/assets/"+(root.light?"light":"dark")+".webp";fillMode:Image.PreserveAspectCrop;opacity:root.displayLight?0.5:0.7 }
-        VideoOutput { id:fishOutput;anchors.fill:parent;fillMode:VideoOutput.PreserveAspectCrop;opacity:root.displayLight?0.5:0.7 }
+        VideoOutput { id:fishOutput;objectName:"ambientVideoOutput";anchors.fill:parent;fillMode:VideoOutput.PreserveAspectCrop;opacity:root.displayLight?0.5:0.7 }
         MediaPlayer {
             id:fish
+            objectName:"ambientPlayer"
             source:"qrc:/wwatcher/assets/"+(root.light?"light":"dark")+".mp4"
             videoOutput:fishOutput
             audioOutput:AudioOutput{muted:true}
