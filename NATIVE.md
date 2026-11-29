@@ -1,10 +1,23 @@
 # wwatcher native clients
 
-Clients share the hosted room server, protocol and media controller. The current source is integrating separate room interfaces: a local Electron workspace on Linux/Windows, and Material Views on Android. The remote engine supplies the video stage and existing controller; it is not the main app interface. The published `v0.2.0-rc.1` still has the earlier interface. Source integration and screenshots below do not announce a newer release.
+Clients share the hosted room server, protocol and media controller. The current source is integrating separate room interfaces: Qt Quick/QML on Linux/Windows, and Material Views on Android. The remote engine supplies the video stage and existing controller; it is not the main app interface. The published `v0.2.0-rc.1` still has the earlier interface. Source integration and screenshots below do not announce a newer release.
 
 On a fresh install, clients use **https://170.168.16.240/**. A saved custom server or room address takes precedence. No hidden local room server is started. All participants must use the same working HTTPS server for cross-device rooms. A server must also provide the matching native presentation adapter before these new clients can be accepted for release.
 
-## Desktop
+## Desktop: native Qt candidate
+
+The active desktop implementation is `native/qt`: Qt Quick Controls with a native title bar, navigation, chat and transport. Qt WebEngine supplies only the media stage/controller. It exposes no QWebChannel or native QObject to remote pages. Electron 0.2.8 is an intermediate reference and is not the final desktop release.
+
+Use one coherent Qt 6.8+ SDK with Quick Controls, Multimedia and WebEngineQuick, plus its **WebP image plugin and FFmpeg multimedia plugin**. Missing runtime plugins leave the fish background absent even when compilation succeeds. CMake 3.25+, Ninja and a C++20 compiler are required.
+
+```sh
+WWATCHER_QT_PREFIX=/path/to/qt scripts/native-qt-build.sh
+WWATCHER_QT_PREFIX=/path/to/qt scripts/native-qt-run.sh
+```
+
+Local Linux Qt 6.12 acceptance confirmed native room creation, source entry, decoded MP4 playback, pause and seek, animated fish, and light/中文 at 800×600. The executable is `dist/native/qt-build/wwatcher-qt`; this is a local candidate, not an AppImage or Windows release. Qt packaging, Windows runtime and its update integration remain unfinished.
+
+### Historical Electron build
 
 Electron 45.5.0 and electron-builder 26.18.0, pinned in `native/desktop/package-lock.json`. Build with Node 22+:
 
