@@ -740,6 +740,10 @@ function Shell() {
     </TooltipGroup>
   );
 }
+// Preserve the first normal Start click while the controller chunk is loading.
+let controllerReady=false,hasPendingStart=false,pendingStart:any;
+const deferStart=(event:Event)=>{if(!controllerReady){event.stopImmediatePropagation();pendingStart=(event as CustomEvent).detail;hasPendingStart=true;}};
+window.addEventListener('wwatcher:start',deferStart,true);
 const root = createRoot(document.getElementById("app")!);
 flushSync(() => root.render(<BootSkeleton/>));
 await Promise.allSettled([
@@ -752,4 +756,7 @@ await Promise.allSettled([
 flushSync(() => root.render(<Shell />));
 // The protocol controller starts only after its stable React surfaces exist.
 await import("../public/app.js");
+controllerReady=true;
+window.removeEventListener('wwatcher:start',deferStart,true);
+if(hasPendingStart)window.dispatchEvent(new CustomEvent('wwatcher:start',{detail:pendingStart}));
 await import("../public/ambient-ascii.js");
