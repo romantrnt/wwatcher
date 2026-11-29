@@ -27,14 +27,14 @@ for(const [name,url] of Object.entries(examples))test(`live ${name}: two browser
     const position=page=>page.locator('#seek').evaluate(el=>Number(el.value));
     const frames=async page=>{
       const result=[];
-      for(const frame of page.frames())try{result.push(...await frame.locator('video').evaluateAll(vs=>vs.map(v=>({time:v.currentTime,paused:v.paused,ready:v.readyState,frames:v.getVideoPlaybackQuality().totalVideoFrames}))));}catch{}
+      for(const frame of page.frames())try{result.push(...await frame.locator(frame===page.mainFrame()?'#player video':'video').evaluateAll(vs=>vs.map(v=>({time:v.currentTime,paused:v.paused,ready:v.readyState,frames:v.getVideoPlaybackQuality().totalVideoFrames}))));}catch{}
       return result;
     };
     await host.goto(process.env.WWATCHER_BASE_URL||'http://127.0.0.1:8787');
-    await host.locator('#firstUrl').fill(url);await host.locator('#start button[type=submit]').click();await host.waitForURL(/\/r\//);
-    await guest.goto(host.url());await Promise.all([ready(host),ready(guest)]);
+    await host.getByRole('button',{name:'Начать просмотр',exact:true}).click();await host.locator('#hostChoice').click();await host.waitForURL(/\/r\//);await host.locator('#sourceDialog').waitFor();await host.locator('#sourceUrl').fill(url);await host.locator('#sourceForm button[name=open]').click();
+    await guest.goto(host.url());await guest.locator('#enterRoom').click();await Promise.all([ready(host),ready(guest)]);if(await host.locator('#toggle').getAttribute('aria-label')==='Пауза')await host.locator('#toggle').click();
     // The public Drive fixture is only 5.568 seconds long: let both copies buffer before play.
-    if(name==='drive')await Promise.all([host,guest].map(page=>page.waitForFunction(()=>{const v=document.querySelector('video');return v&&v.readyState>=3&&v.buffered.length===1&&v.buffered.start(0)<.1&&v.buffered.end(0)>=v.duration-.1;},null,{timeout:30000})));
+    if(name==='drive')await Promise.all([host,guest].map(page=>page.waitForFunction(()=>{const v=document.querySelector('#player video');return v&&v.readyState>=3&&v.buffered.length===1&&v.buffered.start(0)<.1&&v.buffered.end(0)>=v.duration-.1;},null,{timeout:30000})));
     // Muting grants the guest a local gesture before remote playback begins.
     await guest.locator('#mute').click();
     await host.locator('#toggle').click();
@@ -42,7 +42,9 @@ for(const [name,url] of Object.entries(examples))test(`live ${name}: two browser
     const unlock=guest.locator('#unlock');
     if(await unlock.isVisible())await unlock.click();
     const duration=Number(await host.locator('#seek').getAttribute('max'));
-    await host.waitForTimeout(Math.min(2000,duration*1000/4));
+    // Provider readiness precedes media buffering; require progress instead of assuming a two-second cold start.
+    await Promise.all([host,guest].map(page=>page.waitForFunction(()=>Number(document.querySelector('#seek').value)>1,null,{timeout:25000})));
+    await host.waitForTimeout(Math.min(400,duration*1000/10));
     const before=await Promise.all([position(host),position(guest)]),media=await Promise.all([frames(host),frames(guest)]);
     t.diagnostic(JSON.stringify({phase:'playing',positions:before,media}));
     assert(before.every(p=>p>1),'both room timelines must advance');
@@ -63,7 +65,7 @@ for(const [name,url] of Object.entries(examples))test(`live ${name}: two browser
     assert(resumed.every((p,i)=>p>stable[i]+1),'both participants must resume');
     t.diagnostic(JSON.stringify({phase:'resumed',positions:resumed}));
   }finally{
-    for(const page of [host,guest])if(page&&!page.isClosed())t.diagnostic(JSON.stringify(await page.evaluate(()=>({stage:document.querySelector('#stageTitle')?.textContent,hint:document.querySelector('#stageHint')?.textContent,note:document.querySelector('#playbackNote')?.textContent,video:(()=>{const v=document.querySelector('video');return v?{time:v.currentTime,duration:v.duration,paused:v.paused,ended:v.ended,ready:v.readyState,frames:v.getVideoPlaybackQuality().totalVideoFrames,buffered:Array.from({length:v.buffered.length},(_,i)=>[v.buffered.start(i),v.buffered.end(i)])}:null;})()})).catch(()=>({closed:true}))));
+    for(const page of [host,guest])if(page&&!page.isClosed())t.diagnostic(JSON.stringify(await page.evaluate(()=>({stage:document.querySelector('#stageTitle')?.textContent,hint:document.querySelector('#stageHint')?.textContent,note:document.querySelector('#playbackNote')?.textContent,video:(()=>{const v=document.querySelector('#player video');return v?{time:v.currentTime,duration:v.duration,paused:v.paused,ended:v.ended,ready:v.readyState,frames:v.getVideoPlaybackQuality().totalVideoFrames,buffered:Array.from({length:v.buffered.length},(_,i)=>[v.buffered.start(i),v.buffered.end(i)])}:null;})()})).catch(()=>({closed:true}))));
     t.diagnostic(JSON.stringify({network}));await browser.close();
   }
 });

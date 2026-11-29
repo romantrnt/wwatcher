@@ -1,78 +1,33 @@
-/* Run against a local preview: WWATCHER_BASE=http://127.0.0.1:8805 PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node tests/ui-acceptance.mjs */
+import {selectLanguage} from './ui-actions.mjs';
+/* Local user-entry verification. PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node tests/ui-acceptance.mjs */
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
-const base=new URL(process.env.WWATCHER_BASE||'http://127.0.0.1:8805');
-assert(['localhost','127.0.0.1','[::1]'].includes(base.hostname),'This validation creates rooms; only a local preview is supported.');
-const out=resolve(process.env.WWATCHER_UI_SHOTS||'/tmp/wwatcher-ui-acceptance');
-await mkdir(out,{recursive:true});
-const { chromium }=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--no-proxy-server']});
-try{
-  for(const [w,h,scheme] of [[320,720,'light'],[390,844,'dark'],[1024,768,'light'],[1440,900,'light']]){
-    const options={viewport:{width:w,height:h},colorScheme:scheme,reducedMotion:'reduce'};
-    const page=await browser.newPage(options), guest=await browser.newPage(options);
-    const errors=[];for(const p of [page,guest])p.on('pageerror',error=>errors.push(error.message));
-    const fit=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`horizontal overflow at ${w}px`);
-    const shot=name=>page.screenshot({path:join(out,`${w}-${name}.png`)});
-    await page.goto(base.href,{waitUntil:'networkidle'});
-    await page.evaluate(()=>document.fonts.ready);
-    await fit();await shot('start');
-    await page.locator('#firstUrl').fill('https://no-such-provider.example/cats');
-    await page.locator('#firstUrl').press('Enter');await page.locator('#homeError').waitFor();
-    assert.equal(page.url(),base.href);
-    await shot('invalid-link');
-    let created=0;
-    await page.route(u=>u.pathname==='/api/rooms',async route=>{
-      created++;
-      await new Promise(r=>setTimeout(r,320));
-      await route.continue();
-    });
-    await page.evaluate(()=>{
-      const form=document.querySelector('#start'), submitter=document.querySelector('#emptyRoom');
-      form.requestSubmit(submitter);form.requestSubmit(submitter);
-    });
-    await page.waitForURL(/\/(?:r|room)\//);assert.equal(created,1,'double activation created duplicate rooms');
-    await fit();await shot('room-waiting');
-    await guest.goto(base.href,{waitUntil:'domcontentloaded'});
-    await guest.locator('#firstUrl').fill(page.url());await guest.locator('#firstUrl').press('Enter');
-    await guest.waitForURL(page.url());
-    await page.locator('#showPeople').click();
-    await page.waitForFunction(()=>document.querySelectorAll('#peopleList li').length===2);
-    await page.locator('#peopleList .peer-mute').waitFor();
-    const selectedContrast=await page.locator('#showPeople').evaluate(el=>{
-      const lum=value=>{
-        const [r,g,b]=value.match(/[0-9.]+/g).slice(0,3).map(v=>{const x=Number(v)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;});
-        return .2126*r+.7152*g+.0722*b;
-      };
-      const style=getComputedStyle(el), v=[lum(style.color),lum(style.backgroundColor)].sort((a,b)=>b-a);
-      return (v[0]+.05)/(v[1]+.05);
-    });
-    assert(selectedContrast>=4.5,`selected controls contrast ${selectedContrast.toFixed(2)}:1 at ${w}px`);
-    await fit();await shot('room-people');
-    await page.keyboard.press('Escape');assert(!(await page.locator('#roomDrawer').isVisible()));
-    await page.context().grantPermissions(['clipboard-read','clipboard-write'],{origin:base.origin});
-    await page.locator('#invite').click();
-    await page.locator('#copy').click();
-    await page.waitForFunction(()=>document.querySelector('#copy').dataset.copy==='done');
-    assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),page.url());
-    assert.equal(await page.locator('#copy').evaluate(x=>x===document.activeElement),true);
-    await shot('invite-copied');
-    await page.keyboard.press('Escape');
-    await page.locator('#chooseVideo').click();
-    await page.locator('#sourceDialog').waitFor();
-    assert.equal(await page.locator('#sourceUrl').evaluate(x=>x===document.activeElement),true);
-    await fit();await shot('sources');
-    await page.keyboard.press('Escape');assert(!(await page.locator('#sourceDialog').isVisible()));
-    await page.locator('#settingsButton').click();await page.locator('#settings').waitFor();
-    await page.locator('#language button[value=en]').click();
-    assert.equal(await page.locator('html').getAttribute('lang'),'en');
-    await page.locator('#theme button[value=light]').click();
-    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
-    await fit();await shot('settings');
-    assert.deepEqual(errors,[]);
-    await page.close();await guest.close();
-    console.log(`PASS ${w}px: validation, one room per activation, invite, drawers, keyboard, localization, no overflow`);
-  }
-}finally{await browser.close();}
+import {mkdir} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const base=new URL(process.env.WWATCHER_BASE||'http://127.0.0.1:19832');
+assert(['localhost','127.0.0.1','[::1]'].includes(base.hostname));
+const out=resolve(process.env.WWATCHER_UI_SHOTS||'/tmp/wwatcher-renew-acceptance');await mkdir(out,{recursive:true});
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+try{for(const [w,h] of [[320,720],[390,844],[768,1024],[1024,768],[1440,900]]){
+ const context=await browser.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});const page=await context.newPage(),guest=await browser.newPage();const errors=[];for(const p of [page,guest])p.on('pageerror',e=>errors.push(e.message));
+ const fit=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`overflow at ${w}`);
+ const shot=async name=>{await fit();await page.screenshot({path:join(out,`${w}-${name}.png`),fullPage:true});};
+ await page.goto(base.href);await page.waitForFunction(()=>document.getElementById('hostChoice')?.dataset.state==='idle');await page.locator('#homeChoice[data-revealed=true]').waitFor();await page.evaluate(()=>document.fonts.ready);await shot('home');assert(await page.locator('#settingsButton').isHidden(),'landing has no settings menu');
+ assert(await page.evaluate(()=>document.getElementById('ambientAscii').paused),'reduced motion must pause the ASCII film');
+ assert(await page.evaluate(()=>{const v=document.getElementById('ambientAscii'),r=v.getBoundingClientRect();return r.x===0&&r.y===0&&r.width===innerWidth&&r.height===innerHeight&&v.currentSrc.endsWith('/art/devault-tiles.mp4')&&getComputedStyle(v).objectFit==='cover';}),'user video must cover the entire viewport');
+ await page.getByRole('button',{name:'Начать просмотр',exact:true}).click();await shot('quick-start');await page.locator('.provider-trigger').click();await shot('provider-menu');await page.getByRole('option',{name:/Google Drive/}).click();assert.match(await page.locator('.provider-trigger').getAttribute('aria-label'),/Google Drive/);
+ await page.locator('#quickUrl').fill('https://unsupported.example/video');await page.locator('#watchLink').click();await page.locator('#homeError:not([hidden])').waitFor();assert.equal(await page.locator('#quickUrl').inputValue(),'https://unsupported.example/video');await page.locator('#quickUrl').fill('');await page.keyboard.press('Escape');
+ await page.locator('#guestChoice').click();await page.locator('#joinUrl').fill('https://example.org/wrong');await page.locator('#joinSubmit').click();await page.locator('#joinError:not([hidden])').waitFor();assert.equal(page.url(),base.href);await shot('join-error');await page.locator('#guestBack').click();
+ let count=0;await page.route('**/api/rooms',async route=>{if(route.request().method()==='POST')count++;await route.continue();});
+ await page.getByRole('button',{name:'Начать просмотр',exact:true}).click();await page.locator('#hostChoice').click();await page.waitForURL(/\/r\//);assert.equal(count,1);await page.locator('#sourceDialog').waitFor();await shot('sources');
+ const providers=[['youtube','https://www.youtube.com/watch?v=M7lc1UVf-VE'],['rutube','https://rutube.ru/video/62e86d1b2150c29bc46d8115604633ef/'],['vk','https://vkvideo.ru/video-233135040_456239150'],['drive','https://drive.google.com/file/d/1v7T9tGRQznTzXe2TMceW2TA3lni8JZTe/view'],['direct','https://media.example/video.mp4']];
+ for(const [id,url] of providers){await page.locator('#sourceUrl').fill(url);assert.equal(await page.locator('#sourceForm .source-trigger').getAttribute('data-source'),id,id);}
+ await page.locator('#sourceUrl').fill('https://unsupported.example/video');await page.locator('#sourceForm button[name=open]').click();await page.locator('#sourceError:not([hidden])').waitFor();await page.keyboard.press('Escape');
+ await page.locator('#chatView').waitFor();if(w<=520){await page.locator('.player-more').click();await page.getByRole('menuitemcheckbox',{name:'Кинозал',exact:true}).click();assert(await page.locator('#room').evaluate(el=>el.classList.contains('cinema')));await page.locator('.player-more').click();await page.getByRole('menuitemcheckbox',{name:'Кинозал',exact:true}).click();assert(!(await page.locator('#room').evaluate(el=>el.classList.contains('cinema'))));}await shot('room');
+ await page.locator('#showChat').focus();await page.keyboard.press('ArrowRight');await page.locator('#queuePanel').waitFor();assert.equal(await page.locator('#showQueue').getAttribute('aria-selected'),'true');
+ await guest.goto(page.url());await guest.locator('#enterRoom:not([disabled])').click();await guest.locator('#showPeople').click();await page.locator('#showPeople').click();await page.waitForFunction(()=>document.querySelectorAll('#peopleList li').length===2);await page.locator('#peopleList [role=slider]').focus();await page.keyboard.press('Home');await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#peopleList .peer-level').textContent(),'1%');await page.locator('.peer-mute').click();assert.equal(await page.locator('.peer-mute').getAttribute('aria-pressed'),'true');await shot('people');
+ await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:base.origin});await page.locator('#invite').click();await page.locator('#copy').click();await page.waitForFunction(()=>document.getElementById('copy').dataset.copy==='done');assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),page.url());await shot('invite');await page.keyboard.press('Escape');
+ await selectLanguage(page,'en');await page.locator('#theme button').click();await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');await page.locator('#settingsButton').click();await page.waitForFunction(()=>{const c=getComputedStyle(document.getElementById('settingsTitle')).color.match(/\d+/g)?.slice(0,3).map(Number);return c?.every(v=>v<80)&&document.documentElement.dataset.theme==='light';});assert.equal(await page.locator('html').getAttribute('lang'),'en');await shot('settings-light');await page.keyboard.press('Escape');await page.locator('#showChat').click();await shot('room-light');
+ await page.reload();await page.waitForFunction(()=>document.documentElement.lang==='en');assert.equal(await page.locator('html').getAttribute('data-theme'),'light');await fit();assert.deepEqual(errors,[],`JS errors at ${w}`);await context.close();console.log(`PASS ${w}px: create, invite gate, source detection/error, keyboard tabs, participant slider/mute, clipboard, settings, persistence, no overflow or JS errors`);
+}}finally{await browser.close();}

@@ -1,0 +1,82 @@
+{
+  "source_icon": "../brand-originals/87EB28E3-F27C-4959-A7FF-0215BDD0C30D.jpg",
+  "source_wordmark": "../brand-originals/4D20A7AB-A183-4C89-B00B-932A347B95C2.jpg",
+  "operations": "Original pixels, crop/alpha extraction, resize and composition only. No redraw. Adaptive foreground uses the extracted character in a 66/108 safe region.",
+  "android_manifest_icon": "@mipmap/ic_launcher",
+  "files": {
+    "docs/assets/brand/character.png": {
+      "bytes": 613464,
+      "sha256": "7aa8a29abc0daf30ddd60123509b5d3ce45b540b9355ace94ecd13d6111f422c"
+    },
+    "docs/assets/brand/github-banner.png": {
+      "bytes": 828667,
+      "sha256": "63a94a8923f4a26d01b3a0809b8cacfc60194e505ef9d80170db657175f58f46"
+    },
+    "docs/assets/brand/lockup-transparent.png": {
+      "bytes": 861914,
+      "sha256": "0155f32a436464206479cc9c50631b75acfd70ed28f64ec1b17e6836d24e1df1"
+    },
+    "docs/assets/brand/README.md": {
+      "bytes": 1057,
+      "sha256": "29df3f91acb8c3cb9557bc4581d4181b8cd6b05b1026eac7911ec354f3ddc344"
+    },
+    "docs/assets/brand/native/desktop/icon.ico": {
+      "bytes": 372526,
+      "sha256": "a3f4e994b3d38874ca63a8fc7d3673d314870de721a1822aaf7dc5dc02579fab"
+    },
+    "docs/assets/brand/native/desktop/icon.png": {
+      "bytes": 258735,
+      "sha256": "15996964e3cf143660a3b214e0ec8d17375f3d06f2a44b513c67491286fbb013"
+    },
+    "docs/assets/brand/native/android/res/mipmap-anydpi-v26/ic_launcher.xml": {
+      "bytes": 218,
+      "sha256": "6e0a62b18c4542c16c58e8f8dc2ef5bc83d727a43ea4d7ce9a66f6e911f7aa34"
+    },
+    "docs/assets/brand/native/android/res/mipmap-mdpi/ic_launcher.png": {
+      "bytes": 6269,
+      "sha256": "ba5badc5f878fa04e2d755cabe380ad0602fde1406a0abb9ed169b816f43c851"
+    },
+    "docs/assets/brand/native/android/res/mipmap-hdpi/ic_launcher.png": {
+      "bytes": 11755,
+      "sha256": "af7d63dd6d867a42739e7365c9f8ae1754acadbf82eb5afa331916c6f82980ac"
+    },
+    "docs/assets/brand/native/android/res/mipmap-xhdpi/ic_launcher.png": {
+      "bytes": 18475,
+      "sha256": "0bd9692d50ff97d40f3422c755bf511edd5967bf43a904508f4df1a41b20a84d"
+    },
+    "docs/assets/brand/native/android/res/mipmap-xxhdpi/ic_launcher.png": {
+      "bytes": 35189,
+      "sha256": "07b21c538fbacdae9347b691021e5cf905671ed346c252cd2e73bdbf5e6bca6d"
+    },
+    "docs/assets/brand/native/android/res/mipmap-xxxhdpi/ic_launcher.png": {
+      "bytes": 55615,
+      "sha256": "db8e0533de91b65ccf9769277eb769e61dd55ea9c7d0a18312862c0b93683be3"
+    },
+    "docs/assets/brand/native/android/res/drawable-nodpi/ic_launcher_foreground.png": {
+      "bytes": 294077,
+      "sha256": "9a1d58d0f1982e4647ce11e91b583abc1c0df9706813e47a9c7b5528d7308051"
+    },
+    "docs/assets/brand/native/android/res/values/brand_colors.xml": {
+      "bytes": 76,
+      "sha256": "c65a19ec3e64348f8c9c58fa66b0b4908bfef3827d8ef27b02fca2a63d957be1"
+    },
+    "docs/assets/brand/lockup-light.png": {
+      "bytes": 842387,
+      "sha256": "868b53592146fcaa1e4e1796b7dc1d25ff7b75276a595e344bd51a5bb60a43b6"
+    },
+    "docs/assets/brand/lockup-dark.png": {
+      "bytes": 861914,
+      "sha256": "0155f32a436464206479cc9c50631b75acfd70ed28f64ec1b17e6836d24e1df1"
+    }
+  },
+  "source_library_ids": [
+    "libfile_fde3_f-c6c73c9aea9481918988ca42698ea204_d3b254e88cd0819185a0024bd7f7605f",
+    "libfile_fde3_f-7dcc40990ffc81918a8b861e398891ca_d3b254e88cd0819185a0024bd7f7605f"
+  ],
+  "github_readme": {
+    "dark": "docs/assets/brand/lockup-dark.png",
+    "light": "docs/assets/brand/lockup-light.png",
+    "background": "transparent",
+    "operations": "Same original character and angular wordmark alpha. Light variant uses black tint of original wordmark; no redraw."
+  }
+}

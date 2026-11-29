@@ -1,3 +1,4 @@
+import {selectLanguage} from './ui-actions.mjs';
 /* Run: PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node tests/browser-smoke.mjs */
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp,readFile,rm} from 'node:fs/promises';
@@ -43,32 +44,34 @@ try{
   for(const p of [a,b])p.on('pageerror',e=>errors.push(e.message));
   const origin='http://127.0.0.1:'+roomPort;
   await b.goto(origin+'/r/cropped');
+  await b.locator('#gateError:not([hidden])').waitFor();
   assert.match(await b.locator('#gateError').textContent(),/ссылка неполная/);
   assert.equal(await b.locator('#enterRoom').isVisible(),false);
   const video='http://media.example:'+mediaPort+'/test.mp4';
   await a.goto(origin);
+  await a.locator('#homeChoice[data-revealed=true]').waitFor();
+  await a.getByRole('button',{name:'Начать просмотр',exact:true}).click();
   await a.waitForSelector('#hostChoice[data-state=idle]');
-  await a.locator('#hostChoice').click();
+  await a.locator('#quickUrl').fill(video);
+  await a.locator('#watchLink').click();
   await a.waitForURL(/\/r\//);
-  await a.locator('#sourceUrl').fill(video);
-  await a.locator('#sourceForm button[name=open]').click();
   try{await a.waitForFunction(()=>!document.querySelector('#toggle').disabled,null,{timeout:17000});}
   catch(e){console.error('Initial player failed:',errors,await a.locator('#stageTitle').textContent(),await a.locator('#stageHint').textContent());throw e;}
-  await a.waitForFunction(()=>document.querySelector('video').currentTime>1);
+  await a.waitForFunction(()=>document.querySelector('#player video').currentTime>1);
   await b.goto(origin);
   await b.locator('#guestChoice').click();
   await b.locator('#joinUrl').fill(a.url());
   await b.locator('#joinUrl').press('Enter');
   await b.waitForURL(a.url());
   await b.locator('#enterRoom').click();
-  await b.waitForFunction(()=>document.querySelector('video')?.currentTime>1);
-  const at=await a.locator('video').evaluate(v=>v.currentTime),bt=await b.locator('video').evaluate(v=>v.currentTime);
+  await b.waitForFunction(()=>document.querySelector('#player video')?.currentTime>1);
+  const at=await a.locator('#player video').evaluate(v=>v.currentTime),bt=await b.locator('#player video').evaluate(v=>v.currentTime);
   assert(Math.abs(at-bt)<1.2,`late join skew ${at} / ${bt}`);
   await b.locator('#toggle').click();
-  for(const p of [a,b])await p.waitForFunction(()=>document.querySelector('video').paused);
+  for(const p of [a,b])await p.waitForFunction(()=>document.querySelector('#player video').paused);
   await a.locator('#seek').evaluate(s=>{s.value='12';s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));});
-  for(const p of [a,b])await p.waitForFunction(()=>Math.abs(document.querySelector('video').currentTime-12)<.3);
-  await b.reload();await b.waitForFunction(()=>Math.abs((document.querySelector('video')?.currentTime??0)-12)<.3);
+  for(const p of [a,b])await p.waitForFunction(()=>Math.abs(document.querySelector('#player video').currentTime-12)<.3);
+  await b.reload();await b.waitForFunction(()=>Math.abs((document.querySelector('#player video')?.currentTime??0)-12)<.3);
   await b.locator('#showChat').click();
   await b.locator('#message').fill('слышно?'); await b.locator('#chat button').click();
   await a.locator('#showChat').click();
@@ -84,24 +87,33 @@ try{
   assert.equal(await a.locator('#cinema').getAttribute('aria-pressed'),'false');
   await a.locator('#fullscreen').click();
   await a.waitForFunction(()=>document.fullscreenElement?.id==='viewingSurface');
-  assert.equal(await a.locator('#viewingSurface #seek').isVisible(),true);
+  assert.equal(await a.locator('#viewingSurface .seek-control [role=slider]').isVisible(),true);
   await a.evaluate(()=>document.exitFullscreen());
-  await a.locator('video').evaluate(v=>{v.currentTime=5;});
+  await a.locator('#player video').evaluate(v=>{v.currentTime=5;});
   await a.locator('#resync').click();
-  await a.waitForFunction(()=>Math.abs(document.querySelector('video').currentTime-12)<.3);
+  await a.waitForFunction(()=>Math.abs(document.querySelector('#player video').currentTime-12)<.3);
   const overflow=await b.evaluate(()=>document.documentElement.scrollWidth>innerWidth);assert.equal(overflow,false);
   await a.locator('#voice').click();
   await a.waitForFunction(()=>document.querySelector('#voice').getAttribute('aria-pressed')==='true');
   await b.waitForFunction(()=>document.querySelector('audio')?.srcObject?.getAudioTracks().length===1);
-  await a.waitForFunction(()=>document.querySelector('#voiceStatus').textContent==='голос подключён');
+  await a.waitForFunction(()=>document.querySelector('#voiceStatus').textContent==='Голос подключён');
   await b.locator('#voice').click();
-  const voiceFlow=async p=>p.waitForFunction(async()=>{
-    const pc=window.testVoiceCalls.at(-1);
-    if(pc?.connectionState!=='connected')return false;
-    const stats=[...(await pc.getStats()).values()];
-    return stats.some(s=>s.type==='inbound-rtp'&&s.kind==='audio'&&s.packetsReceived>3)
-      && stats.some(s=>s.type==='outbound-rtp'&&s.kind==='audio'&&s.packetsSent>3);
-  },null,{timeout:15000});
+  // Poll in Node: a Promise returned by a browser predicate must not be mistaken for a positive RTP result.
+  const voiceFlow=async p=>{
+    const until=Date.now()+15000;
+    while(Date.now()<until){
+      const flowing=await p.evaluate(async()=>{
+        const pc=window.testVoiceCalls.at(-1);
+        if(pc?.connectionState!=='connected')return false;
+        const stats=[...(await pc.getStats()).values()];
+        return stats.some(s=>s.type==='inbound-rtp'&&s.kind==='audio'&&s.packetsReceived>3)
+          && stats.some(s=>s.type==='outbound-rtp'&&s.kind==='audio'&&s.packetsSent>3);
+      });
+      if(flowing)return;
+      await new Promise(resolve=>setTimeout(resolve,100));
+    }
+    throw new Error('Timed out waiting for real bidirectional audio RTP');
+  };
   await Promise.all([a,b].map(voiceFlow));
   await b.locator('#showPeople').click();
   const mix=b.locator('#peopleList .peer-mix');
@@ -130,23 +142,23 @@ try{
   await a.locator('#chooseVideo').click();
   await a.locator('#sourceUrl').fill('http://media.example:'+mediaPort+'/vod.m3u8');
   await a.locator('#sourceForm button[name=open]').click();
-  for(const p of [a,b])await p.waitForFunction(()=>!document.querySelector('#toggle').disabled && document.querySelector('video').currentTime<1);
+  for(const p of [a,b])await p.waitForFunction(()=>!document.querySelector('#toggle').disabled && document.querySelector('#player video').currentTime<1);
   await a.locator('#toggle').click();
-  for(const p of [a,b])await p.waitForFunction(()=>document.querySelector('video').currentTime>1);
+  for(const p of [a,b])await p.waitForFunction(()=>document.querySelector('#player video').currentTime>1);
   if(process.env.WWATCHER_PLAYING_SHOTS){
     const target=process.env.WWATCHER_PLAYING_SHOTS;
     await mkdir(target,{recursive:true});
     for(const [p,name] of [[a,'desktop'],[b,'phone']]){
       await p.locator('#showChat').click();
       assert(await p.locator('#roomDrawer').isVisible());
-      await p.waitForFunction(()=>!document.querySelector('video').paused);
+      await p.waitForFunction(()=>!document.querySelector('#player video').paused);
       await p.screenshot({path:join(target,'playing-'+name+'.png')});
       await p.keyboard.press('Escape');
     }
   }
   await b.locator('#mute').click();
-  assert.equal(await b.locator('video').evaluate(v=>v.muted),true);
-  assert.equal(await a.locator('video').evaluate(v=>v.muted),false);
+  assert.equal(await b.locator('#player video').evaluate(v=>v.muted),true);
+  assert.equal(await a.locator('#player video').evaluate(v=>v.muted),false);
   await a.locator('#chooseVideo').click();
   await a.locator('#sourceUrl').fill(video);
   await a.locator('#sourceForm button[name=queue]').click();
@@ -155,37 +167,39 @@ try{
   await b.locator('#showPeople').click();
   assert.equal(await b.locator('#hostModeLabel').isVisible(),false);
   await a.locator('#showPeople').click();
-  await a.locator('#hostOnly').check();
+  await a.locator('#hostModeLabel [role=switch]').check();
   await b.waitForFunction(()=>document.querySelector('#toggle').disabled);
   assert.equal(await b.locator('#queueNext').isDisabled(),true);
   await b.locator('#showQueue').click();
   await a.locator('#showQueue').click();
   assert.equal(await b.locator('#autoplayLabel').isVisible(),false);
-  await a.locator('#autoplayNext').uncheck();
+  await a.locator('#autoplayLabel [role=switch]').uncheck();
   await a.locator('#queueNext').click();
-  for(const p of [a,b])await p.waitForFunction(()=>document.querySelector('#queueList').children.length===0&&document.querySelector('video').currentTime>0.25);
+  for(const p of [a,b])await p.waitForFunction(()=>document.querySelector('#queueList').children.length===0&&document.querySelector('#player video').currentTime>0.25);
   await a.locator('#showPeople').click();
-  await a.locator('#hostOnly').uncheck();
+  await a.locator('#hostModeLabel [role=switch]').uncheck();
   await b.waitForFunction(()=>!document.querySelector('#toggle').disabled);
   await b.keyboard.press('Escape');
-  await b.locator('#settingsButton').click();
-  await b.locator('#language button[value=en]').click();
-  assert.equal(await b.locator('#language button[value=en]').getAttribute('aria-pressed'),'true');
+  await selectLanguage(b,'en');
+  assert.equal(await b.locator('#language .locale-trigger').innerText(),'EN');
   assert.equal(await b.locator('html').getAttribute('lang'),'en');
-  assert.equal(await b.locator('#settingsTitle').textContent(),'settings');
   assert.equal(await b.locator('#sourceForm [data-source=direct]').textContent(),'Direct link');
-  assert.equal(await b.locator('#voice').textContent(),'mic off');
-  await b.locator('#theme button[value=light]').click();
+  assert.equal(await b.locator('#voice').textContent(),'Mic off');
+  await b.locator('#theme button').click();
+  await b.waitForFunction(()=>document.documentElement.dataset.theme==='light');
   assert.equal(await b.locator('html').getAttribute('data-theme'),'light');
   assert.equal(await b.getByRole('link',{name:'wwatcher',exact:true}).isVisible(),true);
-  const kitVolume=b.getByRole('slider',{name:'video volume'});
+  await b.locator('#settingsButton').click();
+  await b.locator('#settings:modal').waitFor();
+  assert.equal(await b.locator('#settingsTitle').innerText(),'Room settings');
+  const kitVolume=b.getByRole('slider',{name:'Video volume'});
   await kitVolume.focus();
   await kitVolume.press('Home');
   for(let i=0;i<3;i++)await kitVolume.press('PageUp');
   for(let i=0;i<7;i++)await kitVolume.press('ArrowRight');
   assert.equal(await b.locator('#volumeValue').textContent(),'37%');
-  assert.equal(await b.locator('video').evaluate(v=>Math.round(v.volume*100)),37);
-  assert.equal(await a.locator('video').evaluate(v=>Math.round(v.volume*100)),100);
+  assert.equal(await b.locator('#player video').evaluate(v=>Math.round(v.volume*100)),37);
+  assert.equal(await a.locator('#player video').evaluate(v=>Math.round(v.volume*100)),100);
   await b.keyboard.press('Escape');
   await a.keyboard.press('Escape');
   await a.locator('#chooseVideo').click();
@@ -197,7 +211,7 @@ try{
   await b.locator('#retryVideo').click();
   await b.waitForFunction(()=>!document.querySelector('#toggle').disabled);
   await b.reload();
-  await b.waitForFunction(()=>document.querySelector('html').lang==='en' && document.querySelector('video')?.muted);
+  await b.waitForFunction(()=>document.querySelector('html').lang==='en' && document.querySelector('#player video')?.muted);
   assert.equal(await b.locator('html').getAttribute('data-theme'),'light');
   assert.equal(await b.locator('#volume').inputValue(),'37');
   assert.equal(await b.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);

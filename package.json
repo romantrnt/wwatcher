@@ -10,9 +10,11 @@
     "start": "node server/index.mjs",
     "test": "node --test",
     "postinstall": "node scripts/vendor.mjs",
-    "build:knowns": "node scripts/build-knowns.mjs"
+    "build:knowns": "node scripts/build-knowns.mjs",
+    "dev:ui": "node scripts/dev-ui.mjs"
   },
   "dependencies": {
+    "ascii-reveal": "0.3.0",
     "hls.js": "^1.6.0",
     "ws": "^8.18.0"
   },
@@ -21,6 +23,7 @@
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "esbuild": "0.27.7",
+    "lucide-react": "1.83.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwind-merge": "3.7.1",

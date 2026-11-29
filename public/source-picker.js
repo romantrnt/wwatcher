@@ -34,6 +34,7 @@ export function initSourcePicker(form, translate) {
   const buttons=sources.map(source=>{
     const b=document.createElement('button');
     b.type='button';
+    b.className=globalThis.wwatcherUI?.buttonClass('secondary','lg')||'';
     b.dataset.source=source.id;
     const icon=document.createElement('img');
     icon.className='source-glyph'; icon.src='/icons/'+source.icon+'-pixel.svg'; icon.alt='';
@@ -56,7 +57,7 @@ export function initSourcePicker(form, translate) {
     }
     input.placeholder=current ? 'https://'+current.hint.replace(/^https:\/\//,'') : 'https://…';
     hint.hidden=!current;
-    hint.textContent=current?.id==='drive' ? translate('нужен открытый доступ к файлу') :
+    hint.textContent=['rutube','vk'].includes(current?.id) ? translate('Rutube и VK сейчас могут работать нестабильно.') : current?.id==='drive' ? translate('нужен открытый доступ к файлу') :
       current?.id==='direct' ? translate('MP4, WebM или HLS') : current ? translate('вставь ссылку на ролик') : '';
   }
   input.addEventListener('input',()=>{preferSelection=false;render();});

@@ -3,8 +3,7 @@ import { normalizePeerMix } from './voice-mix.js';
 import { resolveSource, createPlayer } from './sources.js?v=playback-2';
 import { roomPosition, correction } from './sync.js';
 import { createVoice } from './voice.js?v=playback-2';
-import { initSettings } from './settings.js?v=gate-1';
-import { initSourcePicker } from './source-picker.js?v=gate-1';
+import { initSettings } from './settings.js?v=web7';
 const $ = id => document.getElementById(id);
 const inviteRoute = location.pathname.match(/^\/(?:room|r)\/([A-Za-z0-9_-]{0,80})\/?$/);
 const roomId = inviteRoute?.[1].length===24 ? inviteRoute[1] : null;
@@ -12,21 +11,21 @@ const tokenKey = id => 'room-member:' + id;
 const get = key => { try { return sessionStorage.getItem(key); } catch { return null; } };
 const put = (key,value) => { try { value == null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key,value); } catch {} };
 const localized = new Map();
-function label(id, str){localized.set(id,str); $(id).textContent=settings.t(str);}
+function label(id, str){localized.set(id,str);const node=$(id),target=node.tagName==='BUTTON'?node.querySelector(':scope > span.relative')||node:node;target.textContent=settings.t(str);}
 const settings=initSettings(next=>{
   if(lastNickname!==next.nickname){lastNickname=next.nickname;send({type:'rename',name:lastNickname});}
   for(const [id,str] of localized) label(id,str);
-  refreshKit(); controls(); applyMute();voice.setVolume(next.voiceVolume/100);renderQueue(true);renderPeople();renderRoomSource();
+  refreshKit(); controls(); applyMute();voice.setVolume(next.voiceVolume/100);renderQueue(true);renderPeople();
   for(const name of document.querySelectorAll('[data-name-label]')) name.textContent=settings.t(name.dataset.nameLabel);
 });
 const tr = value => settings.t(value);
-const renderRoomSource=initSourcePicker($('sourceForm'),tr);
 const msg = (id, str = '') => { label(id,str); $(id).hidden = !str; };
 label('presence','подключение…');
 label('roomOnline','подключение…');
 label('voice','микрофон выкл');
 function stage(title,hint='', unlock=false, overlay=false) {
-  msg('stageTitle',title); msg('stageHint',hint);
+  msg('stageTitle',title==='добавь видео'?'Видео ещё нет':title); msg('stageHint',hint);
+  window.dispatchEvent(new CustomEvent('wwatcher:stage',{detail:{loading:title==='загружаем видео'}}));
   $('unlock').hidden=!unlock;
   $('pickSource').hidden=title!=='добавь видео';
   $('sourceRecovery').hidden=title!=='видео не открылось' || !state?.source;
@@ -53,35 +52,40 @@ $('joinForm').addEventListener('submit',e=>{
   if(path)location.assign(path);
   else {msg('joinError','Нужна ссылка на комнату этого сервера.');$('joinUrl').focus();}
 });
-let launching=false, openingCopy='idle', renderCreate,renderCopy;
-const volumeWidgets=new Map();
+let launching=false, openingCopy='idle';
 function refreshKit(){
-  renderCreate?.({idle:tr('Создать комнату'),working:tr('Создаём комнату…'),done:tr('Комната создана')},launching?'working':'idle');
-  renderCopy?.({idle:tr('Копировать'),working:tr('Копируем…'),done:tr('Ссылка скопирована')},openingCopy);
-  for(const [key,render] of volumeWidgets)render(settings.value[key],tr(key==='volume'?'громкость видео':'громкость голоса'));
+  window.dispatchEvent(new CustomEvent('wwatcher:action',{detail:{kind:'create',state:launching?'working':'idle'}}));
+  window.dispatchEvent(new CustomEvent('wwatcher:action',{detail:{kind:'copy',state:openingCopy}}));
 }
 function setLaunchBusy(busy){
   launching=busy;
+  window.dispatchEvent(new CustomEvent('wwatcher:launch',{detail:busy}));
   $('home').dataset.launch=busy?'working':'idle';
   $('homeChoice').setAttribute('aria-busy',String(busy));
   refreshKit();
 }
-async function createRoom(){
+async function createRoom(initialSource=null){
   if(launching)return;
   msg('homeError');
   setLaunchBusy(true);
   try{
-    const res=await fetch('/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(10000)});
+    const res=await fetch('/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visibility:$('newRoomVisibility').value==='public'?'public':'private',title:$('newRoomTitle').value.trim()}),signal:AbortSignal.timeout(10000)});
     if(!res.ok)throw new Error('Не удалось создать комнату. Попробуй ещё раз.');
     const created=await res.json();
     put(tokenKey(created.roomId),created.memberToken);
-    put('choose-initial:'+created.roomId,'yes');
+    if(initialSource)put('initial-source:'+created.roomId,JSON.stringify(initialSource));
+    else put('choose-initial:'+created.roomId,'yes');
     location.assign(created.roomUrl);
   }catch(err){
     msg('homeError',err.name==='TimeoutError'?'Не удалось создать комнату. Попробуй ещё раз.':err.message);
     setLaunchBusy(false);
   }
 }
+window.addEventListener('wwatcher:start',e=>{
+  msg('homeError');const text=String(e.detail||'').trim();
+  const path=invitationPath(text,location.origin);if(path){location.assign(path);return;}
+  try{void createRoom(checkedSource(text));}catch(err){msg('homeError',err.message);window.dispatchEvent(new CustomEvent('wwatcher:launch',{detail:false}));}
+});
 window.addEventListener('pageshow',e=>{if(e.persisted)setLaunchBusy(false);});
 let lastTurnRefresh=0, playInitialUrl=null, firstPick=false;
 let ws,state,player,playerReady=false,playerState='',localId,hostId,participants=[],clock=0,rtt=Infinity,retry=0,retryTimer,pingTimer,loadSeq=0,loadedVersion=-1,readyBlocked=false,lastApply=0,dragging=false, endedVersion=-1,endedTimer=0,roomGone=false;
@@ -99,17 +103,29 @@ function applyMute(){
   try{player?.setVolume?.(player?.setMuted ? volume/100 : muted?0:volume/100);player?.setMuted?.(muted);}catch{}
 }
 const canControl=()=>!state?.hostOnly || localId===hostId;
+let roomMetaKey='';
+function roomMeta(){
+  const key=JSON.stringify([state?.visibility,state?.title,localId===hostId,ws?.readyState===WebSocket.OPEN]);
+  if(key===roomMetaKey)return;roomMetaKey=key;
+  window.dispatchEvent(new CustomEvent('wwatcher:room-meta',{detail:{visibility:state?.visibility==='public'?'public':'private',title:state?.title||'',isHost:localId===hostId,connected:ws?.readyState===WebSocket.OPEN,version:state?.version??-1}}));
+}
+window.addEventListener('wwatcher:room-meta-change',event=>{
+  if(localId===hostId && ws?.readyState===WebSocket.OPEN)send({type:'room-visibility',visibility:event.detail.visibility,title:event.detail.title});
+});
 function controls(){
   const enabled=Boolean(canControl() && playerReady && state?.source && ws?.readyState===WebSocket.OPEN);
   $('sourceForm').querySelectorAll('button').forEach(b=>{b.disabled=!canControl();});
   $('chooseVideo').disabled=!canControl();
+  $('pickSource').disabled=!canControl();
   $('queueAddVideo').disabled=!canControl();
   const field=$('sourceUrl');
-  if(field.disabled===canControl()){field.disabled=!canControl();renderRoomSource();}
+  if(field.disabled===canControl()){field.disabled=!canControl();}
   $('resync').disabled=!playerReady || !state?.source || ws?.readyState!==WebSocket.OPEN;
   $('toggle').disabled=!enabled; $('seek').disabled=!enabled || !Number($('seek').max);
-  label('toggle',state?.playing?'пауза':'играть');
+  $('toggle').dataset.playing=String(Boolean(state?.playing));
+  window.dispatchEvent(new Event('wwatcher:transport'));
   $('toggle').setAttribute('aria-label',tr(state?.playing?'Пауза':'Воспроизвести'));
+  roomMeta();
 }
 function chat(m){
   const row=document.createElement('li'), name=document.createElement('strong'), body=document.createElement('span');
@@ -127,20 +143,17 @@ function showRoomPanel(selected){
   const headings={showChat:'чат',showPeople:'участники',showQueue:'очередь'};
   for(const [button,view] of Object.entries(dockViews)){
     $(view).hidden=button!==selected;
-    $(button).setAttribute('aria-expanded',String(button===selected));
   }
   label('drawerTitle',headings[selected]);
-  if(!$('roomDrawer').open)$('roomDrawer').show();
+  window.dispatchEvent(new CustomEvent('wwatcher:panel',{detail:selected}));
   if(selected==='showChat')$('messages').scrollTop=$('messages').scrollHeight;
 }
 for(const button of Object.keys(dockViews))$(button).addEventListener('click',()=>{
-  if($('roomDrawer').open && $(button).getAttribute('aria-expanded')==='true') $('roomDrawer').close();
-  else showRoomPanel(button);
+  showRoomPanel(button);
 });
-$('roomDrawer').addEventListener('close',()=>{
-  if(!$('roomDrawer').open)for(const button of Object.keys(dockViews))$(button).setAttribute('aria-expanded','false');
-});
+window.addEventListener('wwatcher:select-panel',e=>showRoomPanel(e.detail));
 let peopleDrawKey='';
+let peerSliderDisposers=[];
 const mixKey='wwatcher-mix:'+roomId;
 const peerMix=new Map();
 if(roomId)try {
@@ -160,15 +173,18 @@ function setMix(id, value){
 function renderPeople(){
   $('hostModeLabel').hidden=!hostId || localId!==hostId;
   $('hostOnly').checked=Boolean(state?.hostOnly);
+  window.dispatchEvent(new Event('wwatcher:controls'));
   const key=JSON.stringify([localId,hostId,settings.value.language,participants]);
   if(key===peopleDrawKey)return;
   peopleDrawKey=key;
   $('roomPeopleCount').textContent=participants.length||'';
+  peerSliderDisposers.forEach(dispose=>dispose());peerSliderDisposers=[];
   const rows=participants.map(person=>{
     const row=document.createElement('li'), info=document.createElement('div'), name=document.createElement('strong');
     const self=person.id===localId;
     const displayName=self ? tr('ты') : person.name||tr('зритель');
     row.className='person';info.className='person-info';name.textContent=displayName;
+    if(globalThis.wwatcherUI?.mountAvatar){const slot=document.createElement('span');slot.className='person-avatar';info.append(slot);peerSliderDisposers.push(globalThis.wwatcherUI.mountAvatar(slot,displayName));}
     info.append(name);
     if(person.id===hostId){const role=document.createElement('small');role.textContent=tr('ведущий');info.append(role);}
     row.append(info);
@@ -178,7 +194,7 @@ function renderPeople(){
       control.className='peer-mix'; slider.type='range'; slider.min='0';slider.max='100';slider.value=Math.round(mix.gain*100);
       slider.setAttribute('aria-label',tr('громкость собеседника')+': '+displayName);
       readout.className='peer-level';readout.setAttribute('aria-hidden','true');
-      mute.type='button';mute.className='peer-mute';
+      mute.type='button';mute.className=(globalThis.wwatcherUI?.buttonClass('secondary','lg')||'')+' peer-mute';
       mute.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="sound-on" d="M15 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="sound-off" d="m16 10 4 4m0-4-4 4"/></svg>';
       function draw(){
         readout.textContent=slider.value+'%';
@@ -189,6 +205,11 @@ function renderPeople(){
       slider.addEventListener('input',()=>{mix={...mix,gain:Number(slider.value)/100};setMix(person.id,mix);draw();});
       mute.addEventListener('click',()=>{mix={...mix,muted:!mix.muted};setMix(person.id,mix);draw();});
       draw();control.append(slider,readout,mute);row.append(control);
+      if(globalThis.wwatcherUI?.mountPeerSlider){
+        slider.hidden=true;const slot=document.createElement('div');slot.className='peer-slider';slider.after(slot);
+        const widget=globalThis.wwatcherUI.mountPeerSlider(slot,Number(slider.value),slider.getAttribute('aria-label'),v=>{slider.value=v;slider.dispatchEvent(new Event('input'));});
+        slider.addEventListener('input',()=>widget.update(Number(slider.value)));peerSliderDisposers.push(widget.unmount);
+      }
     }
     return row;
   });
@@ -200,6 +221,7 @@ function renderQueue(force=false){
   $('autoplayLabel').hidden=!hostId || localId!==hostId;
   $('autoplayNext').disabled=!online;
   $('autoplayNext').checked=state?.autoplay!==false;
+  window.dispatchEvent(new Event('wwatcher:controls'));
   $('queueNext').disabled=!online||!canControl()||!queue.length;
   $('queueEmpty').hidden=queue.length>0;
   const key=JSON.stringify([queue.map(x=>x.id),online,canControl(),hostId,localId]);
@@ -211,7 +233,7 @@ function renderQueue(force=false){
     name.title=item.source.url;
     row.append(name);
     const action=(text,type)=>{
-      const b=document.createElement('button');b.type='button';b.textContent=tr(text);b.disabled=!online;
+      const b=document.createElement('button');b.className=globalThis.wwatcherUI?.buttonClass('secondary','lg')||'';b.type='button';b.textContent=tr(text);b.disabled=!online;
       b.addEventListener('click',()=>send({type,id:item.id,sourceVersion:state?.sourceVersion}));return b;
     };
     if(canControl())row.append(action('смотреть','queue-play'));
@@ -230,6 +252,7 @@ $('hostOnly').addEventListener('change',e=>{
 function update(next) {
   if(!next || (state && next.version<state.version))return;
   const previous=state; state=next; controls();renderQueue();renderPeople();
+  if(next.title){localized.delete('panelTitle');$('panelTitle').textContent=next.title;}else label('panelTitle','комната');
   if(next.sourceVersion!==loadedVersion) void load(next.source,next.sourceVersion);
   else apply(next.updatedAt!==previous?.updatedAt || next.position!==previous?.position || next.playing!==previous?.playing);
 }
@@ -241,7 +264,7 @@ async function load(source, version) {
   if(!source){ msg('nowSource'); stage('добавь видео'); return;}
   const providerLabel={youtube:'YouTube',rutube:'Rutube',vk:'VK Видео',drive:'Google Drive',hls:'HLS'};
   msg('nowSource',providerLabel[source.type]||source.title||'Прямая ссылка');
-  $('sourceUrl').value=source.url;renderRoomSource();
+  $('sourceUrl').value=source.url;
   stage('загружаем видео',''); msg('roomError');
   const host=document.createElement('div'); $('player').append(host);
   try {
@@ -300,12 +323,14 @@ function connect() {
   const url=new URL('/ws',location.href); url.protocol=location.protocol==='https:'?'wss:':'ws:';
   url.searchParams.set('room',roomId);
   const old=get(tokenKey(roomId)); if(old)url.searchParams.set('token',old);
+  if(!state)window.dispatchEvent(new CustomEvent('wwatcher:stage',{detail:{loading:true}}));
   const socket=ws=new WebSocket(url);
   socket.addEventListener('message',event=>{
     if(ws!==socket)return;
     let m;try{m=JSON.parse(event.data);}catch{return;}
     if(m.type==='welcome'){
       const refreshDrive=Boolean(localId && m.state.source?.type==='drive' && m.state.sourceVersion===loadedVersion);
+      window.dispatchEvent(new CustomEvent('wwatcher:stage',{detail:{loading:false}}));
       retry=0;rtt=Infinity;clock=m.serverTime-Date.now();
       msg('roomError'); localId=m.clientId; hostId=m.hostId; put(tokenKey(roomId),m.memberToken);
       $('messages').replaceChildren(); for(const c of m.chat||[])chat(c);
@@ -314,6 +339,11 @@ function connect() {
       if(refreshDrive)void load(m.state.source,m.state.sourceVersion);
       setPresence(m.participants||[]);
       if(lastNickname)send({type:'rename',name:lastNickname});
+      const initial=get('initial-source:'+roomId);
+      if(localId===hostId && !m.state.source && initial){
+        try{const source=checkedSource(JSON.parse(initial).url);playInitialUrl=source.url;send({type:'set-source',source});}catch(err){msg('roomError',err.message);}
+        put('initial-source:'+roomId,null);
+      }
       if(localId===hostId && !m.state.source && get('choose-initial:'+roomId)){
         firstPick=true;put('choose-initial:'+roomId,null);openSources();
       }
@@ -348,6 +378,7 @@ function connect() {
       if(ws!==socket)return;
     }
     if(e.code===4404 || roomGone){
+      stage('Комната закрыта','Создай новую комнату на главной.');
       roomGone=true; label('presence','комната закрыта'); msg('roomError','Комната уже закрыта. Создай новую на главной.');return;
     }
     label('presence','переподключение…');label('roomOnline','переподключение…');
@@ -363,6 +394,7 @@ function openRoom(){
   $('joinGate').hidden=true;
   document.body.classList.add('in-room');
   $('home').hidden=true; $('room').hidden=false; $('headerActions').hidden=false;
+  showRoomPanel('showChat');
   connect();
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden)return;
@@ -416,8 +448,7 @@ if(roomId){
 function openSources(){
   if(!canControl() || $('sourceDialog').open)return;
   msg('sourceError');
-  if($('roomDrawer').open)$('roomDrawer').close();
-  $('sourceDialog').showModal();
+  globalThis.wwatcherUI.openDialog('sourceDialog');
   $('sourceUrl').focus();
   $('sourceUrl').select();
 }
@@ -499,7 +530,7 @@ $('invite').addEventListener('click',()=>{
   copyState('idle');
   $('inviteLink').value=location.origin+location.pathname;
   msg('copyResult');
-  shareDialog.showModal();
+  globalThis.wwatcherUI.openDialog('share');
 });
 $('copy').addEventListener('click',copyInvite);
 async function copyInvite(){
@@ -518,36 +549,18 @@ async function copyInvite(){
     msg('copyResult','скопируй выделенную ссылку');
   }
 }
-void import('./knowns-action.js?v=1').then(({mountAction,mountVolume})=>{
-  const create=$('createAction'), copy=$('copy');
-  const copyTarget=document.createElement('span');copyTarget.id='copyAction';copy.before(copyTarget);
-  const focused=document.activeElement?.id==='hostChoice';
-  renderCreate=mountAction(create,'create',()=>void createRoom());
-  renderCopy=mountAction(copyTarget,'copy',()=>void copyInvite());
-  copy.remove();
-  for(const key of ['volume','voiceVolume']){
-    const native=$(key), target=document.createElement('div');
-    native.before(target);target.className='kit-volume-slot';
-    native.hidden=true;
-    volumeWidgets.set(key,mountVolume(target,value=>settings.set({[key]:value})));
-  }
-  refreshKit();
-  if(focused)requestAnimationFrame(()=>$('hostChoice')?.focus());
-}).catch(console.error);
-$('chat').addEventListener('submit',e=>{
-  e.preventDefault();const text=$('message').value.trim();
-  if(text&&send({type:'chat',text}))$('message').value='';
+window.addEventListener('wwatcher:send-message',e=>{
+  const text=String(e.detail.text||'').trim().slice(0,500);
+  if(text&&send({type:'chat',text}))window.dispatchEvent(new Event('wwatcher:chat-sent'));
 });
 $('voice').addEventListener('click',()=>void voice.toggle());
 document.addEventListener('keydown',e=>{
-  if(e.code==='Escape' && $('roomDrawer').open && !document.querySelector('dialog:modal')){
-    $('roomDrawer').close();return;
-  }
+  if(document.querySelector('dialog:modal,[data-kn-menu][data-state=open]'))return;
   if(e.code==='Escape' && $('room').classList.contains('cinema') && !document.querySelector('dialog[open]') && !document.fullscreenElement) setCinema(false);
-  if(roomId && !$('room').hidden && e.code==='KeyF' && !e.repeat && !e.altKey && !e.metaKey && !e.ctrlKey && !e.target.closest?.('input,button,textarea,select,[contenteditable],dialog')){
+  if(roomId && !$('room').hidden && e.code==='KeyF' && !e.repeat && !e.altKey && !e.metaKey && !e.ctrlKey && !e.target.closest?.('input,button,textarea,select,[contenteditable],[role=slider],[role=option],[role=menuitem],dialog')){
     e.preventDefault();$('fullscreen').click();
   }
-  if(e.code==='Space' && !e.repeat && !e.target.closest?.('input,button,textarea,select,[contenteditable],dialog') && !$('toggle').disabled){
+  if(e.code==='Space' && !e.repeat && !e.target.closest?.('input,button,textarea,select,[contenteditable],[role=slider],[role=option],[role=menuitem],dialog') && !$('toggle').disabled){
     e.preventDefault();$('toggle').click();
   }
 });
