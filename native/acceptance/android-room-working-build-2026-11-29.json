@@ -1,0 +1,50 @@
+{
+  "scope": "Unsigned development build of the release variant; not an installable signed release or Android runtime acceptance",
+  "sha256": "79d601ffde23017d84d83b98fdd23e644f89bb5d23bd7b5b71ed62dec1e23e64",
+  "bytes": 27984189,
+  "assets": [
+    {
+      "file": "assets/ambient/dark.mp4",
+      "bytes": 6786536,
+      "stored": true,
+      "canonicalBytesMatch": true
+    },
+    {
+      "file": "assets/ambient/light.mp4",
+      "bytes": 15533913,
+      "stored": true,
+      "canonicalBytesMatch": true
+    },
+    {
+      "file": "assets/ambient/dark.webp",
+      "bytes": 53462,
+      "stored": true,
+      "canonicalBytesMatch": true
+    },
+    {
+      "file": "assets/ambient/light.webp",
+      "bytes": 44134,
+      "stored": true,
+      "canonicalBytesMatch": true
+    }
+  ],
+  "schemaCanonicalBytesMatch": true,
+  "sourceContentCheckpoint": "af98e90",
+  "builtFromWorkingCopyBeforeThatCommit": true,
+  "package": "io.github.romantrnt.wwatcher",
+  "versionCode": 2,
+  "versionName": "0.2.0",
+  "versionConstantsAreBaselineNotANewRelease": true,
+  "debuggableAttributePresent": false,
+  "debuggableDefault": false,
+  "signed": false,
+  "signingSecretsLoaded": false,
+  "installed": false,
+  "androidRuntimeVerified": false,
+  "pending": [
+    "Complete RU/EN/\u4e2d\u6587 room copy",
+    "Fast mixer race fix and acceptance",
+    "Signed higher-code APK with unchanged release signer",
+    "Agreed emulator acceptance window after Roman manual session"
+  ]
+}

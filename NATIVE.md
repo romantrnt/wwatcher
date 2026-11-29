@@ -171,6 +171,8 @@ For an Android-only local HTTPS fixture, see [disposable QA instructions](native
 
 When preparing an actual release, update the desktop package version and `releases.cjs` build tag together with Android `versionName`, increasing `versionCode` and `Releases.java` build tag. Keep the existing application IDs and signer. Local `dist/native/final-candidate` version/code overrides are test fixtures and must not be published as a release by accident.
 
+For legacy clients that only had a session credential, deploy and load the identity-aware frontend while the old room document is still alive before closing/updating the app. A normal reload retains that session credential so the identity module can remember it after the authenticated welcome. A new package cannot recover a credential already lost by an old process. Preserving an application profile marker alone does not prove preservation of the host role.
+
 When local Git archives exist under ignored `dist/`, run source tests explicitly to avoid recursively counting duplicate archived copies:
 
 ```sh
