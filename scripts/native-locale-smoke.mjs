@@ -41,8 +41,8 @@ try{
   assert.equal((await page.locator('#server').innerText()).trim(),{ru:'Подключение',en:'Connection',zh:'连接'}[language]);
   await until(async()=>JSON.parse(await readFile(join(profile,'ui-language.json'),'utf8')).language===language,5000);
   await page.screenshot({path:join(out,`${platform}-native-${language}.png`)});
-  if(language==='zh'){await page.locator('#nativeLanguage').click();await page.screenshot({path:join(out,`${platform}-native-options-zh.png`)});await page.keyboard.press('Escape');}
   await stop();await launch();await page.waitForFunction(code=>document.documentElement.lang===code,language);
+  if(language==='zh'){await page.locator('#nativeLanguage').click();await page.screenshot({path:join(out,`${platform}-native-options-zh.png`)});await page.keyboard.press('Escape');}
   result.checks.push({language,nativeSettingsTranslated:true,nativeCommandPersisted:true,normalWindowCloseAndProcessRestart:true});
  }
  await page.locator('#custom > summary').click();await page.locator('#address').fill(origin);await page.locator('form button[type=submit]').click();

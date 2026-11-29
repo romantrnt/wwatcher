@@ -1,0 +1,119 @@
+{
+  "commonCheckpoint": "c7e49985e8025937bd10de260bec6e84c287e340",
+  "applicationSourceEquivalentTo": "e30df7ab524e1b561268479cf85cd0584ee1a80a",
+  "laterChanges": "test and docs only; no native or served application changes",
+  "notPublished": true,
+  "packagingOverrides": {
+    "version": "0.2.5",
+    "channel": "v0.2.5-rc.1",
+    "androidVersionCode": 7,
+    "windowsCompression": "store"
+  },
+  "assets": {
+    "linux": {
+      "bytes": 149009474,
+      "sha256": "6cccefe3b0cef626bc47a32d45344821dc7aa946423455ac9ae4b25c6c5ea75b",
+      "name": "wwatcher-0.2.5-linux-x86_64.AppImage"
+    },
+    "win32": {
+      "bytes": 400011394,
+      "sha256": "c4b7189cc0e248e942d06f2137548b9035d3fb0e49968222c48edbe28e848a0e",
+      "name": "wwatcher-0.2.5-win-x64.exe"
+    },
+    "android": {
+      "bytes": 5522754,
+      "sha256": "44a56bb48b0ac0e39c368c7ec3297179100e877a390d79df06800a2e5a6d5675",
+      "name": "wwatcher-0.2.5-android-release.apk"
+    }
+  },
+  "linux": {
+    "artifactSHA256": "6cccefe3b0cef626bc47a32d45344821dc7aa946423455ac9ae4b25c6c5ea75b",
+    "sourceSHA": "e30df7ab524e1b561268479cf85cd0584ee1a80a",
+    "artifact": "wwatcher-0.2.5-linux-x86_64.AppImage",
+    "platform": "linux",
+    "physicalWindows": false,
+    "localLoopback": true,
+    "checks": [
+      {
+        "language": "ru",
+        "nativeSettingsTranslated": true,
+        "nativeCommandPersisted": true,
+        "normalWindowCloseAndProcessRestart": true
+      },
+      {
+        "language": "en",
+        "nativeSettingsTranslated": true,
+        "nativeCommandPersisted": true,
+        "normalWindowCloseAndProcessRestart": true
+      },
+      {
+        "language": "zh",
+        "nativeSettingsTranslated": true,
+        "nativeCommandPersisted": true,
+        "normalWindowCloseAndProcessRestart": true
+      },
+      {
+        "emptyRoomNoAutomaticModal": true,
+        "roomLightCapture": true
+      }
+    ],
+    "errors": [],
+    "connectedRendererLanguage": "zh",
+    "status": "passed"
+  },
+  "windowsWine": {
+    "artifactSHA256": "c4b7189cc0e248e942d06f2137548b9035d3fb0e49968222c48edbe28e848a0e",
+    "sourceSHA": "e30df7ab524e1b561268479cf85cd0584ee1a80a",
+    "artifact": "wwatcher-0.2.5-win-x64.exe",
+    "platform": "windows-wine",
+    "physicalWindows": false,
+    "localLoopback": true,
+    "checks": [
+      {
+        "language": "ru",
+        "nativeSettingsTranslated": true,
+        "nativeCommandPersisted": true,
+        "normalWindowCloseAndProcessRestart": true
+      },
+      {
+        "language": "en",
+        "nativeSettingsTranslated": true,
+        "nativeCommandPersisted": true,
+        "normalWindowCloseAndProcessRestart": true
+      },
+      {
+        "language": "zh",
+        "nativeSettingsTranslated": true,
+        "nativeCommandPersisted": true,
+        "normalWindowCloseAndProcessRestart": true
+      }
+    ],
+    "errors": [],
+    "connectedRendererLanguage": "zh",
+    "status": "passed"
+  },
+  "android": {
+    "packageVerified": true,
+    "signerUnchanged": "322c7c3fe73c6cdb7477c10e7e8b6245be24350a5e6a45f138619fa1bdeecf71",
+    "debuggable": false,
+    "newCode7RuntimePending": true,
+    "physicalDevice": false
+  },
+  "updater": {
+    "checks": [
+      "unsigned and modified metadata rejected before download",
+      "authenticated replay floor rejects older candidate",
+      "real AppImage atomically replaced; original backup and profile marker preserved",
+      "linux: real artifact staging passed; corrupted bytes rejected and cleaned",
+      "win32: real artifact staging passed; corrupted bytes rejected and cleaned",
+      "android: real artifact staging passed; corrupted bytes rejected and cleaned"
+    ],
+    "transport": "fixture HTTPS responses; ephemeral in-memory manifest key; production pin unchanged"
+  },
+  "remaining": [
+    "Android code7 native locale/back/daily room playback and RTP",
+    "host role and host-only permissions after complete native process restart",
+    "latest light empty-stage contrast fix from designer",
+    "physical Android/Windows, external networks, VPN and TURN relay"
+  ]
+}
