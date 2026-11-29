@@ -1,8 +1,8 @@
 import { invitationPath } from './invite.js';
 import { normalizePeerMix } from './voice-mix.js';
-import { resolveSource, createPlayer } from './sources.js';
+import { resolveSource, createPlayer } from './sources.js?v=playback-2';
 import { roomPosition, correction } from './sync.js';
-import { createVoice } from './voice.js?v=gate-1';
+import { createVoice } from './voice.js?v=playback-2';
 import { initSettings } from './settings.js?v=gate-1';
 import { initSourcePicker } from './source-picker.js?v=gate-1';
 const $ = id => document.getElementById(id);
@@ -253,7 +253,7 @@ async function load(source, version) {
         if(event.state==='playing' && readyBlocked){readyBlocked=false; stage('');}
         if(event.state==='ended' && state?.playing && endedVersion!==version) {
           const d=player?.getDuration();
-          if(Number.isFinite(d) && d>0 && Math.abs(roomPosition(state,clockNow())-d)<3) {
+          if(Number.isFinite(d) && d>0 && roomPosition(state,clockNow())>=d-3) {
             endedVersion=version; clearTimeout(endedTimer);
             endedTimer=setTimeout(()=>{if(loadedVersion===version && playerState==='ended' && state?.playing) canControl() && send({type:'source-ended',sourceVersion:version,position:d});},120);
           }
@@ -305,11 +305,14 @@ function connect() {
     if(ws!==socket)return;
     let m;try{m=JSON.parse(event.data);}catch{return;}
     if(m.type==='welcome'){
+      const refreshDrive=Boolean(localId && m.state.source?.type==='drive' && m.state.sourceVersion===loadedVersion);
       retry=0;rtt=Infinity;clock=m.serverTime-Date.now();
       msg('roomError'); localId=m.clientId; hostId=m.hostId; put(tokenKey(roomId),m.memberToken);
       $('messages').replaceChildren(); for(const c of m.chat||[])chat(c);
       voice.setConfig(m.turn);lastTurnRefresh=Date.now();
-      update(m.state);setPresence(m.participants||[]);
+      update(m.state);
+      if(refreshDrive)void load(m.state.source,m.state.sourceVersion);
+      setPresence(m.participants||[]);
       if(lastNickname)send({type:'rename',name:lastNickname});
       if(localId===hostId && !m.state.source && get('choose-initial:'+roomId)){
         firstPick=true;put('choose-initial:'+roomId,null);openSources();
