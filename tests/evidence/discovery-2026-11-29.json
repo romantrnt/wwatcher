@@ -1,0 +1,75 @@
+{
+  "status": "passed",
+  "realLocalBrowser": true,
+  "uiPublicationAndTilesVerified": false,
+  "checks": [
+    {
+      "label": "two sessions, duplicate tab, private room",
+      "onlineUsers": 2,
+      "onlineConnections": 5,
+      "publicRooms": []
+    },
+    {
+      "label": "explicit host publication",
+      "onlineUsers": 2,
+      "onlineConnections": 5,
+      "publicRooms": [
+        {
+          "id": "[ephemeral-room]",
+          "title": "Browser acceptance",
+          "participants": 2,
+          "source": null
+        }
+      ]
+    },
+    {
+      "label": "join public directory target through ordinary room gate",
+      "onlineUsers": 3,
+      "onlineConnections": 7,
+      "publicRooms": [
+        {
+          "id": "[ephemeral-room]",
+          "title": "Browser acceptance",
+          "participants": 3,
+          "source": null
+        }
+      ]
+    },
+    {
+      "label": "hide room immediately",
+      "onlineUsers": 3,
+      "onlineConnections": 7,
+      "publicRooms": []
+    },
+    {
+      "label": "private invite and reconnect still work",
+      "onlineUsers": 3,
+      "onlineConnections": 7,
+      "publicRooms": []
+    },
+    {
+      "label": "visitor disconnected",
+      "onlineUsers": 2,
+      "onlineConnections": 5,
+      "publicRooms": []
+    },
+    {
+      "label": "guest disconnected",
+      "onlineUsers": 1,
+      "onlineConnections": 3,
+      "publicRooms": []
+    },
+    {
+      "label": "duplicate tab disconnected",
+      "onlineUsers": 1,
+      "onlineConnections": 2,
+      "publicRooms": []
+    },
+    {
+      "label": "all disconnected",
+      "onlineUsers": 0,
+      "onlineConnections": 0,
+      "publicRooms": []
+    }
+  ]
+}
