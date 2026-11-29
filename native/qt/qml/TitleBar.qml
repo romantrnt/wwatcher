@@ -28,6 +28,7 @@ Rectangle {
             Menu {
                 id: appMenu
                 popupType:Popup.Item
+                width:264
                 x:0;y:menuButton.height;dim:false
                 padding:6
                 background:Rectangle { radius:12;color:app.barColor;border.color:app.rule }
