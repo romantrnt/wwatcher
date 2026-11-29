@@ -5,6 +5,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 const root = fileURLToPath(new URL("..", import.meta.url));
 await import("./build-native-copy.mjs");
+await import("./native-room-schema.mjs");
+await import("./native-room-assets.mjs");
 const webBuild = await build({
   entryPoints: { shell: "ui/app.tsx" },
   absWorkingDir: root,
@@ -16,6 +18,7 @@ const webBuild = await build({
   minify: true,
   format: "esm",
   jsx: "automatic",
+  loader:{".css":"text"},
   legalComments: "inline",
   alias: { "@": "./ui/knowns" },
   outdir: "public",
@@ -58,3 +61,7 @@ let nativeCSS=(await readFile(root+'public/knowns-action.css','utf8'))+'\n'+(awa
 const fontURLs=[...new Set([...nativeCSS.matchAll(/url\(['"]?(\/fonts\/[^)'"\s]+)['"]?\)/g)].map(m=>m[1]))];
 for(const url of fontURLs){const data=await readFile(root+'public'+url);nativeCSS=nativeCSS.replaceAll(url,'data:'+(url.endsWith('.ttf')?'font/ttf':'font/woff2')+';base64,'+data.toString('base64'));}
 await writeFile(root+'native/desktop/setup.css',nativeCSS);
+
+// Local desktop room is its own client UI, not the remote web shell.
+await build({entryPoints:['ui/native/desktop-room.tsx'],absWorkingDir:root,bundle:true,minify:true,format:'iife',jsx:'automatic',alias:{'@':'./ui/knowns'},loader:{'.png':'dataurl','.svg':'dataurl'},outfile:'native/desktop/room.js'});
+await writeFile(root+'native/desktop/room.css',nativeCSS+'\n'+await readFile(root+'ui/native/desktop-room.css','utf8'));

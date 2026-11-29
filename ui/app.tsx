@@ -1,5 +1,5 @@
 import {T,useText,useLanguage} from "./locale";
-import {DiscoverySummary,PublicRoomDirectory,RoomCreationOptions,RoomVisibilitySettings} from "./discovery";
+import {getDiscoverySnapshot,DiscoverySummary,PublicRoomDirectory,RoomCreationOptions,RoomVisibilitySettings} from "./discovery";
 import {Play,Plus,ArrowRight,ArrowLeft,Settings2,Maximize,RefreshCw,RectangleHorizontal,Mic,MessageCircle,UsersRound,ListVideo,Link,X,Volume2,VolumeX,Circle,ChevronDown,ArrowUpRight} from "lucide-react";
 import { useEffect, useLayoutEffect, useState, useRef } from "react";
 import { AsciiReveal, AsciiSkeleton } from "ascii-reveal";
@@ -237,6 +237,7 @@ function back():boolean {
 }
 (globalThis as any).wwatcherUI = {
   buttonClass,
+  discovery:getDiscoverySnapshot,
   openDialog,
   back,
   mountAvatar: (node:HTMLElement, label:string) => {

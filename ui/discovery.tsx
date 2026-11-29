@@ -29,6 +29,7 @@ function subscribe(fn:()=>void){
  return()=>{listeners.delete(fn);if(!listeners.size){stream?.close();stream=null;}};
 }
 const useDiscovery=()=>useSyncExternalStore(subscribe,()=>snapshot);
+export const getDiscoverySnapshot=()=>snapshot;
 const labels={ru:{online:'Сейчас онлайн',rooms:'Публичные комнаты',open:'Войти',retry:'Повторить',count:'Участников'},en:{online:'Online now',rooms:'Public rooms',open:'Join',retry:'Retry',count:'Participants'},zh:{online:'当前在线',rooms:'公开房间',open:'加入',retry:'重试',count:'参与人数'}};
 function useLabels(){const language=useLanguage();return labels[language as keyof typeof labels]||labels.ru;}
 function retry(){stream?.close();stream=null;publish({status:'loading',onlineUsers:null,publicRooms:[]});const noop=()=>{};const off=subscribe(noop);off();}

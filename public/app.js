@@ -1,3 +1,5 @@
+import {installNativeClient} from './native-client.js';
+import nativeEngineCSS from './native-engine.css';
 import {createRoomIdentity} from './room-identity.js?v=identity-1';
 import { invitationPath } from './invite.js';
 import { normalizePeerMix } from './voice-mix.js';
@@ -61,12 +63,12 @@ function setLaunchBusy(busy){
   $('homeChoice').setAttribute('aria-busy',String(busy));
   refreshKit();
 }
-async function createRoom(initialSource=null){
+async function createRoom(initialSource=null, nativeOptions=null){
   if(launching)return;
   msg('homeError');
   setLaunchBusy(true);
   try{
-    const res=await fetch('/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visibility:$('newRoomVisibility').value==='public'?'public':'private',title:$('newRoomTitle').value.trim()}),signal:AbortSignal.timeout(10000)});
+    const res=await fetch('/api/rooms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visibility:nativeOptions?.visibility??($('newRoomVisibility').value==='public'?'public':'private'),title:nativeOptions?.title??$('newRoomTitle').value.trim()}),signal:AbortSignal.timeout(10000)});
     if(!res.ok)throw new Error('Не удалось создать комнату. Попробуй ещё раз.');
     const created=await res.json();
     put(tokenKey(created.roomId),created.memberToken);
@@ -123,7 +125,9 @@ function controls(){
   $('toggle').setAttribute('aria-label',tr(state?.playing?'Пауза':'Воспроизвести'));
   roomMeta();
 }
+const nativeMessages=[];
 function chat(m){
+  nativeMessages.push(m);if(nativeMessages.length>80)nativeMessages.shift();
   const row=document.createElement('li'), name=document.createElement('strong'), body=document.createElement('span');
   if(m.senderId===localId||!m.name){name.dataset.nameLabel=m.senderId===localId?'ты':'гость';name.textContent=tr(name.dataset.nameLabel);}else name.textContent=m.name; body.textContent=m.text||'';
   row.append(name,body); $('messages').append(row);
@@ -329,7 +333,7 @@ function connect() {
       window.dispatchEvent(new CustomEvent('wwatcher:stage',{detail:{loading:false}}));
       retry=0;rtt=Infinity;clock=m.serverTime-Date.now();
       msg('roomError'); localId=m.clientId; hostId=m.hostId; put(tokenKey(roomId),m.memberToken);
-      $('messages').replaceChildren(); for(const c of m.chat||[])chat(c);
+      nativeMessages.length=0;$('messages').replaceChildren(); for(const c of m.chat||[])chat(c);
       voice.setConfig(m.turn);lastTurnRefresh=Date.now();
       update(m.state);
       if(refreshDrive)void load(m.state.source,m.state.sourceVersion);
@@ -460,7 +464,7 @@ $('sourceForm').addEventListener('submit',e=>{
     if(type==='queue-add')showRoomPanel('showQueue');
   }catch(err){msg('sourceError',err.message);}
 });
-$('toggle').addEventListener('click',()=>{
+function togglePlayback(){
   if(!state||!playerReady)return;
   const p=roomPosition(state,clockNow());
   if(state.playing){void safeAction(()=>player.pause());control('pause',p);}
@@ -469,25 +473,29 @@ $('toggle').addEventListener('click',()=>{
     if(restart){endedVersion=-1;void safeAction(()=>player.seek(0));}
     readyBlocked=false; stage(''); void safeAction(()=>player.play()); control('play',restart?0:p);
   }
-});
-$('unlock').addEventListener('click',()=>{
+}
+$('toggle').addEventListener('click',togglePlayback);
+function unlockPlayback(){
   if(!playerReady)return;
   readyBlocked=false;stage('');
   const p=correction(state,player,clockNow(),true);
   if(p.seek)void safeAction(()=>player.seek(p.target));
   void safeAction(()=>player.play());
-});
-$('retryVideo').addEventListener('click',()=>{
+}
+$('unlock').addEventListener('click',unlockPlayback);
+function retryPlayback(){
   if(state?.source) void load(state.source,state.sourceVersion);
-});
-$('resync').addEventListener('click',()=>{
+}
+$('retryVideo').addEventListener('click',retryPlayback);
+function resyncPlayback(){
   if(!playerReady) return;
   if(!send({type:'request-state'})) return;
   apply(true);
   msg('playbackNote','сверяем время с комнатой…');
   const version=loadedVersion;
   setTimeout(()=>{if(loadedVersion===version && localized.get('playbackNote')==='сверяем время с комнатой…') msg('playbackNote');},1600);
-});
+}
+$('resync').addEventListener('click',resyncPlayback);
 $('seek').addEventListener('input',()=>{dragging=true;});
 $('seek').addEventListener('change',()=>{dragging=false; control('seek',Number($('seek').value));});
 $('seek').addEventListener('blur',()=>{dragging=false;});
@@ -559,4 +567,67 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Space' && !e.repeat && !e.target.closest?.('input,button,textarea,select,[contenteditable],[role=slider],[role=option],[role=menuitem],dialog') && !$('toggle').disabled){
     e.preventDefault();$('toggle').click();
   }
+});
+
+// Native presentation is opt-in. This reuses the verified controller; it creates no socket/media stack.
+const nativeFailure=(code,message='')=>{const error=new Error(message);error.code=code;throw error;};
+const nativeOnline=()=>{if(ws?.readyState!==WebSocket.OPEN)nativeFailure('OFFLINE',tr('Связь с комнатой потеряна.'));};
+const nativeControl=()=>{nativeOnline();if(!canControl())nativeFailure('FORBIDDEN');};
+const nativeSend=data=>{if(!send(data))nativeFailure('OFFLINE',tr('Связь с комнатой потеряна.'));};
+installNativeClient({
+ attach(){
+  for(const d of document.querySelectorAll('dialog[open]'))d.close();
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  let style=document.getElementById('native-engine-style');
+  if(!style){style=document.createElement('style');style.id='native-engine-style';style.textContent=nativeEngineCSS;document.head.append(style);}
+  document.documentElement.dataset.nativeEngine='1';
+ },
+ dispose(){delete document.documentElement.dataset.nativeEngine;document.getElementById('native-engine-style')?.remove();},
+ read(){
+  let position=0,duration=0;try{position=player?.getCurrentTime?.()??roomPosition(state,clockNow());duration=player?.getDuration?.()??0;}catch{}
+  const message=id=>tr(localized.get(id)||'');
+  return{state,roomId,localId,hostId,participants,messages:nativeMessages,mix:id=>normalizePeerMix(peerMix.get(id)),
+   route:roomId?(!$('room').hidden?'room':'gate'):inviteRoute?'invalid':'home',connected:ws?.readyState===WebSocket.OPEN,canControl:canControl(),
+   connectionStatus:message('presence'),gateReady:inviteVerified&&!$('enterRoom').disabled,gateError:message('gateError'),
+   ready:playerReady,blocked:readyBlocked,loading:localized.get('stageTitle')==='загружаем видео',position,duration,
+   stageTitle:message('stageTitle'),stageHint:message('stageHint'),playbackStatus:message('playbackNote'),
+   voiceEnabled:$('voice').getAttribute('aria-pressed')==='true',voiceStatus:message('voiceStatus'),preferences:settings.value,theme:document.documentElement.dataset.theme,
+   roomError:message('roomError'),sourceError:message('sourceError'),homeError:message('homeError'),busy:launching||joining,discovery:globalThis.wwatcherUI?.discovery?.()};
+ },
+ execute(request,current){
+  const pending={pending:true};
+  switch(request.type){
+   case 'create':{
+    if(roomId||launching)nativeFailure('NOT_READY');let source=null;
+    if(request.url?.trim())try{source=checkedSource(request.url);}catch(e){nativeFailure('INVALID_SOURCE',tr(e.message));}
+    void createRoom(source,{visibility:request.visibility,title:request.title.trim()});return pending;
+   }
+   case 'join':{const path=invitationPath(request.invitation,location.origin);if(!path)nativeFailure('INVALID_INVITE',tr('Нужна ссылка на комнату этого сервера.'));location.assign(path);return pending;}
+   case 'enter':if(!current.gate.ready)nativeFailure('NOT_READY');openRoom();return pending;
+   case 'source':case 'queueAdd':{
+    nativeControl();let source;try{source=checkedSource(request.url);}catch(e){nativeFailure('INVALID_SOURCE',tr(e.message));}
+    msg('sourceError');msg('roomError');nativeSend({type:request.type==='source'?'set-source':'queue-add',source});return pending;
+   }
+   case 'queuePlay':case 'queueRemove':{
+    nativeOnline();const item=state?.queue?.find(x=>x.id===request.id);if(!item)nativeFailure('NOT_FOUND');
+    if(request.type==='queuePlay'?!canControl():!(localId===hostId||(canControl()&&localId===item.addedBy)))nativeFailure('FORBIDDEN');
+    nativeSend({type:request.type==='queuePlay'?'queue-play':'queue-remove',id:request.id,sourceVersion:state.sourceVersion});return pending;
+   }
+   case 'queueNext':nativeControl();if(!state?.queue?.length)nativeFailure('NOT_READY');nativeSend({type:'queue-next',sourceVersion:state.sourceVersion});return pending;
+   case 'playPause':nativeControl();if(!playerReady||!state?.source)nativeFailure('NOT_READY');togglePlayback();return pending;
+   case 'seek':nativeControl();if(!playerReady||!state?.source)nativeFailure('NOT_READY');control('seek',request.position);return pending;
+   case 'unlock':if(!playerReady)nativeFailure('NOT_READY');unlockPlayback();return pending;
+   case 'retry':if(!state?.source)nativeFailure('NOT_READY');retryPlayback();return pending;
+   case 'resync':nativeOnline();if(!playerReady)nativeFailure('NOT_READY');resyncPlayback();return pending;
+   case 'chat':nativeOnline();if(!request.text.trim())nativeFailure('INVALID_REQUEST');nativeSend({type:'chat',text:request.text.trim()});return pending;
+   case 'voiceToggle':nativeOnline();void voice.toggle();return pending;
+   case 'peerMix':if(!participants.some(x=>x.id===request.id&&x.id!==localId))nativeFailure('NOT_FOUND');setMix(request.id,{gain:request.gain,muted:request.muted});peopleDrawKey='';renderPeople();return;
+   case 'preferences':settings.set(request.values);return;
+   case 'roomControls':nativeOnline();if(localId!==hostId)nativeFailure('FORBIDDEN');nativeSend({type:'room-controls',...('hostOnly'in request?{hostOnly:request.hostOnly}:{}),...('autoplay'in request?{autoplay:request.autoplay}:{})});return pending;
+   case 'visibility':nativeOnline();if(localId!==hostId)nativeFailure('FORBIDDEN');nativeSend({type:'room-visibility',visibility:request.visibility,title:request.title.trim()});return pending;
+   case 'leave':location.assign('/');return pending;
+   case 'openOriginal':if(!state?.source)nativeFailure('NOT_READY');window.open(state.source.url,'_blank','noopener,noreferrer');return;
+   default:nativeFailure('UNSUPPORTED');
+  }
+ }
 });

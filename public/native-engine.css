@@ -1,0 +1,5 @@
+/* Enabled only by the guarded native attach(), never by UA or a web route. */
+html[data-native-engine="1"],html[data-native-engine="1"] body{margin:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:#000!important;}
+html[data-native-engine="1"] body{visibility:hidden;}
+html[data-native-engine="1"] #screen{visibility:visible!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;border:0!important;border-radius:0!important;}
+html[data-native-engine="1"] #placeholder,html[data-native-engine="1"] dialog,html[data-native-engine="1"] [data-kn-menu],html[data-native-engine="1"] .stage-skeleton>span:last-child{display:none!important;}

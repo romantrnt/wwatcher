@@ -30,3 +30,17 @@ android {
 }
 
 dependencies { implementation 'com.google.android.material:material:1.13.0' }
+
+// Keep direct Android Studio/Gradle builds complete without committing duplicate films.
+def nativeRoomArt = tasks.register('prepareNativeRoomArt', Copy) {
+ from(rootProject.file('../../public/art')) {
+  include 'devault-tiles.mp4', 'devault-light.mp4', 'devault-tiles-poster.webp', 'devault-light-poster.webp'
+  rename { name -> ['devault-tiles.mp4':'dark.mp4','devault-light.mp4':'light.mp4','devault-tiles-poster.webp':'dark.webp','devault-light-poster.webp':'light.webp'][name] }
+ }
+ into layout.projectDirectory.dir('src/main/assets/ambient')
+}
+def nativeRoomContract = tasks.register('prepareNativeRoomContract', Copy) {
+ from(rootProject.file('../room-client-v1.schema.json'))
+ into layout.projectDirectory.dir('src/main/assets')
+}
+tasks.named('preBuild').configure { dependsOn nativeRoomArt, nativeRoomContract }

@@ -7,7 +7,7 @@ const policy=require('./room-policy.cjs');
 class RoomHost {
  constructor(win,{own,settings,external,failure,ready,language,acceptState=()=>true}){
   this.win=win;this.own=own;this.settings=settings;this.external=external;this.failure=failure;this.ready=ready;this.language=language;
-  this.roomFile=path.join(__dirname,'room.html');this.revision=0;this.closed=false;this.state=null;this.stage=null;this.busy=false;
+  this.roomFile=path.join(__dirname,'room.html');this.revision=0;this.closed=false;this.state=null;this.stage=null;this.busy=false;this.missing=0;
   this.acceptState=acceptState;
   this.view=new WebContentsView({webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true}});
   this.view.setVisible(false);win.contentView.addChildView(this.view);
@@ -52,7 +52,7 @@ class RoomHost {
   this.handlers.set(channel,handler);ipcMain.handle(channel,handler);
  }
  publish(event){if(!this.closed&&!this.win.isDestroyed()&&this.local(this.win.webContents.getURL()))this.win.webContents.send('wwatcher:room-state',event);}
- reset(){this.revision++;clearTimeout(this.timer);this.timer=null;this.state=null;this.busy=false;this.stage=null;try{this.view.setVisible(false);}catch{/* Native owner may already have closed. */}}
+ reset(){this.revision++;clearTimeout(this.timer);this.timer=null;this.state=null;this.busy=false;this.stage=null;this.missing=0;try{this.view.setVisible(false);}catch{/* Native owner may already have closed. */}}
  connect(url){
   this.reset();
   this.win.loadFile(this.roomFile,{query:{language:this.language()}}).catch(()=>this.failure());
@@ -64,9 +64,9 @@ class RoomHost {
   try{
    const state=await this.evaluate('(()=>{const c=window.wwatcherClient;if(!c)return null;c.attach();return c.snapshot();})()',false,1500);
    if(this.closed||revision!==this.revision||url!==wc.getURL())return;
-   if(policy.valid('snapshot',state)&&state.attached){if(this.acceptState(state)){this.state=state;this.publish({kind:'state',snapshot:state});this.layout();}}
-   else {this.view.setVisible(false);this.publish({kind:'error',code:'NOT_READY',message:''});}
-  }catch{if(!this.closed&&revision===this.revision){this.view.setVisible(false);this.publish({kind:'error',code:'OFFLINE',message:''});}}
+   if(policy.valid('snapshot',state)&&state.attached){this.missing=0;if(this.acceptState(state)){this.state=state;this.publish({kind:'state',snapshot:state});this.layout();}}
+   else {this.view.setVisible(false);if(++this.missing===20)this.publish({kind:'error',code:'NOT_READY',message:''});}
+  }catch{if(!this.closed&&revision===this.revision){this.view.setVisible(false);if(++this.missing===20)this.publish({kind:'error',code:'OFFLINE',message:''});}}
   if(!this.closed&&revision===this.revision)this.timer=setTimeout(()=>this.poll(),500).unref();
  }
  async evaluate(script,userGesture,timeout){

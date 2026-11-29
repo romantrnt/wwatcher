@@ -224,7 +224,7 @@ app.whenReady().then(() => {
   try{const saved=JSON.parse(fs.readFileSync(localePath(),'utf8'));const code=languageCode(saved.language);uiLanguage=code||'ru';pendingLanguage=Boolean(code&&saved.pending===true);}catch{}
   // Layout hint only; it never grants access or changes the room URL.
   app.userAgentFallback = app.userAgentFallback + " wwatcher/desktop";
-  win = new BrowserWindow({width:1180,height:800,minWidth:360,minHeight:520,backgroundColor:'#141414',autoHideMenuBar:true,icon:path.join(__dirname,'icons/icon.png'),webPreferences:{...prefs,preload:path.join(__dirname,'room-preload.cjs')}});
+  win = new BrowserWindow({width:1280,height:820,minWidth:800,minHeight:600,backgroundColor:'#141414',autoHideMenuBar:true,icon:path.join(__dirname,'icons/icon.png'),webPreferences:{...prefs,preload:path.join(__dirname,'room-preload.cjs')}});
   roomHost=new RoomHost(win,{own,settings:openSettings,external:url=>{if(url===ORIGIN)openSettings();else external(url);},language:()=>uiLanguage,acceptState:state=>{if(pendingLanguage)return false;const code=languageCode(state.preferences.language);if(code&&code!==uiLanguage)saveLanguage(code);return true;},ready:()=>applyPendingLanguage().catch(()=>{}),failure:()=>{if(!win.isDestroyed()){failed=true;baseUrl=null;setup(win);}}});
   refreshMenu();
   session.defaultSession.setPermissionCheckHandler((wc, permission, origin) => wc===remote() && permission === 'media' && own(origin));
