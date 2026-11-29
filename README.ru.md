@@ -3,8 +3,8 @@
 [English](README.md) · **Русский**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wordmark-dark.svg">
-  <img src="docs/assets/wordmark-light.svg" alt="wwatcher" width="375">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/lockup-dark.png">
+  <img src="docs/assets/brand/lockup-light.png" alt="wwatcher" width="640">
 </picture>
 
 **Одна комната и одна ссылка. Смотрите вместе.**
@@ -28,7 +28,7 @@ npm ci
 npm start
 ```
 
-Веб откроется на `http://127.0.0.1:8787`. Чтобы приглашение работало через интернет, нужен свой [HTTPS-сервер](DEPLOY.md). В приложения публичный адрес не зашит. Регистрации в wwatcher нет: присоединиться и управлять просмотром может любой, у кого есть ссылка на комнату.
+Веб откроется на `http://127.0.0.1:8787`. Чтобы приглашение работало через интернет, нужен свой [HTTPS-сервер](DEPLOY.md). В опубликованных клиентах 0.2.0 по умолчанию указан [публичный сервер](https://170.168.16.240/); HTTPS-адрес можно изменить в настройках. Регистрации в wwatcher нет: присоединиться и управлять просмотром может любой, у кого есть ссылка на комнату.
 
 <details>
 <summary><strong>На телефоне</strong></summary>
@@ -40,6 +40,8 @@ npm start
 </details>
 
 ## что играет
+
+Ниже — результаты опубликованной основы; новые локальные проверки не означают выход нового релиза.
 
 | Источник | Статус |
 | --- | --- |
@@ -58,6 +60,6 @@ npm start
 | Linux x86-64 | [AppImage](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-linux-x86_64.AppImage) |
 | Windows x64 | [Портативный EXE](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/wwatcher-0.2.0-win-x64.exe) |
 
-[Контрольные суммы SHA256](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/SHA256SUMS). AppImage запускался на Linux. APK и EXE собраны и проверены как пакеты, но живой прогон на Android и Windows ещё не выполнен. EXE без подписи Authenticode. Переход с 0.1.0 на 0.2.0 делается вручную; дальше клиент проверяет выпуски и подпись внутри приложения.
+[Контрольные суммы SHA256](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/SHA256SUMS). AppImage запускался на Linux. Установка и обновление Android проверены в эмуляторе Android 35, запуск Windows — через Wine. Физические Android и Windows, голос между разными сетями, VPN и TURN relay не проверены. EXE без подписи Authenticode. Переход с 0.1.0 на 0.2.0 делается вручную; дальше клиент проверяет выпуски и подпись внутри приложения.
 
 На Android приложение называется **wwatcher 🍿**. Идентификатор: `io.github.romantrnt.wwatcher`.
