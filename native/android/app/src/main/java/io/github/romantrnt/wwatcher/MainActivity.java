@@ -26,6 +26,9 @@ public class MainActivity extends Activity {
  private static final String OFFICIAL = "https://170.168.16.240/";
  private WebView web;
  private StudioChrome chrome;
+ private RoomScreen roomScreen;
+ private RoomBridge roomBridge;
+ private org.json.JSONObject roomState;
  private BottomSheetDialog settings;
  private long settingsShownAt;
  private boolean failed;
@@ -57,21 +60,29 @@ public class MainActivity extends Activity {
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
   web=new WebView(this);
   chrome=new StudioChrome(this,web,()->showSettings(null));
-  setContentView(chrome);
-  NativeUi.systemBars(getWindow(),this);
-  chrome.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;});
+  roomScreen=new RoomScreen(this,web,new RoomScreen.Host(){
+   public void command(org.json.JSONObject request){if(roomBridge!=null)roomBridge.command(request);}
+   public void share(String invitePath){shareRoom(invitePath);}
+   public void appSettings(){showSettings(null);}
+   public void external(String url){if(Releases.ORIGIN.equals(url)||"https://github.com/romantrnt/wwatcher".equals(url))browser(url);}
+   public void fullscreen(boolean enabled){roomFullscreen(enabled);}
+  });
+  setContentView(roomScreen);
+  NativeUi.systemBars(getWindow(),roomScreen.themedContext());
+  roomScreen.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;});
   web.setBackgroundColor(chrome.base);
   WebSettings s=web.getSettings(); s.setUserAgentString(s.getUserAgentString()+" wwatcher/android"); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); s.setMediaPlaybackRequiresUserGesture(true);
   CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
   web.setWebViewClient(new WebViewClient() {
+   @Override public void onPageStarted(WebView view,String url,android.graphics.Bitmap icon){roomState=null;view.setVisibility(View.INVISIBLE);if(roomBridge!=null)roomBridge.stop();}
    @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest r) {
     if(!r.isForMainFrame()) return false;
     if(ownOrigin(r.getUrl())) return false;
     if(Releases.ORIGIN.equals(r.getUrl().toString())) { showSettings(null); return true; }
-    if("https".equals(r.getUrl().getScheme()) || "http".equals(r.getUrl().getScheme())) { new MaterialAlertDialogBuilder(NativeUi.themed(MainActivity.this)).setTitle(tr("Открыть в браузере?")).setMessage(r.getUrl().toString()).setNegativeButton(tr("Отмена"),null).setPositiveButton(tr("Открыть"),(d,w)->{try { startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl())); } catch(Exception ignored){}}).show(); }
+    if("https".equals(r.getUrl().getScheme()) || "http".equals(r.getUrl().getScheme())) { new MaterialAlertDialogBuilder(NativeUi.themed(uiContext())).setTitle(tr("Открыть в браузере?")).setMessage(r.getUrl().toString()).setNegativeButton(tr("Отмена"),null).setPositiveButton(tr("Открыть"),(d,w)->{try { startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl())); } catch(Exception ignored){}}).show(); }
     return true;
    }
-   @Override public void onPageFinished(WebView view,String url) {if(ownOrigin(Uri.parse(url)))applyUiLanguage(0);}
+   @Override public void onPageFinished(WebView view,String url) {if(ownOrigin(Uri.parse(url))){applyUiLanguage(0);if(roomBridge!=null)roomBridge.start();else offline("Не удалось открыть сервер. Проверь соединение или выбери другой адрес.");}}
    @Override public void onReceivedError(WebView view,WebResourceRequest r,WebResourceError e) {
     if(r.isForMainFrame() && ownOrigin(r.getUrl())) offline("Не удалось открыть сервер. Проверь соединение или выбери другой адрес.");
    }
@@ -88,13 +99,23 @@ public class MainActivity extends Activity {
     runOnUiThread(()->{
      if(!ownOrigin(r.getOrigin()) || !Arrays.equals(r.getResources(),new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}) || pendingMic!=null) { r.deny(); return; }
      pendingMic=r;
-     new MaterialAlertDialogBuilder(NativeUi.themed(MainActivity.this)).setTitle(tr("Разрешить микрофон?")).setMessage(tr("Только для разговора в комнате на "+r.getOrigin())).setNegativeButton(tr("Нет"),(d,w)->finishMic(false)).setOnCancelListener(d->finishMic(false)).setPositiveButton(tr("Разрешить"),(d,w)->{ if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) finishMic(true); else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 7); }).show();
+     new MaterialAlertDialogBuilder(NativeUi.themed(uiContext())).setTitle(tr("Разрешить микрофон?")).setMessage(tr("Только для разговора в комнате на "+r.getOrigin())).setNegativeButton(tr("Нет"),(d,w)->finishMic(false)).setOnCancelListener(d->finishMic(false)).setPositiveButton(tr("Разрешить"),(d,w)->{ if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED) finishMic(true); else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 7); }).show();
     });
    }
    @Override public void onPermissionRequestCanceled(PermissionRequest r) { if(pendingMic==r) pendingMic=null; }
-   @Override public void onShowCustomView(View view,CustomViewCallback callback) { if(fullscreen!=null){callback.onCustomViewHidden();return;} fullscreen=view;fullscreenCallback=callback; ((android.widget.FrameLayout)getWindow().getDecorView()).addView(view,new android.widget.FrameLayout.LayoutParams(-1,-1)); chrome.setVisibility(View.GONE); }
+   @Override public void onShowCustomView(View view,CustomViewCallback callback) { if(fullscreen!=null){callback.onCustomViewHidden();return;} fullscreen=view;fullscreenCallback=callback; ((android.widget.FrameLayout)getWindow().getDecorView()).addView(view,new android.widget.FrameLayout.LayoutParams(-1,-1)); roomScreen.setVisibility(View.GONE); }
    @Override public void onHideCustomView() { closeFullscreen(); }
   });
+  try{roomBridge=new RoomBridge(web,url->ownOrigin(Uri.parse(url)),new RoomBridge.Sink(){
+   public void state(org.json.JSONObject value){
+    if(isFinishing()||isDestroyed()||getSharedPreferences(PREF,MODE_PRIVATE).getBoolean("ui_language_pending",false))return;
+    failed=false;roomState=value;
+    org.json.JSONObject preferences=value.optJSONObject("preferences");if(preferences!=null)NativeUi.setLanguage(MainActivity.this,preferences.optString("language"));
+    web.setVisibility(View.VISIBLE);roomScreen.render(value);NativeUi.systemBars(getWindow(),roomScreen.themedContext());
+   }
+   public void reply(org.json.JSONObject value){if(!isFinishing()&&!isDestroyed())roomScreen.result(value);}
+   public void unavailable(String code){offline("Не удалось открыть сервер. Проверь соединение или выбери другой адрес.");}
+  });}catch(Exception ignored){roomBridge=null;}
   String saved=validate(getSharedPreferences(PREF,MODE_PRIVATE).getString("server",""));
   connect(saved==null ? OFFICIAL : saved, false);
   if(!UpdateTrust.PUBLIC_KEY_B64.isEmpty() && (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)==0)
@@ -102,11 +123,29 @@ public class MainActivity extends Activity {
  }
  private void finishMic(boolean allow) { if(pendingMic!=null) { if(allow && ownOrigin(pendingMic.getOrigin())) pendingMic.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else pendingMic.deny(); pendingMic=null; } }
  @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results) { super.onRequestPermissionsResult(code,permissions,results); if(code==7) finishMic(results.length>0 && results[0]==PackageManager.PERMISSION_GRANTED); }
- private void closeFullscreen() { if(fullscreen!=null){((android.widget.FrameLayout)getWindow().getDecorView()).removeView(fullscreen);fullscreen=null;chrome.setVisibility(View.VISIBLE); if(fullscreenCallback!=null)fullscreenCallback.onCustomViewHidden();fullscreenCallback=null;} }
+ private void closeFullscreen() { if(fullscreen!=null){((android.widget.FrameLayout)getWindow().getDecorView()).removeView(fullscreen);fullscreen=null;roomScreen.setVisibility(View.VISIBLE); if(fullscreenCallback!=null)fullscreenCallback.onCustomViewHidden();fullscreenCallback=null;} }
+ private void roomFullscreen(boolean enabled){
+  if(enabled)getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+  if(android.os.Build.VERSION.SDK_INT>=30){
+   WindowInsetsController controller=getWindow().getInsetsController();if(controller!=null){controller.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);if(enabled)controller.hide(WindowInsets.Type.systemBars());else controller.show(WindowInsets.Type.systemBars());}
+  }else{
+   View decor=getWindow().getDecorView();int mask=View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+   decor.setSystemUiVisibility(enabled?decor.getSystemUiVisibility()|mask:decor.getSystemUiVisibility()&~mask);
+  }
+ }
+ private void shareRoom(String path){
+  if(path==null||!path.matches("/r/[A-Za-z0-9_-]{24}")||roomState==null||!"room".equals(roomState.optString("route")))return;
+  org.json.JSONObject current=roomState.optJSONObject("room");String url=web.getUrl();
+  if(current==null||!path.equals(current.optString("invitePath"))||url==null||!ownOrigin(Uri.parse(url)))return;
+  String actual=Uri.parse(url).getPath();if(actual==null||!path.equals(actual.replaceFirst("^/room/","/r/").replaceFirst("/$","")))return;
+  String invite=Uri.parse(server).buildUpon().encodedPath(path).clearQuery().fragment(null).build().toString();
+  try{startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,invite),null));}catch(Exception ignored){}
+ }
  private int dp(float value) { return Math.round(value*getResources().getDisplayMetrics().density); }
  private void connect(String url,boolean persist) {
   if (persist) getSharedPreferences(PREF,MODE_PRIVATE).edit().putString("server",url).apply();
   finishMic(false);
+  if(roomBridge!=null)roomBridge.stop();roomState=null;
   server=url; failed=false; web.stopLoading(); web.loadUrl(url);
  }
  private void offline(String message) {
@@ -118,9 +157,10 @@ public class MainActivity extends Activity {
   catch(Exception ignored) { Toast.makeText(this,tr("Не найден браузер"),Toast.LENGTH_SHORT).show(); }
  }
  private Button button(String label,View.OnClickListener click) {
-  return NativeUi.button(this,label,click);
+  return NativeUi.button(uiContext(),label,click);
  }
- private TextView label(String text,int size) {return NativeUi.text(this,text,size);}
+ private TextView label(String text,int size) {return NativeUi.text(uiContext(),text,size);}
+ private android.content.Context uiContext(){return roomScreen==null?this:roomScreen.themedContext();}
  private String tr(String text){return NativeUi.tr(this,text);}
  private void setUiLanguage(String code,String problem){
   ++settingsLanguageRead;
@@ -171,12 +211,12 @@ public class MainActivity extends Activity {
   if(settings!=null && settings.isShowing()) {if(problem==null) return; settings.dismiss();}
   long opened=SystemClock.elapsedRealtime();settingsShownAt=opened;
   ScrollView scroll=new ScrollView(this);LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(22),dp(22),dp(22),dp(10));scroll.addView(content);
-  LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);ImageView mark=NativeUi.wordmark(this);mark.setScaleType(ImageView.ScaleType.FIT_START);head.addView(mark,new LinearLayout.LayoutParams(0,dp(28),1));head.addView(NativeUi.iconButton(this,R.drawable.ic_close_24,"Закрыть",v->settings.dismiss()),new LinearLayout.LayoutParams(dp(48),dp(48)));content.addView(head);
-  content.addView(NativeUi.languageControl(this,code->setUiLanguage(code,problem)));
+  LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);ImageView mark=NativeUi.wordmark(uiContext());mark.setScaleType(ImageView.ScaleType.FIT_START);head.addView(mark,new LinearLayout.LayoutParams(0,dp(28),1));head.addView(NativeUi.iconButton(uiContext(),R.drawable.ic_close_24,"Закрыть",v->settings.dismiss()),new LinearLayout.LayoutParams(dp(48),dp(48)));content.addView(head);
+  content.addView(NativeUi.languageControl(uiContext(),code->setUiLanguage(code,problem)));
   content.addView(label("сервер",20));
   if(problem!=null) {content.addView(label(problem,15));content.addView(button("повторить",v->{settings.dismiss();connect(server,false);}));}
   content.addView(button("открыть wwatcher",v->{settings.dismiss();connect(OFFICIAL,true);}));
-  EditText input=NativeUi.input(this);input.setSingleLine();input.setInputType(17);input.setHint("https://…");input.setText(OFFICIAL.equals(server) ? "" : server);input.setContentDescription(tr("Адрес своего сервера или приглашения"));
+  EditText input=NativeUi.input(uiContext());input.setSingleLine();input.setInputType(17);input.setHint("https://…");input.setText(OFFICIAL.equals(server) ? "" : server);input.setContentDescription(tr("Адрес своего сервера или приглашения"));
   LinearLayout custom=new LinearLayout(this);custom.setOrientation(LinearLayout.VERTICAL);custom.setVisibility(OFFICIAL.equals(server) ? View.GONE : View.VISIBLE);
   content.addView(button("свой сервер или приглашение",v->custom.setVisibility(custom.getVisibility()==View.VISIBLE ? View.GONE : View.VISIBLE)));
   custom.addView(input);custom.addView(button("подключиться",v->{String url=validate(input.getText().toString());if(url==null){input.setError(tr("Нужен HTTPS-адрес"));return;}settings.dismiss();connect(url,true);}));content.addView(custom);
@@ -188,13 +228,13 @@ public class MainActivity extends Activity {
   });
   updateCheck=button("проверить",v->checkForUpdates(false));
   content.addView(updateCheck);content.addView(button("все сборки",v->browser(Releases.ORIGIN)));content.addView(updateNotice);content.addView(updateDownload);
-  settings=new BottomSheetDialog(NativeUi.themed(this));
+  settings=new BottomSheetDialog(NativeUi.themed(uiContext()));
   settings.setContentView(scroll);
   settings.getBehavior().setMaxHeight((int)(getResources().getDisplayMetrics().heightPixels*.88f));
   settings.getBehavior().setSkipCollapsed(true);
   settings.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
   settings.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
-  settings.show();NativeUi.systemBars(settings.getWindow(),this);renderUpdateStatus();
+  settings.show();NativeUi.systemBars(settings.getWindow(),uiContext());renderUpdateStatus();
  }
  private void renderUpdateStatus(){
   if(settings==null || !settings.isShowing() || updateNotice==null || updating) return;
@@ -297,6 +337,7 @@ public class MainActivity extends Activity {
  @Override public void onBackPressed() {
   if(fullscreen!=null){closeFullscreen();return;}
   if(settings!=null && settings.isShowing()){settings.dismiss();return;}
+  if(roomScreen!=null){if(failed||!roomScreen.back())finish();return;}
   String url=web.getUrl();
   if(failed || url==null || !ownOrigin(Uri.parse(url))){nativeBack();return;}
   final long request=++backRequest;
@@ -312,5 +353,7 @@ public class MainActivity extends Activity {
    if(!isFinishing() && !isDestroyed() && url.equals(web.getUrl()) && !"true".equals(result))nativeBack();
   });
  }
- @Override protected void onDestroy() {updateHandler.removeCallbacks(startupCheck);if(settings!=null)settings.dismiss();finishMic(false);web.destroy();super.onDestroy();}
+ @Override protected void onStart(){super.onStart();if(roomBridge!=null&&web.getUrl()!=null&&ownOrigin(Uri.parse(web.getUrl())))roomBridge.start();}
+ @Override protected void onStop(){if(roomBridge!=null)roomBridge.stop();super.onStop();}
+ @Override protected void onDestroy() {if(roomBridge!=null)roomBridge.stop();if(roomScreen!=null)roomScreen.dispose();updateHandler.removeCallbacksAndMessages(null);if(settings!=null)settings.dismiss();finishMic(false);web.destroy();super.onDestroy();}
 }
