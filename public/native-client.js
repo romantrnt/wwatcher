@@ -5,7 +5,7 @@ const status=value=>text(value,500).replace(/https?:\/\/[^\s]+/gi,'[link]');
 const number=(value,max=31536000)=>Number.isFinite(Number(value))?Math.max(0,Math.min(max,Number(value))):0;
 const integer=(value,max=2147483647)=>Math.trunc(number(value,max));
 const list=(value,max)=>Array.isArray(value)?value.slice(0,max):[];
-const provider=source=>text(source?.type||source?.provider||'direct',32);
+const provider=source=>['youtube','rutube','vk','drive','hls','direct'].includes(source?.type||source?.provider)?source.type||source.provider:'direct';
 /** Pick display fields explicitly; raw backend/source/identity/RTC objects never cross this boundary. */
 export function nativeSnapshot(raw){
  const s=raw.state||{},p=raw.preferences||{},self=raw.localId,host=raw.hostId,online=raw.connected===true,isHost=Boolean(self&&self===host),control=raw.canControl===true;
@@ -13,10 +13,10 @@ export function nativeSnapshot(raw){
  return {version:1,attached:false,revision:0,route:['home','gate','room','invalid'].includes(raw.route)?raw.route:'invalid',
   room:{id,title:text(s.title),invitePath:id?'/r/'+id:'',visibility:s.visibility==='public'?'public':'private',isHost,canControl:control,hostOnly:s.hostOnly===true,autoplay:s.autoplay!==false},
   connection:{connected:online,status:status(raw.connectionStatus)},gate:{ready:raw.gateReady===true,error:status(raw.gateError)},
-  source:s.source?{provider:provider(s.source),title:text(s.source.title||({youtube:'YouTube',rutube:'Rutube',vk:'VK Video',drive:'Google Drive',hls:'HLS'}[s.source.type]||'Video'))}:null,
+  source:s.source?{provider:provider(s.source),title:status(s.source.title||({youtube:'YouTube',rutube:'Rutube',vk:'VK Video',drive:'Google Drive',hls:'HLS'}[s.source.type]||'Video')).slice(0,128)}:null,
   sourceVersion:Number.isSafeInteger(s.sourceVersion)?Math.max(-1,Math.min(2147483647,s.sourceVersion)):-1,
   transport:{position:number(raw.position),duration:number(raw.duration),playing:s.playing===true,ready:raw.ready===true,blocked:raw.blocked===true,loading:raw.loading===true,status:status(raw.playbackStatus),stageTitle:status(raw.stageTitle),stageHint:status(raw.stageHint)},
-  queue:list(s.queue,20).map(item=>({id:text(item.id,80),title:text(item.source?.title||item.title||'Video'),provider:provider(item.source),canRemove:isHost||(control&&item.addedBy===self)})),
+  queue:list(s.queue,20).map(item=>({id:text(item.id,80),title:status(item.source?.title||item.title||'Video').slice(0,128),provider:provider(item.source),canRemove:isHost||(control&&item.addedBy===self)})),
   messages:list(raw.messages,80).map(m=>({id:text(m.id,80),name:text(m.name),text:text(m.text,500),self:m.senderId===self,at:number(m.at,9007199254740991)})),
   members:list(raw.participants,64).map(m=>{const mix=raw.mix?.(m.id)||{};return{id:text(m.id,80),name:text(m.name),self:m.id===self,host:m.id===host,gain:Number.isFinite(mix.gain)?Math.max(0,Math.min(1,mix.gain)):1,muted:mix.muted===true};}),
   voice:{enabled:raw.voiceEnabled===true,status:status(raw.voiceStatus)},

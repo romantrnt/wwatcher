@@ -580,7 +580,7 @@ installNativeClient({
   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
   let style=document.getElementById('native-engine-style');
   if(!style){style=document.createElement('style');style.id='native-engine-style';style.textContent=nativeEngineCSS;document.head.append(style);}
-  document.documentElement.dataset.nativeEngine='1';
+  document.documentElement.dataset.nativeEngine='1';document.getElementById('ambientAscii')?.pause();
  },
  dispose(){delete document.documentElement.dataset.nativeEngine;document.getElementById('native-engine-style')?.remove();},
  read(){
