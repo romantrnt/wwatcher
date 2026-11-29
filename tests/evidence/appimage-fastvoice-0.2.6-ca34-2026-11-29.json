@@ -1,0 +1,109 @@
+{
+  "candidate": "ca34d71bbc9a3c51ca9f1116ce0ec24dbdadf8bb",
+  "platform": "actual packaged AppImage local workspace on private Xvfb",
+  "fixtureMedia": true,
+  "simulatedMicrophones": true,
+  "physicalDevices": false,
+  "crossNetwork": false,
+  "checks": [
+    {
+      "check": "ordinary-native-empty-create-and-separated-engine"
+    },
+    {
+      "check": "native-microphone-and-web-guest-two-way-rtp",
+      "rtp": [
+        {
+          "inbound": [
+            {
+              "packets": 6,
+              "energy": 3.725517682546122e-11
+            }
+          ],
+          "outbound": [
+            {
+              "packets": 6
+            }
+          ]
+        },
+        {
+          "inbound": [
+            {
+              "packets": 8,
+              "energy": 1.1176553047638365e-10
+            }
+          ],
+          "outbound": [
+            {
+              "packets": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "check": "native-fast-gain-mute-unmute-retains-desired",
+      "gestureMs": 429,
+      "waitedForUiGain": false,
+      "hostAudio": [
+        {
+          "volume": 0.45,
+          "muted": false
+        }
+      ]
+    },
+    {
+      "check": "native-fast-mix-and-master-compose",
+      "hostAudio": [
+        {
+          "volume": 0.225,
+          "muted": true
+        }
+      ]
+    },
+    {
+      "check": "native-voice-reconnect-new-peer-connections",
+      "rtp": [
+        {
+          "inbound": [
+            {
+              "packets": 7,
+              "energy": 0
+            }
+          ],
+          "outbound": [
+            {
+              "packets": 7
+            }
+          ]
+        },
+        {
+          "inbound": [
+            {
+              "packets": 6,
+              "energy": 0.00011403134376193718
+            }
+          ],
+          "outbound": [
+            {
+              "packets": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "check": "native-voice-reconnect-retains-local-mix"
+    },
+    {
+      "check": "native-microphone-off"
+    }
+  ],
+  "errors": [],
+  "appImageSha256": "187e491ab4a2c9ed83c9b744e490782cb3a3aece48ce3b614186f9605772a6a7",
+  "runtime": {
+    "appVersion": "0.2.6",
+    "electron": "45.5.0",
+    "chromium": "156.0.8078.109"
+  },
+  "status": "passed"
+}
