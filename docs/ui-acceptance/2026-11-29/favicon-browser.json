@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "theme": "light",
+      "modeSelected": "light",
+      "privateDisplay": ":2",
+      "window": "0x400004",
+      "seen": [
+        {
+          "url": "http://127.0.0.1:19832/favicon.ico?v=ww-1",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "theme": "dark",
+      "modeSelected": "dark",
+      "privateDisplay": ":2",
+      "window": "0x400004",
+      "seen": [
+        {
+          "url": "http://127.0.0.1:19832/favicon-dark.ico?v=ww-1",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "visualVerification": "Opened both actual browser window captures: Light browser with black transparent ww; Dark browser with white transparent ww. Supplied JPEG noise removed. Tab crops retain original captured pixels.",
+  "captures": [
+    "favicon-light-tab.png",
+    "favicon-dark-tab.png"
+  ]
+}

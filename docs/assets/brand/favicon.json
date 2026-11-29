@@ -1,0 +1,35 @@
+{
+  "source": "docs/assets/brand-originals/434A7EB0-BFBE-4F9E-8CE4-96F8E93F74B5.jpg",
+  "library_id": "libfile_fde3_f-e6db258f18d88191b6b385cae50d3763_d3b254e88cd0819185a0024bd7f7605f",
+  "source_sha256": "7818f78e6ef6b436a120c43072d8dce8f5cb0095c77464f47cbf504179b2bc14",
+  "operations": "Luminance alpha from supplied JPEG; erosion18px at1254px, seed-connected interior component, matching dilation18px to remove detached/bridged JPEG speckle; close3px and subpixel edge smoothing. Trim/pad/resize preserving wide ww proportions. No new lettering. Black/white ink variants for browser colour schemes.",
+  "scope": "Browser favicon only. Package launchers, wordmark and README lockups unchanged.",
+  "files": {
+    "public/favicon.ico": {
+      "sha256": "73fecaa05938aa2466c687dd2a68b74b6deca784009f08638151f75894e779d0",
+      "bytes": 8468
+    },
+    "public/favicon-dark.ico": {
+      "sha256": "6f5660a79d5743c08661bb91cc08705fd5a001fdbb15811f6657fcc8e5a831c6",
+      "bytes": 9258
+    },
+    "public/brand/favicon/ww-white.png": {
+      "sha256": "bb23a69a96b2638004d348002451decbd20b4045ecd232eb23572a2bfd5baff6",
+      "bytes": 3681
+    },
+    "public/brand/favicon/ww-black.png": {
+      "sha256": "5ae79b50ff0bd47aeb625a596670f08ed1ca51019545da730f0995a731849edc",
+      "bytes": 3299
+    }
+  },
+  "icoSizes": [
+    16,
+    24,
+    32,
+    48,
+    64,
+    128,
+    256
+  ],
+  "icoEncoding": "Lossless PNG payloads, original transparent monogram proportions"
+}
