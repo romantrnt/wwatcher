@@ -1,0 +1,18 @@
+{
+  "base": "9fb75f3852d8c0d5ac0e95d23907d4e743bba3f8",
+  "identityOverlay": true,
+  "checks": [
+    "primary host is remembered; lock names contain no bearer token",
+    "ordinary and opener-cloned tabs get distinct identities with no credential replacement",
+    "primary and secondary reload retain their own identities",
+    "WS reconnect retains primary identity",
+    "secondary reload after primary close never becomes host or overwrites its credential",
+    "normal browser process restart restores host automatically",
+    "503 retains valid credential and role",
+    "simulated network timeout retains valid credential and role",
+    "different origins never inherit a remembered host",
+    "explicit invalid credential yields ordinary invitation gate without autojoining or host promotion"
+  ],
+  "errors": [],
+  "status": "passed"
+}
