@@ -21,3 +21,5 @@ The first harness attempt clicked a stale Play button during URL autostart, togg
 ## Deliverables
 
 Runner: `tests/native-inspector-media-functional.mjs`, launched via `native-private-x11.mjs` with the same explicit candidate/artifact/Playwright variables as previous native tests. Evidence: `tests/evidence/native-inspector-6ce-2026-11-29.json`. Full local log: `/home/khugardin/Documents/wwatcher-functional-checks/native-6ce5487/inspector3.log`. Offline archive suite:88 passed/0 failed/5 skipped. All owned Electron/Xvfb instances were closed and the native owner notified. No deployment, package rebuild, Android5582, Roman preview19843 or user-profile operations occurred. Package/Android/Windows/physical-microphone/independent-network/TURN acceptance is not implied.
+
+Follow-up: `NATIVE-CHAT-6A93018-2026-11-29.md` records the one actual native accepted raw-whitespace case passing on integrated6a93018. The6ce failure is retained as before-fix evidence; this desktop source chat defect is closed only for the explicitly tested newer candidate.

@@ -1,0 +1,61 @@
+{
+  "result": {
+    "candidate": "6a930186ce528c33520ced0124a3275f9482916c",
+    "scope": "one actual source Electron chat raw-to-trimmed echo/clear case",
+    "checks": [
+      {
+        "check": "raw-leading-trailing-spaces-submit-trimmed-server-echo-and-empty-composer",
+        "sentRawLength": 31,
+        "serverTextLength": 26,
+        "serverMessages": 1,
+        "composerEmpty": true
+      }
+    ],
+    "errors": [],
+    "status": "passed",
+    "runtime": {
+      "electron": "45.5.0",
+      "chromium": "156.0.8078.109"
+    }
+  },
+  "runtimeFingerprints": [
+    {
+      "path": "native/desktop/room.js",
+      "sha256": "7c883ce5938cb2a010923ac17f22e2f37359d36f7a8e6e482292598e40cd64b0",
+      "matchesCandidate": true
+    },
+    {
+      "path": "native/desktop/room-host.cjs",
+      "sha256": "b78f6af78c096d6207de3edb6059df0e3f14f0575fdcedccff4f237ac835bc79",
+      "matchesCandidate": true
+    },
+    {
+      "path": "native/desktop/room-preload.cjs",
+      "sha256": "51f231fb0c285fff41044f0600b3beb03d5448404c2fc720a5faadc3fc82e245",
+      "matchesCandidate": true
+    },
+    {
+      "path": "ui/native/desktop-room.tsx",
+      "sha256": "088788178ae1b3bdc4de0d1f4dc0b22a149c804129c159a616f7f37c5482b7e1",
+      "matchesCandidate": true
+    },
+    {
+      "path": "public/app.js",
+      "sha256": "c655537a8d3d1a30cfd1161fd38fa7932fb3da5f71d045b4478c2606f22446a5",
+      "matchesCandidate": true
+    },
+    {
+      "path": "server/index.mjs",
+      "sha256": "bd7654fd33f141906a6d05a13d191e38e171097b55e182050600b833ed764008",
+      "matchesCandidate": true
+    }
+  ],
+  "limitations": [
+    "one actual desktop source normal acknowledgement case only",
+    "pending edit/rejection remain separately attributed controlled renderer evidence",
+    "not Android or new packaged clients",
+    "no media/core/RTP repetitions",
+    "manual Roman AVD/profiles untouched"
+  ],
+  "recovery": "strict same-environment reattach; verified absent archive/log/result/own processes before preparing and running once"
+}
