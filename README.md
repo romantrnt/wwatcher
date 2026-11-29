@@ -45,10 +45,11 @@ If the browser blocks remote autoplay, tap the local play prompt. You will catch
 | --- | --- |
 | MP4, WebM, HLS | Direct links. MP4 and HLS passed the two-browser run. |
 | Google Drive | Public playable files up to 64 MiB; playback and seek passed in two browsers. Private files and download warning pages are not supported. |
-| Rutube | Embedded playback and shared pause/seek passed once; a repeat timed out. |
-| YouTube and VK Video | Official player integrations included. Stable two-viewer playback is not verified yet. Embed permissions still apply. |
+| Rutube | Main video after advertisements passed play/pause/seek/resume in two Chromium clients. Earlier runs were inconsistent. |
+| YouTube | The official example passed play/pause/seek/resume in two Chromium clients. Embed permissions still apply. |
+| VK Video | Official integration included; the latest iframe readiness timed out. Playback remains unverified. |
 
-The room server shares playback state and chat, and coordinates voice connections. Video comes from its source, except for the bounded public Drive relay. Voice is peer to peer; some networks require a TURN server. [Source tests](tests/SOURCES-RESULTS.md) · [Release status](RELEASE.md)
+The room server shares playback state and chat, and coordinates voice connections. Video comes from its source, except for the bounded public Drive relay. Voice is peer to peer; some networks require a TURN server. [Current functional acceptance](tests/FUNCTIONAL-RESULTS-2026-11-29.md) · [Earlier source tests](tests/SOURCES-RESULTS.md) · [Release status](RELEASE.md)
 
 ## downloads
 
@@ -61,3 +62,16 @@ The room server shares playback state and chat, and coordinates voice connection
 [SHA256 checksums](https://github.com/romantrnt/wwatcher/releases/download/v0.2.0-rc.1/SHA256SUMS). Linux was launch-tested. Android and Windows packages were built and checked, but not tested on physical target devices. Windows EXE is unsigned. The room interface supports Russian and English. The first upgrade from 0.1.0 is manual; subsequent releases can be checked inside the app and are verified before installation.
 
 Android launcher: **wwatcher 🍿**. Package ID: `io.github.romantrnt.wwatcher`.
+
+## functional checks
+
+`npm test` runs offline regressions. The current UI scenarios use Chromium, FFmpeg, OpenSSL and an external Playwright module via `PLAYWRIGHT_MODULE`:
+
+```sh
+PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node tests/playback-functional.mjs
+PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node tests/drive-reconnect-functional.mjs
+PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node tests/voice-functional.mjs
+REAL_SOURCES=all PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs node tests/sources-live-functional.mjs
+```
+
+The first two use explicit media fixtures and disposable local servers. Voice uses real local WebRTC with fake microphones; it measures RTP in both directions, including new connections after reconnect. `VOICE_SIMULTANEOUS=1` tests concurrent microphone activation. The external-source runner uses real providers and exits nonzero when a case cannot be verified; select a comma-separated provider list to rerun individual cases. Advertisements do not count as the main video. Results and platform limits are recorded in the current acceptance report.
