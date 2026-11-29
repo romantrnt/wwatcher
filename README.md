@@ -33,7 +33,7 @@ npm ci
 npm start
 ```
 
-Open `http://127.0.0.1:8787`. For an invite that works over the internet, set up the [HTTPS backend](DEPLOY.md). The published 0.2.0 clients default to the [public instance](https://170.168.16.240/); you can change the HTTPS server address in settings. No wwatcher account is needed; anyone with the room link can join and control playback.
+Open `http://127.0.0.1:8787`. For an invite that works over the internet, set up the [HTTPS backend](DEPLOY.md). The published 0.2.0 clients default to the [public instance](https://170.168.16.240/); you can change the HTTPS server address in settings. No wwatcher account is needed. Anyone with the room invitation can join; the host can restrict shared playback controls.
 
 <details>
 <summary><strong>On a phone</strong></summary>
@@ -59,27 +59,26 @@ The room server shares playback state and chat, and coordinates voice connection
 
 ## apps and acceptance
 
-These captures show actual local candidate runs. The published release is listed separately below.
+The new apps use separate room interfaces around the existing media engine: Android Material screens with native sheets and composer; a local desktop workspace with queue, video and chat lanes. The web keeps its own interface. All clients connect to the same room server.
 
-| Android 35 emulator | Real Linux AppImage |
+| Actual Linux AppImage 0.2.7 | Windows EXE 0.2.7 under Wine |
 | --- | --- |
-| <img src="docs/assets/platforms/android-settings.png" alt="Native Android settings in the emulator" width="250"> | <img src="docs/assets/platforms/linux-room.png" alt="AppImage room with 中文 selected" width="600"> |
-| Native toolbar and Material BottomSheet. The remote web page behind it is still the published baseline. | CC0 MP4 playback and 中文 inside the actual AppImage. |
+| <img src="native/acceptance/screenshots/linux-room-027-1280.png" alt="Actual AppImage: queue, video and chat in a desktop workspace" width="580"> | <img src="native/acceptance/screenshots/windows-room-027-wine-zh.png" alt="Actual Windows EXE under Wine with Chinese settings and video" width="580"> |
 
-<img src="docs/assets/platforms/windows-wine-setup.png" alt="Portable Windows EXE settings running under Wine" width="760">
+<img src="native/acceptance/screenshots/android-native-home-027.png" alt="Actual Android Material home on the disposable Android35 emulator" width="250">
 
-*Windows EXE under Wine 11.19. This does not verify physical Windows.*
+*These are local QA builds, not the published downloads below. Linux and Wine captures show the real app window and decoded video. Android0.2.7 upgraded in place with the existing signer and retained settings; its native home and empty-room entry ran, but a small-screen navigation defect remains open. Android video/voice acceptance is in progress. Wine is not physical Windows.*
 
-| Environment | Confirmed locally | Still unverified |
+| Environment | Confirmed | Remaining acceptance |
 | --- | --- | --- |
-| Web candidate f3d5c9a | Two Chromium clients: video, queue, late join, pause/seek, WS reconnect; bidirectional RTP and mixer. | Different external networks, VPN and TURN relay. |
-| Android | Same release signer and ID, Android 35 AVD upgrade, native toolbar and BottomSheet. | Merged frontend, daily room flow and languages in AVD; physical phone. |
-| Linux AppImage | Launch and connection, video, RU/EN/中文 retained after reload and normal close/restart. | Full acceptance of the latest native UX changes. |
-| Windows EXE | Actual portable EXE under Wine: setup, URL validation, navigation, URL persistence, Node isolation. | Languages and complete room flow; physical Windows. |
+| Web | Earlier two-client video, queue, late join, reconnect and measured two-way RTP/mixer; exact-source reports linked below. | Final integrated public deployment, external networks, VPN/TURN relay. |
+| Android35 emulator | Signed code7→9 update without data removal, same signer/ID, normal HTTPS QA entry and Material room creation. | Small-screen navigation fix, daily room flow, video/voice, IME/Back/rotation/locales; physical phone. |
+| Linux AppImage0.2.7 | Actual package: create/chat/MP4 decode/pause/seek, 1280/800 layout. Earlier exact-source inspector/media continuity, acknowledged access save and fast mixer/RTP passed separately. | Final package after remaining Android fixes; physical microphone and external networks. |
+| Windows EXE0.2.7 | Actual portable EXE under Wine: create/chat/MP4/pause/seek; RU/EN/中文 and host authority retained after normal restart. | Physical Windows, real microphone and external networks. The EXE has no Authenticode signature. |
 
-The room currently uses a shared renderer inside WebView/Electron with platform layouts. Android’s native toolbar, BottomSheet, system permissions and installer are checked separately from HTML room controls. Fully native menus and complete feature parity across platforms are not yet claimed.
+[Qualified package evidence and hashes](native/acceptance/room-packages-027-2026-11-29.md) · [Inspector/video acceptance](tests/NATIVE-INSPECTOR-6CE-2026-11-29.md) · [Chat acknowledgement](tests/NATIVE-CHAT-6A93018-2026-11-29.md)
 
-External samples from YouTube, Rutube, public Drive, MP4, WebM and HLS passed separate two-client tests on the local candidate. This does not guarantee every video: provider, access and embedding restrictions apply. VK remains unverified.
+YouTube, Rutube, public Drive, MP4, WebM and HLS samples passed separate local tests; this does not guarantee every video. Provider access and embedding restrictions apply. VK support is not accepted: the official embed denied tested clips, and a top-level DOM pilot had unstable pause/seek. No unsupported native provider bridge is enabled. External relay acceptance is described in [HTTPS acceptance](tests/HTTPS-ACCEPTANCE.md).
 
 ## downloads
 
