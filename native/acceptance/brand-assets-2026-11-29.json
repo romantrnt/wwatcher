@@ -1,8 +1,12 @@
 {
-  "designerCommit": "778154ba4aea0b8d05197cfccc2be764811c7905",
+  "designerCommit": "20c7da7b0db755fcee83814ed80faabaec430ea1",
   "sourceOriginal": "87EB28E3-F27C-4959-A7FF-0215BDD0C30D.jpg",
   "copiedWithoutImageChanges": true,
-  "pending": "Desktop PNG is 508x512; designer asked for final square 512x512 export",
+  "desktopPNG": [
+    512,
+    512
+  ],
+  "androidLegacySizesVerified": true,
   "files": [
     {
       "source": "docs/assets/brand/native/android/res/drawable-nodpi/ic_launcher_foreground.png",
@@ -21,16 +25,16 @@
     {
       "source": "docs/assets/brand/native/android/res/mipmap-hdpi/ic_launcher.png",
       "target": "native/android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
-      "sha256": "692ce724aae8e305f84dec79cc4828d80a4c8e3ac0d38f75923885e3af1d25ed",
+      "sha256": "af7d63dd6d867a42739e7365c9f8ae1754acadbf82eb5afa331916c6f82980ac",
       "pixels": [
-        71,
+        72,
         72
       ]
     },
     {
       "source": "docs/assets/brand/native/android/res/mipmap-mdpi/ic_launcher.png",
       "target": "native/android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
-      "sha256": "23f311ed2b94f37610fd4e10454750ee6dfa669a6dcf4c2df34b14196f161835",
+      "sha256": "ba5badc5f878fa04e2d755cabe380ad0602fde1406a0abb9ed169b816f43c851",
       "pixels": [
         48,
         48
@@ -39,27 +43,27 @@
     {
       "source": "docs/assets/brand/native/android/res/mipmap-xhdpi/ic_launcher.png",
       "target": "native/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
-      "sha256": "52adae2fa758302c147070e18913e2b8fe3704c6ca62d13d56d0b902e4aba037",
+      "sha256": "0bd9692d50ff97d40f3422c755bf511edd5967bf43a904508f4df1a41b20a84d",
       "pixels": [
-        95,
+        96,
         96
       ]
     },
     {
       "source": "docs/assets/brand/native/android/res/mipmap-xxhdpi/ic_launcher.png",
       "target": "native/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
-      "sha256": "2930871a9234437ffbb37c4f3b91f454700addc8ca6b4628469fa67e4b578c03",
+      "sha256": "07b21c538fbacdae9347b691021e5cf905671ed346c252cd2e73bdbf5e6bca6d",
       "pixels": [
-        143,
+        144,
         144
       ]
     },
     {
       "source": "docs/assets/brand/native/android/res/mipmap-xxxhdpi/ic_launcher.png",
       "target": "native/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
-      "sha256": "704967b29c244f31e36329c610fda06134c34bca8f334e0be476eabd46b3069d",
+      "sha256": "db8e0533de91b65ccf9769277eb769e61dd55ea9c7d0a18312862c0b93683be3",
       "pixels": [
-        191,
+        192,
         192
       ]
     },
@@ -71,14 +75,14 @@
     {
       "source": "docs/assets/brand/native/desktop/icon.ico",
       "target": "native/desktop/icons/icon.ico",
-      "sha256": "29ee3df835e916f9e838babca0c84d1e01954c0698771d2577fa4c3309ffd0a0"
+      "sha256": "a3f4e994b3d38874ca63a8fc7d3673d314870de721a1822aaf7dc5dc02579fab"
     },
     {
       "source": "docs/assets/brand/native/desktop/icon.png",
       "target": "native/desktop/icons/icon.png",
-      "sha256": "e6d7b9abe211f247641221d65bb166676b417a893f899b41568e5729444a2851",
+      "sha256": "15996964e3cf143660a3b214e0ec8d17375f3d06f2a44b513c67491286fbb013",
       "pixels": [
-        508,
+        512,
         512
       ]
     }
