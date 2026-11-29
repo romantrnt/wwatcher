@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-29",
+  "candidateDeployed": false,
+  "verifiedCandidateEndpoint": null,
+  "nativeSource": "08daf64404079b05c295f1cd5abc89b1720f3ad5",
+  "functionalSource": "9168b2ae2ceebf932e956ed13fa89e33de6706c5",
+  "finalUISource": null,
+  "productionHealthStatus": 200,
+  "ssh": {
+    "target": "170.168.16.240:22",
+    "tcpEstablished": true,
+    "failurePhase": "kex_exchange_identification before authentication",
+    "remoteCommandsExecuted": false,
+    "alternateSavedProfileFound": false
+  },
+  "turn": {
+    "tcp3478Connect": true,
+    "tcp5349Connect": true,
+    "udp3478STUNReply": false,
+    "serviceAuthenticated": false,
+    "relayVerified": false,
+    "configurationAvailable": false,
+    "allocationAttempted": false
+  },
+  "productionServicesDataTLSFirewallDNSChanged": false,
+  "infrastructurePurchased": false,
+  "localTests": {
+    "candidateHTTPSWSSRoomAndIsolation": "passed",
+    "untrustedTLSWrongNameUnsafePortsAndKeyPermissions": "passed",
+    "failedTLSReloadKeepsService": "passed",
+    "nativeDesktopRegression": "11 passed"
+  },
+  "remaining": [
+    "working authorized server administration endpoint",
+    "confirmed isolated ports and read-only valid certificate paths",
+    "reviewed final UI/integration source SHAs",
+    "existing TURN configuration and private credential provisioning",
+    "actual external HTTPS/WSS and selected-relay RTP acceptance",
+    "physical Android and Windows, actual separate networks and VPN"
+  ]
+}
