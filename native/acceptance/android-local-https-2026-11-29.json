@@ -1,0 +1,57 @@
+{
+  "at": "2026-11-29T04:14:38.700919+00:00",
+  "frontendSHA": "58bec42",
+  "backendCoreSHA": "f3d5c9aa7908d57d2808e5d82d207c7d84f2402e",
+  "nativeSourceSHA": "dd50b849dc778d45fd9b29010a151781c21c4fcf",
+  "releaseAPK": {
+    "file": "wwatcher-0.2.4-android-release.apk",
+    "code": 6,
+    "sha256": "1931cc5fe48ee84b462eb4c28eb65bee87fe2fa6a56e745310664a2b25fc0900",
+    "sameProductionSigner": true,
+    "debuggable": false
+  },
+  "environment": {
+    "platform": "disposable Android35 AOSP emulator",
+    "serial": "emulator-5582",
+    "physical": false,
+    "qaOrigin": "https://10.0.2.2:19840/",
+    "backend": "independent loopback19839",
+    "caTrust": "temporary zygote mount namespace in this disposable AVD only",
+    "hostAndPhysicalTrustStoresChanged": false,
+    "sslBypass": false
+  },
+  "checks": [
+    "normal native URL field and Connect button accepted QA HTTPS",
+    "new merged landing committed under normal release WebView TLS",
+    "Quick Start showed private/public controls",
+    "Create without video opened room source Sheet",
+    "light system bar icon contrast fixed"
+  ],
+  "inspection": {
+    "enabledOnlyByAndroidTest": true,
+    "testCodeSHA": "33db2e5aabb95cb77ca3f90f8ae1482180f5780a",
+    "releaseAPKModified": false,
+    "purpose": "functional executor playback/RTP; results pending separately",
+    "stop": "test cache stop-ui-qa sentinel, force-stop and remove adb forward"
+  },
+  "screenshots": {
+    "connected.png": {
+      "sha256": "75811c22e8c5c9d170a165c09b18a29919f27cf27b9a3ae2560cf9640cc9011d",
+      "bytes": 140711
+    },
+    "settings-light.png": {
+      "sha256": "e61a1dd85e495f5df60176a5dd14ff67298e0cf0d51c23a7a44ab1d3a19f0a37",
+      "bytes": 38117
+    },
+    "room-ready.png": {
+      "sha256": "46eb5770e478424bd92acb67edbc9cdc2c3dcfa33dc728791ed264aec5629908",
+      "bytes": 44250
+    }
+  },
+  "unverified": [
+    "Android new frontend playback/voice, daily controls and locale persistence pending functional pass",
+    "newest native locale UI not in this APK",
+    "physical Android and Windows",
+    "external network/VPN/TURN relay"
+  ]
+}
