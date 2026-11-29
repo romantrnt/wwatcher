@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {createServer} from 'node:net';
+import {createReadStream} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {mkdtemp,mkdir,readFile,writeFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -12,7 +14,8 @@ const artifact=resolve(artifactArg),out=resolve(outArg);await mkdir(out,{recursi
 const wine=process.env.WWATCHER_SMOKE_WINE==='1',platform=wine?'windows-wine':'linux';
 const {chromium}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE||'/usr/lib/chatgpt/resources/cua_node/lib/node_modules/playwright/index.mjs').href);
 const app=createRoomServer();await new Promise(r=>app.server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${app.server.address().port}`;
-const result={sourceSHA:process.env.WWATCHER_CANDIDATE_SHA,artifact,platform,physicalWindows:false,localLoopback:true,checks:[],errors:[]};let child,browser,page,log='';
+const hash=createHash('sha256');for await(const chunk of createReadStream(artifact))hash.update(chunk);
+const result={artifactSHA256:hash.digest('hex'),sourceSHA:process.env.WWATCHER_CANDIDATE_SHA,artifact,platform,physicalWindows:false,localLoopback:true,checks:[],errors:[]};let child,browser,page,log='';
 async function until(fn,timeout=90000){const end=Date.now()+timeout;while(Date.now()<end){try{const v=await fn();if(v)return v;}catch{}await new Promise(r=>setTimeout(r,100));}throw Error('Native locale wait timed out');}
 async function stop(){
  if(page&&!page.isClosed())await page.close().catch(()=>{});page=null;
