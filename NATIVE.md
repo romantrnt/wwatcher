@@ -90,7 +90,7 @@ node scripts/native-update-manifest.cjs pin /path/to/update-public.pem
 On each new release, update both desktop/Android `BUILD_TAG`, desktop `CURRENT_CODE` and Android Gradle `versionCode`. Keep the numeric artifact version, Gradle `versionName`, desktop package version and filenames in sync. Build all three clients, sign the production APK with the existing APK key as documented above, and test their upgrade path. Then create and verify the manifest with `JAVA_HOME`, `PATH` and `ANDROID_HOME` set:
 
 ```sh
-node scripts/native-update-manifest.cjs sign v0.1.0-rc.2 2 dist/native /owner/private/wwatcher-update.pem
+node scripts/native-update-manifest.cjs sign v0.2.1-rc.1 3 dist/native /owner/private/wwatcher-update.pem
 node scripts/native-update-manifest.cjs verify dist/native
 ```
 

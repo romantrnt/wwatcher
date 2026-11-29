@@ -1,0 +1,21 @@
+# Native acceptance checkpoint
+
+2026-11-29. Worktree: `/home/khugardin/Documents/wwatcher-native`.
+Base: `4d14a110f0b2b8d8ce413e0cff4147a60e0b3dad` (detached).
+The original main checkout is at `ec30a4f771166f46f9aed94030d88d13777132aa` and was clean on inspection.
+
+Published baseline: `v0.2.0-rc.1`, source `ff6f65bc14787d8f885df76b4322e4b9e4dca2a3`, published 2026-11-28T23:06:37Z. The native source in the base contains that implementation. The preserved release files passed pinned manifest signature, all three SHA256 hashes and production APK verification.
+
+| Published file | SHA256 |
+| --- | --- |
+| `wwatcher-0.2.0-android-release.apk` | `ec858857c0f0d35610e317e7a083b165bc54c018cb1efae9bce06df386463b67` |
+| `wwatcher-0.2.0-linux-x86_64.AppImage` | `b8ed29d5ac6fea901e5136080e7f1008cca575fdd2c03ba6cee1a865e12634a6` |
+| `wwatcher-0.2.0-win-x64.exe` | `e27abf43c54f2e3a9b4f7de03b0904cb01b8ec3c18a072d44504bdc6f39daab0` |
+
+Android identity: `io.github.romantrnt.wwatcher`; existing production certificate SHA256 `322c7c3fe73c6cdb7477c10e7e8b6245be24350a5e6a45f138619fa1bdeecf71`. Existing keystore and password remain outside Git with owner-only 600 permissions. No key generation or rotation was performed.
+
+Completed so far: 11 desktop policy/release/update tests; Android verifier and discovery JVM tests; actual published AppImage first launch, settings, HTTP rejection, fixture navigation, saved server and remote Node isolation. Evidence: `dist/native/verification/published-linux/`.
+
+A separate local 0.2.1 candidate is being built under `dist/native/upgrade-candidate/` solely for upgrade acceptance. It is not a published release or a version bump of the source checkout. Physical Android: `adb devices` was empty. Physical Windows: unavailable. Further acceptance results will be appended before handoff.
+
+Designer coordination was sent to task `6b0b6a45-21b0-83ea-a5d8-8ea3519340f1`: this work owns packaging/update verification; existing screen files and designer styling remain in that task's scope. No release or deployment is authorized by this parallel task.
