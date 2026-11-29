@@ -1,0 +1,30 @@
+package io.github.romantrnt.wwatcher;
+
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
+import android.view.ContextThemeWrapper;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.TextView;
+import com.google.android.material.button.MaterialButton;
+
+/** App-owned presentation only; connection, media and update actions remain in MainActivity. */
+final class NativeUi {
+ static Context themed(Context c){return new ContextThemeWrapper(c,R.style.Theme_Wwatcher_Native);}
+ static int dp(Context c,float value){return Math.round(value*c.getResources().getDisplayMetrics().density);}
+ static int color(Context c,int resource){return c.getResources().getColor(resource,c.getTheme());}
+ static Typeface font(Context c,int weight){Typeface base=c.getResources().getFont(R.font.onest);return Build.VERSION.SDK_INT>=28?Typeface.create(base,weight,false):Typeface.create(base,weight>=600?Typeface.BOLD:Typeface.NORMAL);}
+ static String title(String text){return text.isEmpty()?text:Character.toUpperCase(text.charAt(0))+text.substring(1);}
+ static TextView text(Context source,String text,int size){Context c=themed(source);TextView t=new TextView(c);t.setText(title(text));t.setTextSize(size);t.setTextColor(color(c,R.color.ww_on_surface));t.setTypeface(font(c,size>=20?600:400));t.setPadding(0,dp(c,10),0,dp(c,6));t.setLineSpacing(dp(c,3),1);return t;}
+ static MaterialButton button(Context source,String label,View.OnClickListener action){Context c=themed(source);MaterialButton b=new MaterialButton(c,null,com.google.android.material.R.attr.materialButtonOutlinedStyle);b.setAllCaps(false);b.setText(title(label));b.setTypeface(font(c,500));b.setTextSize(14);b.setMinHeight(dp(c,48));b.setMinimumHeight(dp(c,48));b.setCornerRadius(dp(c,12));b.setStrokeWidth(dp(c,1));b.setStrokeColor(ColorStateList.valueOf(color(c,R.color.ww_outline)));b.setTextColor(color(c,R.color.ww_on_surface));b.setOnClickListener(action);return b;}
+ static EditText input(Context source){Context c=themed(source);EditText e=new EditText(c);e.setTypeface(font(c,400));e.setTextSize(15);e.setTextColor(color(c,R.color.ww_on_surface));e.setHintTextColor(color(c,R.color.ww_secondary));e.setPadding(dp(c,16),dp(c,12),dp(c,16),dp(c,12));e.setMinHeight(dp(c,52));GradientDrawable fill=new GradientDrawable();fill.setColor(color(c,R.color.ww_field));fill.setCornerRadius(dp(c,12));fill.setStroke(dp(c,1),color(c,R.color.ww_outline));e.setBackground(fill);return e;}
+ static ImageView wordmark(Context source){Context c=themed(source);ImageView mark=new ImageView(c);boolean night=(c.getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES;mark.setImageResource(night?R.drawable.wordmark_white:R.drawable.wordmark_black);mark.setScaleType(ImageView.ScaleType.FIT_CENTER);mark.setContentDescription("wwatcher");return mark;}
+ static ImageButton iconButton(Context source,int drawable,String label,View.OnClickListener action){Context c=themed(source);ImageButton b=new ImageButton(c);b.setImageResource(drawable);b.setImageTintList(ColorStateList.valueOf(color(c,R.color.ww_on_surface)));b.setContentDescription(label);b.setPadding(dp(c,12),dp(c,12),dp(c,12),dp(c,12));GradientDrawable fill=new GradientDrawable();fill.setColor(color(c,R.color.ww_field));fill.setCornerRadius(dp(c,14));b.setBackground(new RippleDrawable(ColorStateList.valueOf(color(c,R.color.ww_outline)),fill,null));b.setOnClickListener(action);return b;}
+}

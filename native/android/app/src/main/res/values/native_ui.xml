@@ -1,0 +1,7 @@
+<resources>
+ <color name="ww_surface">#F6F6F7</color><color name="ww_on_surface">#141416</color><color name="ww_secondary">#5F5F68</color><color name="ww_outline">#24000000</color><color name="ww_field">#09000000</color><color name="ww_primary">#202022</color><color name="ww_on_primary">#FAFAFA</color>
+ <style name="Theme.Wwatcher.Native" parent="Theme.Material3.DayNight.NoActionBar"><item name="colorPrimary">@color/ww_primary</item><item name="colorOnPrimary">@color/ww_on_primary</item><item name="colorSurface">@color/ww_surface</item><item name="colorOnSurface">@color/ww_on_surface</item><item name="colorOutline">@color/ww_outline</item><item name="android:fontFamily">@font/onest</item><item name="fontFamily">@font/onest</item><item name="bottomSheetDialogTheme">@style/ThemeOverlay.Wwatcher.BottomSheet</item></style>
+ <style name="ThemeOverlay.Wwatcher.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog"><item name="bottomSheetStyle">@style/Widget.Wwatcher.BottomSheet</item></style>
+ <style name="Widget.Wwatcher.BottomSheet" parent="Widget.Material3.BottomSheet.Modal"><item name="backgroundTint">@color/ww_surface</item><item name="shapeAppearanceOverlay">@style/WwatcherSheetShape</item></style>
+ <style name="WwatcherSheetShape"><item name="cornerFamily">rounded</item><item name="cornerSizeTopLeft">24dp</item><item name="cornerSizeTopRight">24dp</item><item name="cornerSizeBottomLeft">0dp</item><item name="cornerSizeBottomRight">0dp</item></style>
+</resources>

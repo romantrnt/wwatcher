@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');
+import {selectLanguage} from './ui-actions.mjs';
+const base=process.env.WWATCHER_BASE||'http://127.0.0.1:19832',out=process.env.WWATCHER_UI_SHOTS||'/tmp/wwatcher-discovery-ui';assert(['127.0.0.1','localhost'].includes(new URL(base).hostname));await mkdir(out,{recursive:true});
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+const errors=[];
+try{
+ const hostContext=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'}),guestContext=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+ const host=await hostContext.newPage(),guest=await guestContext.newPage();for(const p of [host,guest])p.on('pageerror',e=>errors.push(e.message));
+ await host.goto(base);await host.locator('#onlineSummary').waitFor();await host.locator('#homeChoice[data-revealed=true]').waitFor();await host.screenshot({path:out+'/home-dark.png',fullPage:true});
+ await host.getByRole('button',{name:'Начать просмотр',exact:true}).click();await host.locator('#quickStart [role=radio][data-value=public]').click();await host.locator('#newRoomTitle').fill('Вечер короткометражек');await host.screenshot({path:out+'/create-public.png',fullPage:true});await host.locator('#hostChoice').click();await host.waitForURL(/\/r\//);const roomURL=host.url(),id=roomURL.split('/').at(-1);
+ await host.locator('#sourceDialog').waitFor();await host.keyboard.press('Escape');await host.locator('#room').waitFor();assert.equal(await host.locator('#panelTitle').innerText(),'Вечер короткометражек');
+ await guest.goto(base);await guest.locator('.public-room-tile[data-room-id="'+id+'"]').waitFor();await guest.locator('#publicRooms').scrollIntoViewIfNeeded();assert.match(await guest.locator('.public-room-tile h3').innerText(),/Вечер короткометражек/);await guest.screenshot({path:out+'/catalogue-dark.png',fullPage:true});
+ await guest.locator('.room-tile-link').click();await guest.locator('#enterRoom:not([disabled])').click();await host.waitForFunction(()=>document.getElementById('roomOnline').textContent.startsWith('2'));
+ await host.locator('#settingsButton').click();await host.locator('#settings:modal').waitFor();await host.screenshot({path:out+'/room-access.png',fullPage:true});await host.locator('#settings [role=radio][data-value=private]').click();await host.locator('#saveRoomVisibility').click();await host.waitForFunction(()=>document.getElementById('saveRoomVisibility').disabled&&!document.getElementById('saveRoomVisibility').hasAttribute('aria-busy'));
+ const observer=await guestContext.newPage();await observer.goto(base);await observer.getByText('Публичных комнат пока нет',{exact:true}).waitFor();assert.equal(await observer.locator('.public-room-tile').count(),0);
+ await host.locator('#settings [role=radio][data-value=public]').click();await host.locator('#roomTitleInput').fill('Кино и друзья');await host.locator('#saveRoomVisibility').click();await observer.locator('.public-room-tile').waitFor();assert.equal(await observer.locator('.public-room-tile h3').innerText(),'Кино и друзья');await host.keyboard.press('Escape');
+ for(const width of [390,1440]){await observer.setViewportSize({width,height:width===390?844:1000});for(const locale of ['ru','en','zh']){await selectLanguage(observer,locale);for(const theme of ['dark','light']){if(await observer.locator('html').getAttribute('data-theme')!==theme){await observer.locator('#theme button').click();await observer.waitForFunction(t=>document.documentElement.dataset.theme===t,theme);}await observer.evaluate(()=>document.fonts.ready);await observer.evaluate(()=>scrollTo(0,0));assert(await observer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+width+locale+theme);await observer.screenshot({path:out+`/home-${width}-${locale}-${theme}.png`,fullPage:true});}}}
+ assert.deepEqual(errors,[]);await writeFile(out+'/result.json',JSON.stringify({passed:true,errors,roomURL,checks:['UI public creation','live catalogue','tile invitation gate','participant joins','host private removes tile','host title/publish SSE','390/1440 RU/EN/ZH dark/light overflow']},null,2));console.log('PASS discovery UI + locale/theme matrix',out);
+}finally{await browser.close();}

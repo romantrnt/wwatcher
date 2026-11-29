@@ -1,17 +1,1 @@
-<!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'">
-<title>wwatcher · приложение</title><link rel="stylesheet" href="setup.css"><script defer src="setup.js"></script>
-</head><body><main>
-<picture><source media="(prefers-color-scheme: light)" srcset="wordmark-light.svg"><img src="wordmark-dark.svg" alt="wwatcher" width="152"></picture>
-<section aria-labelledby="server"><h1 id="server">сервер</h1>
-<p id="connection" role="status" hidden></p>
-<div class="buttons"><button class="primary" id="official">открыть wwatcher</button><button id="retry" hidden>повторить</button></div>
-<details id="custom"><summary>свой сервер или приглашение</summary><form><label for="address">адрес</label><input id="address" type="url" required placeholder="https://…" spellcheck="false" autocomplete="off"><button>подключиться</button><p id="error" role="alert" hidden></p></form></details>
-</section>
-<section aria-labelledby="updates"><h2 id="updates">сборки и обновления</h2><small id="updateBadge" hidden>доступно обновление</small><p>Установлена версия <strong id="version"></strong></p>
-<div class="buttons"><button id="check">проверить</button><button id="releases">все сборки</button></div>
-<p id="result" role="status" aria-live="polite" hidden></p><button id="download" hidden>скачать обновление</button>
-</section>
-</main></body></html>
+<!doctype html><html lang="ru" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"><title>wwatcher · Приложение</title><link rel="stylesheet" href="setup.css"><script defer src="setup.js"></script></head><body><div id="native-root"></div></body></html>

@@ -3,6 +3,8 @@ package io.github.romantrnt.wwatcher;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -23,7 +25,7 @@ public class MainActivity extends Activity {
  private static final String OFFICIAL = "https://170.168.16.240/";
  private WebView web;
  private StudioChrome chrome;
- private AlertDialog settings;
+ private BottomSheetDialog settings;
  private long settingsShownAt;
  private boolean failed;
  private boolean updating;
@@ -47,7 +49,9 @@ public class MainActivity extends Activity {
  private int port(Uri u) { return u.getPort()==-1 ? 443 : u.getPort(); }
  private boolean ownOrigin(Uri u) { Uri base=Uri.parse(server); return "https".equals(u.getScheme()) && base.getHost()!=null && base.getHost().equalsIgnoreCase(u.getHost()) && port(base)==port(u); }
  @Override public void onCreate(Bundle state) {
+  setTheme(R.style.Theme_Wwatcher_Native);
   super.onCreate(state);
+  getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
   pruneUpdates();
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
   web=new WebView(this);
@@ -111,20 +115,19 @@ public class MainActivity extends Activity {
   catch(Exception ignored) { Toast.makeText(this,"Не найден браузер",Toast.LENGTH_SHORT).show(); }
  }
  private Button button(String label,View.OnClickListener click) {
-  Button b=new Button(this);b.setAllCaps(false);b.setText(label);b.setOnClickListener(click);return b;
+  return NativeUi.button(this,label,click);
  }
- private TextView label(String text,int size) {TextView t=new TextView(this);t.setText(text);t.setTextSize(size);t.setPadding(0,dp(7),0,dp(5));return t;}
+ private TextView label(String text,int size) {return NativeUi.text(this,text,size);}
  private void showSettings(String problem) {
   if(isFinishing() || isDestroyed()) return;
   if(settings!=null && settings.isShowing()) {if(problem==null) return; settings.dismiss();}
   long opened=SystemClock.elapsedRealtime();settingsShownAt=opened;
   ScrollView scroll=new ScrollView(this);LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(22),dp(22),dp(22),dp(10));scroll.addView(content);
-  ImageView mark=new ImageView(this);mark.setContentDescription("wwatcher");mark.setScaleType(ImageView.ScaleType.FIT_START);
-  mark.setImageResource(R.drawable.wordmark_dark);content.addView(mark,new LinearLayout.LayoutParams(dp(150),dp(42)));
+  LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);ImageView mark=NativeUi.wordmark(this);mark.setScaleType(ImageView.ScaleType.FIT_START);head.addView(mark,new LinearLayout.LayoutParams(0,dp(28),1));head.addView(NativeUi.iconButton(this,R.drawable.ic_close_24,"Закрыть",v->settings.dismiss()),new LinearLayout.LayoutParams(dp(48),dp(48)));content.addView(head);
   content.addView(label("сервер",20));
   if(problem!=null) {content.addView(label(problem,15));content.addView(button("повторить",v->{settings.dismiss();connect(server,false);}));}
   content.addView(button("открыть wwatcher",v->{settings.dismiss();connect(OFFICIAL,true);}));
-  EditText input=new EditText(this);input.setSingleLine();input.setInputType(17);input.setHint("https://…");input.setText(OFFICIAL.equals(server) ? "" : server);input.setContentDescription("Адрес своего сервера или приглашения");
+  EditText input=NativeUi.input(this);input.setSingleLine();input.setInputType(17);input.setHint("https://…");input.setText(OFFICIAL.equals(server) ? "" : server);input.setContentDescription("Адрес своего сервера или приглашения");
   LinearLayout custom=new LinearLayout(this);custom.setOrientation(LinearLayout.VERTICAL);custom.setVisibility(OFFICIAL.equals(server) ? View.GONE : View.VISIBLE);
   content.addView(button("свой сервер или приглашение",v->custom.setVisibility(custom.getVisibility()==View.VISIBLE ? View.GONE : View.VISIBLE)));
   custom.addView(input);custom.addView(button("подключиться",v->{String url=validate(input.getText().toString());if(url==null){input.setError("Нужен HTTPS-адрес");return;}settings.dismiss();connect(url,true);}));content.addView(custom);
@@ -136,7 +139,11 @@ public class MainActivity extends Activity {
   });
   updateCheck=button("проверить",v->checkForUpdates(false));
   content.addView(updateCheck);content.addView(button("все сборки",v->browser(Releases.ORIGIN)));content.addView(updateNotice);content.addView(updateDownload);
-  settings=new AlertDialog.Builder(this).setView(scroll).setNegativeButton("закрыть",null).create();
+  settings=new BottomSheetDialog(NativeUi.themed(this));
+  settings.setContentView(scroll);
+  settings.getBehavior().setMaxHeight((int)(getResources().getDisplayMetrics().heightPixels*.88f));
+  settings.getBehavior().setSkipCollapsed(true);
+  settings.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
   settings.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
   settings.show();renderUpdateStatus();
  }
