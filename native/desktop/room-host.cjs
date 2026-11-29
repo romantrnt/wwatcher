@@ -25,13 +25,19 @@ class RoomHost {
   win.webContents.on('did-start-navigation',()=>this.view.setVisible(false));
   win.webContents.on('did-finish-load',()=>this.layout());
   win.on('resize',()=>this.layout());
-  win.on('enter-full-screen',()=>this.publish({kind:'window',fullscreen:true}));
-  win.on('leave-full-screen',()=>this.publish({kind:'window',fullscreen:false}));
+  for(const event of ['enter-full-screen','leave-full-screen','maximize','unmaximize'])win.on(event,()=>this.publishWindow());
   this.handlers=new Map();
-  this.handle('subscribe',()=>{if(this.state)this.publish({kind:'state',snapshot:this.state});this.publish({kind:'window',fullscreen:win.isFullScreen()});return{ok:true};});
+  this.handle('subscribe',()=>{if(this.state)this.publish({kind:'state',snapshot:this.state});this.publishWindow();return{ok:true};});
   this.handle('command',request=>this.command(request));
   this.handle('settings',async()=>{await settings();return{ok:true};});
   this.handle('fullscreen',value=>{if(typeof value!=='boolean')return{ok:false,code:'INVALID_REQUEST'};win.setFullScreen(value);return{ok:true};});
+  this.handle('window-action',(...args)=>{
+   if(args.length!==1||!['minimize','toggleMaximize','close'].includes(args[0]))return{ok:false,code:'INVALID_REQUEST'};
+   if(args[0]==='minimize')win.minimize();
+   else if(args[0]==='toggleMaximize'){if(win.isFullScreen())return{ok:false,code:'UNSUPPORTED'};if(win.isMaximized())win.unmaximize();else win.maximize();}
+   else win.close();
+   return{ok:true};
+  });
   this.handle('share',(invitePath,mode)=>{
    if(!['copy','share'].includes(mode))return{ok:false,code:'INVALID_REQUEST'};
    const url=policy.invite(this.state,invitePath,wc.getURL());
@@ -44,6 +50,7 @@ class RoomHost {
   win.on('closed',()=>this.dispose());
  }
  get webContents(){return this.engineContents;}
+ publishWindow(){if(!this.closed&&!this.win.isDestroyed())this.publish({kind:'window',fullscreen:this.win.isFullScreen(),maximized:this.win.isMaximized()});}
  local(url){try{return fileURLToPath(url)===this.roomFile;}catch{return false;}}
  trusted(event){return !this.closed&&policy.trusted(event,this.win.webContents,this.roomFile);}
  handle(name,fn){

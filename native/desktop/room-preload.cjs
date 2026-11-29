@@ -13,4 +13,5 @@ contextBridge.exposeInMainWorld('wwatcherDesktop',Object.freeze({
   share(invitePath,mode='copy'){return ipcRenderer.invoke('wwatcher:room-share',invitePath,mode);},
   settings(){return ipcRenderer.invoke('wwatcher:room-settings');},
   fullscreen(value){return ipcRenderer.invoke('wwatcher:room-fullscreen',value);},
+  windowAction(action){return ipcRenderer.invoke('wwatcher:room-window-action',action);},
 }));
