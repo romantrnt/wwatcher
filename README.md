@@ -1,17 +1,14 @@
-<div align="center">
+<img align="right" width="96" height="96" src="docs/readme/mascot.png" alt="">
 
-**English** · [Русский](README.ru.md)
+# wwatcher
 
-<img src="docs/assets/showcase/cover.webp" width="1280" alt="Wwatcher room on the web and native Android release candidate">
+**Press play in one room. Everyone stays at the same spot.** Create the room from a browser and send the link. Playback, chat and optional voice stay in the room.
 
-[![Web: Open app](https://img.shields.io/badge/Web-Open%20app-8A3055?style=flat-square&logo=googlechrome&logoColor=white)](https://170.168.16.240/) [![Native: v0.3.0-rc.1](https://img.shields.io/badge/Native-v0.3.0--rc.1-A55328?style=flat-square&logo=github&logoColor=white)](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) [![Clients: Android / Linux / Windows](https://img.shields.io/badge/Clients-Android%20%2F%20Linux%20%2F%20Windows-524784?style=flat-square&logo=android&logoColor=white)](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) [![Build checks](https://github.com/romantrnt/wwatcher/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/romantrnt/wwatcher/actions/workflows/check.yml)
+[**Open in browser**](https://170.168.16.240/) · [Android, Linux and Windows RC](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1)
 
-**A room and a link. Watch together.**
+[![Build checks](https://github.com/romantrnt/wwatcher/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/romantrnt/wwatcher/actions/workflows/check.yml)
 
-[Open web app](https://170.168.16.240/) · [Native release candidate](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) · [Deploy](DEPLOY.md) · [Build](NATIVE.md) · [Test results](tests/SOURCES-RESULTS.md)
-
-
-</div>
+[Русский](README.ru.md) · [Deploy](DEPLOY.md) · [Native builds](NATIVE.md)
 
 ## Join a room
 
