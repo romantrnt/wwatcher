@@ -4,6 +4,8 @@
 
 <img src="docs/assets/showcase/cover.webp" width="1280" alt="Wwatcher room on the web and native Android release candidate">
 
+[![Web: Open app](https://img.shields.io/badge/Web-Open%20app-8A3055?style=flat-square&logo=googlechrome&logoColor=white)](https://170.168.16.240/) [![Native: v0.3.0-rc.1](https://img.shields.io/badge/Native-v0.3.0--rc.1-A55328?style=flat-square&logo=github&logoColor=white)](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) [![Clients: Android / Linux / Windows](https://img.shields.io/badge/Clients-Android%20%2F%20Linux%20%2F%20Windows-524784?style=flat-square&logo=android&logoColor=white)](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) [![Build checks](https://github.com/romantrnt/wwatcher/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/romantrnt/wwatcher/actions/workflows/check.yml)
+
 **A room and a link. Watch together.**
 
 [Open web app](https://170.168.16.240/) · [Native release candidate](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) · [Deploy](DEPLOY.md) · [Build](NATIVE.md) · [Test results](tests/SOURCES-RESULTS.md)
@@ -11,7 +13,15 @@
 
 </div>
 
-## start here
+## Join a room
+
+1. [Open Wwatcher](https://170.168.16.240/) in your browser and start a room.
+2. Add a video and send the invite link. Play, pause and seek stay in sync.
+3. Turn on the mic if you want to talk. Volume and mute are personal.
+
+[Get the native release candidate](#downloads) for Android, Linux or Windows.
+
+## Setup and audio
 
 1. Open the [public wwatcher instance](https://170.168.16.240/) in a browser, or install a client below and choose **Open wwatcher**. For a self-hosted room, both people use the same HTTPS server address.
 2. Create a room, choose a source and paste the video link. Open **Invite** and copy the room address.

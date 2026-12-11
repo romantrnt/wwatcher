@@ -4,6 +4,8 @@
 
 <img src="docs/assets/showcase/cover.webp" width="1280" alt="Комната Wwatcher в браузере и нативный Android-клиент">
 
+[![Web: Open app](https://img.shields.io/badge/Web-Open%20app-8A3055?style=flat-square&logo=googlechrome&logoColor=white)](https://170.168.16.240/) [![Native: v0.3.0-rc.1](https://img.shields.io/badge/Native-v0.3.0--rc.1-A55328?style=flat-square&logo=github&logoColor=white)](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) [![Clients: Android / Linux / Windows](https://img.shields.io/badge/Clients-Android%20%2F%20Linux%20%2F%20Windows-524784?style=flat-square&logo=android&logoColor=white)](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) [![Build checks](https://github.com/romantrnt/wwatcher/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/romantrnt/wwatcher/actions/workflows/check.yml)
+
 **Одна комната и одна ссылка. Смотрите вместе.**
 
 [Открыть веб-версию](https://170.168.16.240/) · [Нативный релиз-кандидат](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) · [Развернуть](DEPLOY.md) · [Собрать](NATIVE.md) · [Проверки](tests/SOURCES-RESULTS.md)
