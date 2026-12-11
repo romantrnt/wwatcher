@@ -2,18 +2,12 @@
 
 [English](README.md) · **Русский**
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/lockup-dark.png">
-  <img src="docs/assets/brand/lockup-light.png" alt="wwatcher" width="640">
-</picture>
+<img src="docs/assets/showcase/cover.webp" width="1280" alt="Комната Wwatcher в браузере и нативный Android-клиент">
 
 **Одна комната и одна ссылка. Смотрите вместе.**
 
-[Скачать](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) · [Развернуть](DEPLOY.md) · [Собрать](NATIVE.md) · [Проверки](tests/SOURCES-RESULTS.md)
+[Открыть веб-версию](https://170.168.16.240/) · [Нативный релиз-кандидат](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) · [Развернуть](DEPLOY.md) · [Собрать](NATIVE.md) · [Проверки](tests/SOURCES-RESULTS.md)
 
-<img src="docs/assets/platforms/web-room.png" alt="Комната wwatcher: видео, общие кнопки управления и чат" width="960">
-
-<sub>Более ранний локальный веб-кандидат f3d5c9a с CC0-видео цветка. Актуальные снимки нативного RC — ниже.</sub>
 
 </div>
 

@@ -2,18 +2,12 @@
 
 **English** · [Русский](README.ru.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/lockup-dark.png">
-  <img src="docs/assets/brand/lockup-light.png" alt="wwatcher" width="640">
-</picture>
+<img src="docs/assets/showcase/cover.webp" width="1280" alt="Wwatcher room on the web and native Android release candidate">
 
 **A room and a link. Watch together.**
 
-[Downloads](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) · [Deploy](DEPLOY.md) · [Build](NATIVE.md) · [Test results](tests/SOURCES-RESULTS.md)
+[Open web app](https://170.168.16.240/) · [Native release candidate](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) · [Deploy](DEPLOY.md) · [Build](NATIVE.md) · [Test results](tests/SOURCES-RESULTS.md)
 
-<img src="docs/assets/platforms/web-room.png" alt="wwatcher room in the browser: one video, shared controls and chat" width="960">
-
-<sub>Earlier local web candidate f3d5c9a, playing the CC0 flower video. Current native RC captures are below.</sub>
 
 </div>
 
