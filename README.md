@@ -55,7 +55,7 @@ npm ci
 npm start
 ```
 
-Open `http://127.0.0.1:8787`. For an invite that works over the internet, set up the [HTTPS backend](DEPLOY.md). The published 0.2.0 clients default to the [public instance](https://170.168.16.240/); you can change the HTTPS server address in settings. No wwatcher account is needed. Anyone with the room invitation can join; the host can restrict shared playback controls.
+Open `http://127.0.0.1:8787`. For an invite that works over the internet, set up the [HTTPS backend](DEPLOY.md). The native clients default to the [public instance](https://170.168.16.240/); you can change the HTTPS server address in settings. No wwatcher account is needed. Anyone with the room invitation can join; the host can restrict shared playback controls.
 
 <details>
 <summary><strong>On a phone</strong></summary>
@@ -76,7 +76,7 @@ The current 0.3.0-rc.1 candidate has three separate interfaces: web, Android Mat
 
 <img src="docs/assets/platforms/current/android-rooms.png" alt="Android35 emulator: native Rooms screen in signed code16" width="250"> <img src="docs/assets/platforms/current/android-watch.png" alt="Android native Watch and four room destinations" width="250">
 
-These are real candidate captures, not the published 0.2.0 downloads. Linux microphone permission and audio transmission to an independent browser peer passed with the laptop's real audio input. Windows CI installed the per-user EXE, retained its profile, decoded video, and returned from Leave with Escape without replacing the player. Android upgraded code15→16 without uninstalling and retained English/light preferences; its participant mute/volume and master volume compose correctly. Physical phones, physical Windows microphones and voice across external networks remain unverified.
+These are captures from the Qt/Android candidate acceptance runs; older 0.2.0 packages use a different interface. Linux microphone permission and audio transmission to an independent browser peer passed with the laptop's real audio input. Windows CI installed the per-user EXE, retained its profile, decoded video, and returned from Leave with Escape without replacing the player. Android upgraded code15→16 without uninstalling and retained English/light preferences; its participant mute/volume and master volume compose correctly. Physical phones, physical Windows microphones and voice across external networks remain unverified.
 
 The apps keep the player and chat state when visiting settings. Qt provides System/Light/Dark themes, persistent RU/EN/中文, native microphone confirmation and signed update verification. [Build and current candidate details](NATIVE.md) · [Windows candidate artifacts](https://github.com/romantrnt/wwatcher/actions/runs/46268237412)
 
