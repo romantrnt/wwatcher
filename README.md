@@ -1,3 +1,5 @@
+[**English**](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+
 <img align="right" width="96" height="96" src="docs/readme/mascot.png" alt="">
 
 # wwatcher
