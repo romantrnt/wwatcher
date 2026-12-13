@@ -10,7 +10,7 @@
 
 [**Open in browser**](https://170.168.16.240/) · [Android, Linux and Windows RC](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1)
 
-[Русский](README.ru.md) · [Deploy](DEPLOY.md) · [Native builds](NATIVE.md)
+[Deploy](DEPLOY.md) · [Native builds](NATIVE.md)
 
 ## Join a room
 
