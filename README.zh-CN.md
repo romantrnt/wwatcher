@@ -1,4 +1,4 @@
-[English](README.md) · [Русский](README.ru.md) · [**简体中文**](README.zh-CN.md)
+[English](README.md) | [Русский](README.ru.md) | [**简体中文**](README.zh-CN.md)
 
 [![Native: v0.3.0-rc.1](https://img.shields.io/badge/Native-v0.3.0--rc.1-99592B?style=flat-square&logo=github&logoColor=white)](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) [![Android: APK](https://img.shields.io/badge/Android-APK-337149?style=flat-square&logo=android&logoColor=white)](https://github.com/romantrnt/wwatcher/releases/download/v0.3.0-rc.1/wwatcher-0.3.0-android-release.apk) [![Linux: AppImage](https://img.shields.io/badge/Linux-AppImage-59468A?style=flat-square&logo=linux&logoColor=white)](https://github.com/romantrnt/wwatcher/releases/download/v0.3.0-rc.1/wwatcher-0.3.0-linux-x86_64.AppImage) [![Windows: Installer](https://img.shields.io/badge/Windows-Installer-2F65A8?style=flat-square)](https://github.com/romantrnt/wwatcher/releases/download/v0.3.0-rc.1/wwatcher-0.3.0-win-x64.exe) [![Build checks](https://github.com/romantrnt/wwatcher/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/romantrnt/wwatcher/actions/workflows/check.yml)
 
