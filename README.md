@@ -50,7 +50,7 @@ The room server shares playback state and chat, and coordinates voice connection
 
 For voice, enable the microphone and grant browser or app permission. Your own volume and participant mute do not change another person's mix. A native client accepts links under **Custom server or invitation**. For a self-hosted room, use the same HTTPS server on both devices.
 
-To run the web app locally:
+To run the web app locally, install **Node.js 22+** (with npm) and use a source checkout:
 
 ```sh
 npm ci
