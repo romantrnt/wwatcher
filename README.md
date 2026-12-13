@@ -20,7 +20,7 @@
 
 **Shared:** playback position and chat. **Personal:** volume, mic and mute. Voice is optional. [Native clients](#downloads) can open the same invitation.
 
-## what plays
+## What plays
 
 The results below describe the published baseline; newer local acceptance work is not a new release.
 
@@ -33,7 +33,7 @@ The results below describe the published baseline; newer local acceptance work i
 
 The room server shares playback state and chat, and coordinates voice connections. Video comes from its source, except for the bounded public Drive relay. Voice is peer to peer; some networks require a TURN server. [Source tests](tests/SOURCES-RESULTS.md) · [Release status](RELEASE.md)
 
-## downloads
+## Downloads
 
 [0.3.0-rc.1 release](https://github.com/romantrnt/wwatcher/releases/tag/v0.3.0-rc.1) contains the new Qt/Android clients below. The matching frontend/backend is available at [the public HTTPS instance](https://170.168.16.240/), running application SHA `fb4024c2f091b34be0b8ac71a639967797e828f9`. The packages remain a release candidate; physical-device and cross-network acceptance limits are listed under [Apps and acceptance](#apps-and-acceptance).
 
@@ -68,7 +68,7 @@ If the browser blocks remote autoplay, tap the local play prompt. You will catch
 
 </details>
 
-## apps and acceptance
+## Apps and acceptance
 
 The current 0.3.0-rc.1 candidate has three separate interfaces: web, Android Material screens, and native Qt Quick on Linux/Windows. Qt uses a browser engine only for the video stage and room controller. Electron is historical and is not the new desktop release.
 
